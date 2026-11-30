@@ -1,0 +1,30 @@
+.header-gradient-line {
+  position: relative;
+  z-index: 2;
+  isolation: isolate;
+  width: 100%;
+  flex-shrink: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.header-gradient-line[data-animated="true"]::after {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  left: 0;
+  width: 35%;
+  background: linear-gradient(90deg, transparent, rgb(255 242 208 / 45%), rgb(255 255 255 / 95%), rgb(255 242 208 / 45%), transparent);
+  animation: header-line-sheen var(--header-line-speed, 4s) linear infinite;
+}
+.header-gradient-line[data-direction="rtl"]::after { animation-direction: reverse; }
+@keyframes header-line-sheen {
+  from { transform: translateX(-100%) skewX(-25deg); }
+  to { transform: translateX(286%) skewX(-25deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .header-gradient-line[data-animated="true"]::after { animation: none; transform: translateX(93%) skewX(-25deg); }
+}
+@media (forced-colors: active) {
+  .header-gradient-line { background: CanvasText !important; }
+  .header-gradient-line::after { display: none; }
+}

@@ -1,0 +1,109 @@
+/* Opt-in home finish: keep the store's colors and use the actual catalog glyphs. */
+.icon-benefits-section[data-home-finish="luminous"] .icon-benefit {
+  position: relative;
+  isolation: isolate;
+  padding: var(--benefits-card-padding);
+  border: 1px solid var(--border);
+  border-radius: var(--benefits-card-radius);
+  background: linear-gradient(145deg, rgb(255 255 255 / 95%), color-mix(in srgb, var(--benefits-bg) 70%, white));
+  box-shadow: 0 10px 28px -20px color-mix(in srgb, var(--benefit-icon-color) 40%, transparent),
+    0 2px 5px rgb(74 59 43 / 3%), inset 0 1px 0 white;
+  transition: transform 180ms ease, box-shadow 180ms ease;
+}
+.icon-benefits-section[data-home-finish="luminous"] .icon-benefit::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 18px;
+  right: 18px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--benefit-icon-color) 28%, white), transparent);
+  pointer-events: none;
+}
+.icon-benefits-section[data-home-finish="luminous"] .icon-benefit-emblem {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: calc(var(--benefit-icon-size) + 24px);
+  height: calc(var(--benefit-icon-size) + 24px);
+  border-radius: 15px;
+  overflow: hidden;
+  background: radial-gradient(circle at 24% 15%, white, transparent 65%),
+    linear-gradient(145deg, color-mix(in srgb, var(--benefit-icon-color) 8%, white), color-mix(in srgb, var(--benefit-icon-color) 18%, white));
+  box-shadow: inset 0 1px 1px white, inset 0 -2px 3px color-mix(in srgb, var(--benefit-icon-color) 10%, transparent),
+    0 5px 10px -6px color-mix(in srgb, var(--benefit-icon-color) 45%, transparent);
+}
+.icon-benefits-section[data-home-finish="luminous"] .icon-benefit-emblem::before {
+  content: '';
+  position: absolute;
+  inset: 3px;
+  border: 1px solid rgb(255 255 255 / 65%);
+  border-radius: 12px;
+  pointer-events: none;
+}
+.icon-benefits-section[data-home-finish="luminous"] .icon-benefit-icon { position: relative; z-index: 1; margin-top: 0; }
+.icon-benefits-section[data-home-finish="luminous"] .icon-benefit-title { text-shadow: 0 1px 0 white; }
+.collection-list-clean[data-home-finish="luminous"] .collection-list-clean-circle {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background-image: radial-gradient(circle at 26% 17%, rgb(255 255 255 / 95%), transparent 62%),
+    linear-gradient(145deg, rgb(255 255 255 / 45%), transparent 58%, color-mix(in srgb, var(--cl-accent) 8%, transparent));
+  box-shadow: inset 0 2px 2px rgb(255 255 255 / 95%), inset 0 -3px 5px color-mix(in srgb, var(--cl-accent) 14%, transparent),
+    0 7px 13px -8px color-mix(in srgb, var(--cl-accent) 55%, transparent);
+}
+.collection-list-clean[data-home-finish="luminous"] .collection-list-clean-circle::before {
+  content: '';
+  position: absolute;
+  inset: 4px;
+  border: 1px solid rgb(255 255 255 / 75%);
+  border-radius: inherit;
+  pointer-events: none;
+}
+.collection-list-clean[data-home-finish="luminous"] .collection-list-clean-circle svg { position: relative; z-index: 1; }
+.icon-benefits-section[data-home-finish="luminous"] .luminous-home-icon,
+.collection-list-clean[data-home-finish="luminous"] .luminous-home-icon {
+  filter: drop-shadow(0 1px 0 rgb(255 255 255 / 90%)) drop-shadow(0 1px 1px color-mix(in srgb, currentColor 24%, transparent));
+}
+.icon-benefits-section[data-home-finish="luminous"] .icon-benefit-emblem::after,
+.collection-list-clean[data-home-finish="luminous"] .collection-list-clean-circle::after {
+  content: '';
+  position: absolute;
+  z-index: 2;
+  top: -35%;
+  bottom: -35%;
+  left: -70%;
+  width: 35%;
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 70%), transparent);
+  transform: skewX(-25deg);
+  animation: home-icon-sheen 10s ease-in-out infinite;
+  animation-delay: var(--home-shine-delay, 0s);
+  pointer-events: none;
+}
+@keyframes home-icon-sheen {
+  0%, 76% { transform: translateX(0) skewX(-25deg); }
+  94%, 100% { transform: translateX(550%) skewX(-25deg); }
+}
+@media (hover: hover) {
+  .icon-benefits-section[data-home-finish="luminous"] .icon-benefit:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 14px 30px -20px color-mix(in srgb, var(--benefit-icon-color) 55%, transparent), inset 0 1px 0 white;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .icon-benefits-section[data-home-finish="luminous"] .icon-benefit-emblem::after,
+  .collection-list-clean[data-home-finish="luminous"] .collection-list-clean-circle::after { animation: none; }
+  .icon-benefits-section[data-home-finish="luminous"] .icon-benefit { transition: none; }
+  .icon-benefits-section[data-home-finish="luminous"] .icon-benefit:hover { transform: none; }
+}
+@media (forced-colors: active) {
+  .icon-benefits-section[data-home-finish="luminous"] .icon-benefit,
+  .icon-benefits-section[data-home-finish="luminous"] .icon-benefit-emblem,
+  .collection-list-clean[data-home-finish="luminous"] .collection-list-clean-circle { background: Canvas; box-shadow: none; border: 1px solid CanvasText; }
+  .icon-benefits-section[data-home-finish="luminous"] .luminous-home-icon,
+  .collection-list-clean[data-home-finish="luminous"] .luminous-home-icon { stroke: CanvasText; filter: none; }
+  .icon-benefits-section[data-home-finish="luminous"] .icon-benefit-emblem::after,
+  .collection-list-clean[data-home-finish="luminous"] .collection-list-clean-circle::after { display: none; }
+}

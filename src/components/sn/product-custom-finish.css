@@ -1,0 +1,114 @@
+/* An opt-in decorative layer. No sizing, spacing, type metrics or media order changes. */
+[data-custom-finish="luminous"] {
+  background-image: radial-gradient(ellipse at 0 0, rgb(255 255 255 / 75%), transparent 54%),
+    radial-gradient(ellipse at 100% 70%, rgb(255 255 255 / 45%), transparent 48%) !important;
+}
+[data-custom-finish="luminous"] [data-custom-surface] {
+  position: relative;
+  isolation: isolate;
+}
+[data-custom-finish="luminous"] [data-custom-block] {
+  box-shadow: 0 10px 30px color-mix(in srgb, var(--custom-finish-accent) 7%, transparent),
+    0 1px 3px color-mix(in srgb, var(--custom-finish-shadow, #521a2d) 4%, transparent), inset 0 0 0 1px rgb(255 255 255 / 80%);
+}
+[data-custom-finish="luminous"] [data-custom-block]::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(ellipse at 100% 0,
+    color-mix(in srgb, var(--custom-finish-accent) 5%, transparent), transparent 65%),
+    linear-gradient(135deg, rgb(255 255 255 / 65%), transparent 55%);
+}
+[data-custom-finish="luminous"] [data-custom-block]::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 12%;
+  right: 12%;
+  height: 1px;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent,
+    color-mix(in srgb, var(--custom-finish-accent) 28%, white), transparent);
+}
+[data-custom-finish="luminous"] :is([data-benefit-card], .pe-fact-grid > div, .pe-fact-group) {
+  background-image: linear-gradient(145deg, rgb(255 255 255 / 80%), transparent 70%) !important;
+  box-shadow: 0 6px 18px color-mix(in srgb, var(--custom-finish-accent) 7%, transparent),
+    inset 0 1px 0 rgb(255 255 255 / 95%);
+  transition: box-shadow 180ms ease;
+}
+[data-custom-finish="luminous"] [data-benefit-icon] {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background-image: linear-gradient(145deg,
+    color-mix(in srgb, var(--custom-icon-color) 68%, white),
+    var(--custom-icon-color) 55%,
+    color-mix(in srgb, var(--custom-icon-color) 78%, var(--custom-finish-dark, #620f2a))) !important;
+  box-shadow: 0 5px 13px color-mix(in srgb, var(--custom-icon-color) 23%, transparent),
+    inset 0 1px 1px rgb(255 255 255 / 60%), inset 0 -1px 1px color-mix(in srgb, var(--custom-finish-shadow, #630a20) 14%, transparent);
+}
+[data-custom-finish="luminous"] [data-benefit-icon] svg {
+  position: relative;
+  z-index: 1;
+  color: white;
+  stroke-width: 1.8;
+  filter: drop-shadow(0 1px 1px color-mix(in srgb, var(--custom-finish-shadow, #56081e) 20%, transparent));
+}
+[data-custom-finish="luminous"] [data-benefit-icon]::after {
+  content: "";
+  position: absolute;
+  top: -40%;
+  bottom: -40%;
+  left: -80%;
+  width: 40%;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 45%), transparent);
+  transform: skewX(-25deg);
+  animation: custom-finish-glint 9s ease-in-out infinite;
+}
+[data-custom-finish="luminous"] :is(.pe-heading h2 > span, h2 > span, .pe-fact-group dd) {
+  background-image: linear-gradient(115deg,
+    color-mix(in srgb, var(--custom-finish-accent) 82%, var(--custom-finish-dark, #74112b)),
+    var(--custom-finish-accent) 48%,
+    color-mix(in srgb, var(--custom-finish-accent) 78%, var(--custom-finish-dark, #781c50)));
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent !important;
+  -webkit-text-fill-color: transparent;
+  text-shadow: 0 3px 16px color-mix(in srgb, var(--custom-finish-accent) 10%, transparent);
+}
+[data-custom-finish="luminous"] .pe-media figure {
+  filter: drop-shadow(0 7px 12px color-mix(in srgb, var(--custom-finish-shadow, #5f2436) 9%, transparent));
+}
+[data-custom-finish="luminous"] .pe-media img {
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 90%);
+}
+[data-custom-finish="luminous"] .pe-note-icon svg {
+  filter: drop-shadow(0 2px 4px color-mix(in srgb, var(--custom-finish-accent) 22%, transparent));
+}
+@keyframes custom-finish-glint {
+  0%, 72% { transform: translateX(0) skewX(-25deg); }
+  92%, 100% { transform: translateX(450%) skewX(-25deg); }
+}
+@media (hover: hover) {
+  [data-custom-finish="luminous"] [data-benefit-card]:hover {
+    box-shadow: 0 9px 24px color-mix(in srgb, var(--custom-finish-accent) 13%, transparent),
+      inset 0 1px 0 rgb(255 255 255 / 95%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-custom-finish="luminous"] [data-benefit-icon]::after { animation: none; }
+  [data-custom-finish="luminous"] [data-benefit-card] { transition: none; }
+}
+@media (forced-colors: active) {
+  [data-custom-finish="luminous"] :is(.pe-heading h2 > span, h2 > span, .pe-fact-group dd) {
+    background: none;
+    color: CanvasText !important;
+    -webkit-text-fill-color: CanvasText;
+    text-shadow: none;
+  }
+  [data-custom-finish="luminous"] [data-benefit-icon] svg { color: CanvasText; filter: none; }
+}

@@ -1,0 +1,39 @@
+/* Opt-in finish for Informações e Garantias; preserve the existing icon footprint. */
+[data-benefit-finish="luminous"] {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+[data-benefit-finish="luminous"] > svg {
+  position: relative;
+  z-index: 1;
+  filter: drop-shadow(0 1px 1px rgb(0 0 0 / 20%));
+}
+[data-benefit-finish="luminous"]::after {
+  content: "";
+  position: absolute;
+  top: -40%;
+  bottom: -40%;
+  left: -80%;
+  width: 40%;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 45%), transparent);
+  transform: skewX(-25deg);
+  animation: benefit-icon-glint 9s ease-in-out infinite;
+}
+@keyframes benefit-icon-glint {
+  0%, 72% { transform: translateX(0) skewX(-25deg); }
+  92%, 100% { transform: translateX(450%) skewX(-25deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-benefit-finish="luminous"]::after { animation: none; }
+}
+@media (forced-colors: active) {
+  [data-benefit-finish="luminous"] {
+    background: Canvas !important;
+    border-color: CanvasText !important;
+    box-shadow: none !important;
+  }
+  [data-benefit-finish="luminous"] > svg { color: CanvasText !important; filter: none; }
+  [data-benefit-finish="luminous"]::after { display: none; }
+}

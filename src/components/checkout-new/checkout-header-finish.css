@@ -1,0 +1,5 @@
+@import "../sn/premium-glass-header.css";
+
+.nc-checkout .nc-header[data-header-surface="luminous"] .nc-header-brand > img {
+  filter: var(--nc-header-logo-filter);
+}

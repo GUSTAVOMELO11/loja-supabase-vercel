@@ -1,0 +1,4 @@
+REVOKE UPDATE,DELETE,TRUNCATE ON public.store_gateway_activation_history FROM service_role,authenticated,anon;
+CREATE FUNCTION public.protect_gateway_activation_history() RETURNS trigger LANGUAGE plpgsql SET search_path=public AS $$ BEGIN RAISE EXCEPTION 'Gateway activation history is append-only'; END; $$;
+CREATE TRIGGER protect_gateway_activation_history BEFORE UPDATE OR DELETE ON public.store_gateway_activation_history FOR EACH ROW EXECUTE FUNCTION public.protect_gateway_activation_history();
+COMMENT ON TABLE public.store_gateway_activation_history IS 'Append-only store-scoped activation audit without credentials. Recorded atomically with Wappi activation.';

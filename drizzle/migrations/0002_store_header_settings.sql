@@ -1,0 +1,1 @@
+alter table "public"."store_settings" add column if not exists "header" jsonb not null default '{}'::jsonb;

@@ -1,0 +1,31 @@
+/* Dedicated payment selector; no changes to the admin's or other storefront selects. */
+.nc-checkout .nc-inline-card .nc-installment-trigger {
+  display:flex; align-items:center; justify-content:space-between; gap:8px; width:100%; min-width:0;
+  height:var(--nc-field-h,48px); padding:10px 14px; border:1px solid var(--nc-field-border); border-radius:var(--nc-field-radius,10px);
+  background:var(--nc-field); color:var(--nc-text); text-align:left;
+  font-family:var(--nc-type-field_input-font); font-size:var(--nc-type-field_input-size); font-weight:var(--nc-type-field_input-weight); line-height:var(--nc-type-field_input-line);
+}
+.nc-installment-trigger > span:first-child { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.nc-installment-trigger > svg { flex-shrink:0; color:var(--nc-muted); }
+.nc-checkout .nc-inline-card .nc-installment-trigger:focus-visible { outline:2px solid color-mix(in srgb,var(--nc-accent) 24%,transparent); outline-offset:1px; }
+.nc-checkout[data-nc-reference="caccio"] .nc-inline-card:not(.nc-clean-card) .nc-installment-field { position:relative; }
+.nc-checkout[data-nc-reference="caccio"] .nc-inline-card:not(.nc-clean-card) .nc-installment-field > label { position:absolute; top:15px; left:14px; right:14px; z-index:1; margin:0; pointer-events:none; }
+.nc-checkout[data-nc-reference="caccio"] .nc-inline-card:not(.nc-clean-card) .nc-installment-trigger { height:68px; min-height:68px; padding:30px 14px 12px; }
+.nc-checkout .nc-inline-card.nc-clean-card .nc-installment-trigger { height:46px; min-height:46px; padding:10px 12px; border-radius:10px; }
+.nc-installment-menu {
+  z-index:80; width:max(var(--radix-select-trigger-width),280px); max-width:min(400px,calc(100vw - 24px));
+  max-height:min(420px,var(--radix-select-content-available-height)); overflow:hidden;
+  padding:4px; border:1px solid #e5e7eb; border-radius:8px; background:#fff; color:#27272a;
+  font-family:var(--nc-type-field_input-font,inherit); font-size:12px; font-weight:400; line-height:1.4;
+  box-shadow:0 8px 28px #00000014;
+}
+.nc-installment-viewport { padding:0; }
+.nc-installment-option { position:relative; min-height:32px; padding:7px 23px 7px 8px; border-radius:3px; cursor:pointer; outline:none; user-select:none; }
+.nc-installment-option:nth-child(odd) { background:#f4f4f5; }
+.nc-installment-option > span:first-child { display:flex; align-items:center; justify-content:space-between; gap:10px; white-space:nowrap; font-variant-numeric:tabular-nums; }
+.nc-installment-total { color:#52525b; }
+.nc-installment-option[data-state="checked"] { background:color-mix(in srgb,var(--nc-accent,#e32636) 7%,white); font-weight:600; }
+.nc-installment-option[data-highlighted] { background:#e9eaed; box-shadow:inset 0 0 0 1px #d4d4d8; }
+.nc-installment-check { position:absolute; right:6px; top:50%; transform:translateY(-50%); color:var(--nc-accent,#e32636); }
+.nc-installment-scroll { display:flex; height:22px; align-items:center; justify-content:center; background:#fff; color:#71717a; }
+@media (min-width:400px) { .nc-installment-menu { font-size:13px; } }

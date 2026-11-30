@@ -1,0 +1,153 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1793983178181,
+      "tag": "0000_import_loja_schema",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1794230381880,
+      "tag": "0001_store_theme_versions",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1794241194900,
+      "tag": "0002_store_header_settings",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1794245081473,
+      "tag": "0003_store_home_settings",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1794256000511,
+      "tag": "0004_order_tracking_page",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1794262535342,
+      "tag": "0005_utmify_extra_pixels",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1794263612702,
+      "tag": "0006_products_catalog_settings",
+      "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1794284073087,
+      "tag": "0007_wappi_safe_activation",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1794284256901,
+      "tag": "0008_gateway_history_append_only",
+      "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1794284645819,
+      "tag": "0009_venuspay_safe_activation",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1794285296344,
+      "tag": "0010_generic_safe_gateway_activation",
+      "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1794285942610,
+      "tag": "0011_pix_only_gateways",
+      "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1794630292688,
+      "tag": "0012_store_coupons",
+      "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1794661871879,
+      "tag": "0013_store_pages_central",
+      "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1795056368231,
+      "tag": "0014_laranjinha_pix_confirmation",
+      "breakpoints": true
+    },
+    {
+      "idx": 15,
+      "version": "7",
+      "when": 1795237187633,
+      "tag": "0015_crazypay_pix_gateway",
+      "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1795237649749,
+      "tag": "0016_celestefy_pix_gateway",
+      "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1795238192285,
+      "tag": "0017_lunarpay_pix_gateway",
+      "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1795249523323,
+      "tag": "0018_utmify_additional_dashboards",
+      "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1795451935760,
+      "tag": "0019_store_pix_tests",
+      "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1795513908807,
+      "tag": "0020_utmify_dashboard_products",
+      "breakpoints": true
+    }
+  ]
+}

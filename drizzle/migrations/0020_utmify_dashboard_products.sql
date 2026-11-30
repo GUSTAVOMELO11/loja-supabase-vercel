@@ -1,0 +1,1 @@
+ALTER TABLE public.store_utmify_settings ADD COLUMN IF NOT EXISTS primary_product_ids jsonb NOT NULL DEFAULT '[]'::jsonb;

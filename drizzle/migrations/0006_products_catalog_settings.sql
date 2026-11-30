@@ -1,0 +1,2 @@
+ALTER TABLE public.products ADD COLUMN IF NOT EXISTS catalog jsonb NOT NULL DEFAULT '{}'::jsonb;
+COMMENT ON COLUMN public.products.catalog IS 'Configurações do catálogo: status (active/draft/archived), tags, tipo, fabricante, coleções, badges, SEO, descrição em HTML, vídeo do produto, campos personalizados e frete técnico.';

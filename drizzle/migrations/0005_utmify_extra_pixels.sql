@@ -1,0 +1,2 @@
+ALTER TABLE public.store_utmify_settings ADD COLUMN extra_pixels jsonb NOT NULL DEFAULT '[]'::jsonb;
+COMMENT ON COLUMN public.store_utmify_settings.extra_pixels IS 'Pixels adicionais da UTMify: [{pixel_id, script_src, label, enabled}].';

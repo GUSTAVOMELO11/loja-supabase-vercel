@@ -1,0 +1,58 @@
+/* Optional decoration, scoped to the Pix page. It never changes content or geometry. */
+.nc-checkout .nc-pix-luminous {
+  --nc-pix-finish-shadow:
+    0 8px 24px color-mix(in srgb, var(--nc-text) 5%, transparent),
+    0 1px 3px color-mix(in srgb, var(--nc-text) 4%, transparent);
+  --nc-pix-finish-surface: linear-gradient(
+    145deg,
+    color-mix(in srgb, var(--nc-success) 3%, transparent),
+    transparent 38%
+  );
+}
+.nc-checkout .nc-pix-luminous .nc-pix-brand-icon {
+  --pix: #ffffff;
+  position: relative;
+  isolation: isolate;
+  background-image: linear-gradient(145deg, #239b8b 0%, #138c7b 48%, #066f62 100%);
+  box-shadow:
+    inset 0 1px 1px #ffffffaa,
+    inset 0 -1px 2px #006b5555,
+    0 3px 8px #139b7c30,
+    0 0 0 4px #21b79f0d;
+}
+.nc-checkout .nc-pix-luminous .nc-pix-brand-icon::before {
+  content: "";
+  position: absolute;
+  inset: 2px 4px 50%;
+  z-index: -1;
+  border-radius: 100% 100% 60% 60%;
+  background: linear-gradient(#ffffff50, #ffffff05);
+  pointer-events: none;
+}
+.nc-checkout .nc-pix-luminous .nc-pix-brand-icon > svg {
+  filter: drop-shadow(0 1px 1px #006b5544);
+}
+.nc-checkout .nc-pix-luminous .nc-pix-copy {
+  background-image: linear-gradient(180deg, #ffffff1c, transparent 48%, #0000000a);
+  box-shadow:
+    inset 0 1px 0 #ffffff55,
+    0 4px 10px color-mix(in srgb, var(--nc-success) 15%, transparent);
+}
+.nc-checkout .nc-pix-luminous .nc-pix-how li > span:first-child {
+  background-image: linear-gradient(150deg, #ffffff30, transparent 50%, #00000014);
+  box-shadow:
+    inset 0 1px 0 #ffffff66,
+    0 2px 5px color-mix(in srgb, var(--nc-accent) 15%, transparent);
+}
+.nc-checkout .nc-pix-luminous .nc-pix-code {
+  box-shadow: inset 0 1px 3px color-mix(in srgb, var(--nc-text) 3%, transparent);
+}
+@media (forced-colors: active) {
+  .nc-checkout .nc-pix-luminous .nc-pix-brand-icon {
+    --pix: CanvasText;
+    outline: 1px solid CanvasText;
+  }
+  .nc-checkout .nc-pix-luminous .nc-pix-brand-icon::before {
+    display: none;
+  }
+}

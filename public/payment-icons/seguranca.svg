@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="90" height="90" viewBox="0 0 90 90" role="img" aria-label="Compra segura">
+<rect x="2" y="2" width="86" height="86" rx="12" fill="#f7fafb" stroke="#d7e3e6"/>
+<circle cx="45" cy="31" r="16" fill="#e5f7ef"/><text x="45" y="37" font-size="21" text-anchor="middle" fill="#178753">✓</text>
+<text x="45" y="61" font-size="10" font-family="Arial,sans-serif" font-weight="bold" text-anchor="middle" fill="#1e3437">Compra</text>
+<text x="45" y="73" font-size="10" font-family="Arial,sans-serif" text-anchor="middle" fill="#1e3437">segura</text></svg>
