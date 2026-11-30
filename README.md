@@ -8,7 +8,7 @@ Nenhum produto, pedido, cliente, avaliação, conta administrativa, arquivo envi
 
 Use o projeto novo `vqmyqhkkyfunzzyanjft`, já criado em GUSTAVOMELO11, e obtenha sua URL, chave pública e chave secreta/service_role. Nunca use o projeto da loja original. Copie `.env.example` para `.env.local` e preencha somente os valores novos. A chave secreta fica somente no servidor.
 
-Para o banco novo já existente, que contém somente as 22 tabelas de base e nenhuma linha, a instalação pode completar as migrações com `node --env-file=.env.local scripts/bootstrap-db.mjs --apply --adopt-empty-schema`. Essa opção recusa uma estrutura diferente ou qualquer tabela com dados.
+Se o banco contiver somente as 22 tabelas de base e nenhuma linha, a instalação pode completar as migrações com `node --env-file=.env.local scripts/bootstrap-db.mjs --apply --adopt-empty-schema`. Essa opção recusa uma estrutura diferente ou qualquer tabela com dados. O projeto existente já tem registros iniciais de loja e acesso; preserve esses registros e revise a instalação aditiva antes de executar. Não use a opção de banco vazio nesse estado.
 
 O script de instalação usa as migrações SQL herdadas para criar tabelas, índices, funções e políticas, sem copiar linhas do banco antigo. As proteções adicionais estão em `standalone/security.sql`.
 
