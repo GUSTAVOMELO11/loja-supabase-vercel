@@ -15,7 +15,7 @@ BEGIN
     EXECUTE format('CREATE POLICY standalone_admin_mfa ON public.%I AS RESTRICTIVE FOR ALL TO authenticated USING ((auth.jwt()->>''aal'') = ''aal2'') WITH CHECK ((auth.jwt()->>''aal'') = ''aal2'')',r.tablename);
   END LOOP;
   FOR r IN SELECT tablename FROM pg_tables WHERE schemaname='public'
-    AND tablename IN ('products','store_settings','store_pages') LOOP
+    AND tablename IN ('user_roles','products','store_settings','store_pages') LOOP
     EXECUTE format('CREATE POLICY standalone_insert_mfa ON public.%I AS RESTRICTIVE FOR INSERT TO authenticated WITH CHECK ((auth.jwt()->>''aal'') = ''aal2'')',r.tablename);
     EXECUTE format('CREATE POLICY standalone_update_mfa ON public.%I AS RESTRICTIVE FOR UPDATE TO authenticated USING ((auth.jwt()->>''aal'') = ''aal2'') WITH CHECK ((auth.jwt()->>''aal'') = ''aal2'')',r.tablename);
     EXECUTE format('CREATE POLICY standalone_delete_mfa ON public.%I AS RESTRICTIVE FOR DELETE TO authenticated USING ((auth.jwt()->>''aal'') = ''aal2'')',r.tablename);

@@ -4,6 +4,7 @@ import { consumeLastCapturedError } from "./lib/error-capture";
 import { renderErrorPage } from "./lib/error-page";
 import { legacyStorefrontRedirect } from './lib/storefront-urls';
 import { withStorefrontCache } from './lib/storefront-cache.server';
+import { applySupabaseServerEnvironment } from './lib/supabase-env.server';
 
 type ServerEntry = {
   fetch: (request: Request, env: unknown, ctx: unknown) => Promise<Response> | Response;
@@ -49,6 +50,7 @@ function isH3SwallowedErrorBody(body: string): boolean {
 export default {
   async fetch(request: Request, env: unknown, ctx: unknown) {
     try {
+      applySupabaseServerEnvironment(process.env);
       const canonical = legacyStorefrontRedirect(request);
       if (canonical) return canonical;
       return await withStorefrontCache(request, async document => {

@@ -6,7 +6,7 @@ Nenhum produto, pedido, cliente, avaliação, conta administrativa, arquivo envi
 
 ## 1. Supabase novo
 
-Crie um projeto vazio e anote a URL, a chave pública e a chave secreta/service_role. Nunca use o projeto da loja original. Copie `.env.example` para `.env.local` e preencha somente os valores novos. As duas URLs e as duas chaves públicas devem corresponder ao mesmo projeto. A chave de serviço fica somente no servidor.
+Use o projeto novo `vqmyqhkkyfunzzyanjft`, já criado em GUSTAVOMELO11, e obtenha sua URL, chave pública e chave secreta/service_role. Nunca use o projeto da loja original. Copie `.env.example` para `.env.local` e preencha somente os valores novos. A chave secreta fica somente no servidor.
 
 Para o banco novo já existente, que contém somente as 22 tabelas de base e nenhuma linha, a instalação pode completar as migrações com `node --env-file=.env.local scripts/bootstrap-db.mjs --apply --adopt-empty-schema`. Essa opção recusa uma estrutura diferente ou qualquer tabela com dados.
 
@@ -41,14 +41,14 @@ Defina nas configurações do projeto:
 
 | Variável | Finalidade |
 | --- | --- |
-| `VITE_SUPABASE_URL` | URL pública do Supabase novo, usada no build do navegador |
-| `VITE_SUPABASE_PUBLISHABLE_KEY` | Chave pública anon/publishable nova |
-| `SUPABASE_URL` | A mesma URL, usada pelas funções de servidor |
-| `SUPABASE_PUBLISHABLE_KEY` | A mesma chave pública, usada no servidor |
-| `SUPABASE_SERVICE_ROLE_KEY` | Chave secreta/service_role nova, somente servidor |
+| `SUPABASE_URL` | URL do Supabase novo, usada no build e no servidor |
+| `SUPABASE_PUBLISHABLE_KEY` | Chave pública publishable nova |
+| `SUPABASE_SECRET_KEY` | Chave secreta nova, somente servidor |
 | `PUBLIC_SITE_URL` | URL HTTPS da loja nova |
 
-Não coloque `DATABASE_URL` no navegador. Ela é necessária apenas para instalar a estrutura e aplicar futuras migrações. O build recusa a URL antiga e uma chave de serviço em variável pública. Alterar `VITE_*` exige novo build.
+A integração oficial Supabase/Vercel pode preencher as três variáveis Supabase automaticamente. Conecte o projeto existente; não é necessário criar outro banco. O código também aceita os aliases `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`, `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_ANON_KEY` e `SUPABASE_SERVICE_ROLE_KEY`. URLs/chaves públicas explícitas do navegador e servidor devem corresponder ao mesmo projeto.
+
+Não coloque `DATABASE_URL` nem chaves secretas no navegador. A conexão SQL é necessária apenas para instalar a estrutura e aplicar futuras migrações. O build recusa a URL antiga e uma chave de serviço em variável pública; somente a URL e a chave pública são incorporadas no JavaScript do navegador. Alterar a configuração pública exige novo build. Se a integração não fornecer a chave secreta, adicione-a diretamente em Settings → Environment Variables na Vercel, sem publicá-la no GitHub ou no chat.
 
 No Supabase Auth, configure Site URL e os redirects do novo domínio: `/auth` e `/reset-password`. Não altere DNS/domínio da loja original. Ajustes visuais, produtos, frete, políticas e ativação da loja ficam no painel existente.
 
