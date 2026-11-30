@@ -5,6 +5,7 @@ import postgres from 'postgres';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const identity = JSON.parse(await fs.readFile(path.join(root, 'standalone/identity.json'), 'utf8'));
 const protectedHosts = JSON.parse(await fs.readFile(path.join(root, 'standalone/protected-backends.json'), 'utf8'));
+const adoptTemplate = process.argv.includes('--adopt-base-template');
 if (!process.argv.includes('--apply')) throw new Error('Use npm run db:setup somente no projeto NOVO e vazio.');
 const target = new URL(process.env.SUPABASE_URL || 'https://missing.invalid');
 const ref = target.hostname.match(/^([a-z0-9]+)\.supabase\.co$/)?.[1];
@@ -19,7 +20,7 @@ try {
     const existing = await sql`SELECT tablename FROM pg_tables WHERE schemaname='public' ORDER BY tablename`;
     const adopting = existing.length > 0;
     if (adopting) {
-      if (!process.argv.includes('--adopt-empty-schema')) throw new Error('O banco já contém estrutura. Só use --adopt-empty-schema após confirmar que é o projeto novo e está sem dados.');
+      if (!process.argv.includes('--adopt-empty-schema') && !adoptTemplate) throw new Error('O banco já contém estrutura. Revise a base antes de usar --adopt-empty-schema ou --adopt-base-template.');
       const baseFiles = (await fs.readdir(path.join(root, 'drizzle/migrations'))).filter(f => /^000[0-7]_.*\.sql$/.test(f));
       const expected = new Set();
       for (const file of baseFiles) {
@@ -30,6 +31,12 @@ try {
       for (const table of existing) {
         const quoted = '"public"."' + table.tablename.replaceAll('"', '""') + '"';
         const count = await sql.unsafe('SELECT count(*)::int AS n FROM ' + quoted);
+        if (adoptTemplate && table.tablename === 'user_roles') continue;
+        if (adoptTemplate && table.tablename === 'internal_job_tokens' && count[0].n <= 1) continue;
+        if (adoptTemplate && table.tablename === 'store_settings') {
+          const stores = await sql`SELECT id,slug FROM public.store_settings`;
+          if (stores.length <= 1 && stores.every(s => s.id === identity.initial_template_store_id && s.slug === 'praxy')) continue;
+        }
         if (count[0].n !== 0) throw new Error('Instalação recusada: há dados no projeto. Nenhuma linha será apagada.');
       }
     }
@@ -45,7 +52,7 @@ try {
     await sql.unsafe(await fs.readFile(path.join(root, 'standalone/security.sql'), 'utf8'));
     const checkout = { payment_methods: { pix: { enabled: false }, card: { enabled: false, provider: 'none' } } };
     await sql`INSERT INTO public.store_settings(id,slug,name,is_default,active,verified,sold_count,checkout,header,home)
-      VALUES(${identity.store_id},${identity.store_slug},${identity.initial_store_name},true,false,false,0,${sql.json(checkout)},${sql.json({model:'premium'})},${sql.json({})})`;
+      VALUES(${identity.store_id},${identity.store_slug},${identity.initial_store_name},${!adoptTemplate},false,false,0,${sql.json(checkout)},${sql.json({model:'premium'})},${sql.json({})})`;
     console.log(`Estrutura criada no projeto novo ${ref}; loja vazia e inativa, sem pagamentos ou automações.`);
   });
 } finally { await db.end(); }

@@ -15,6 +15,7 @@ import type { Product, StoreSettings } from "./product-types";
 import { reviewsPageSize, sortReviewsPinnedFirst, variantImage } from "./product-types";
 import { newPixWindow, parseGatewayDate, PIX_VALIDITY_SECONDS } from "./pix-time";
 import { builtinPages, storePageSchema } from './store-pages';
+import { ROOT_STOREFRONT_ID } from './storefront-urls';
 
 /** Não devolve para a vitrine blocos de teste já removidos pelo lojista. */
 function publicProductContent(store: StoreSettings): StoreSettings {
@@ -123,13 +124,16 @@ export const getStoreSettings = createServerFn({ method: "GET" })
     let query = db.from("store_settings").select(STORE_COLUMNS);
     if (storeId) query = query.eq("id", storeId);
     else if (data.slug) query = query.eq("slug", data.slug);
-    else query = query.eq("is_default", true);
+    else query = query.eq("id", ROOT_STOREFRONT_ID);
     const { data: row } = await query.limit(1).maybeSingle();
     if (!row && data.slug) return null;
     if (!row) {
-      const { data: fallback } = await db.from("store_settings").select(STORE_COLUMNS).eq("active", true).order("created_at", { ascending: true }).limit(1).maybeSingle();
-      const resolved = publicStorePayload(publicProductContent({ ...EMPTY_STORE, ...((fallback ?? {}) as object) } as StoreSettings), { storefrontOnly: data.storefrontOnly, productId });
+      const resolved = publicStorePayload(publicProductContent({ ...EMPTY_STORE } as StoreSettings), { storefrontOnly: data.storefrontOnly, productId });
       if (data.checkoutOnly) return checkoutStoreSettings(resolved);
+      if (!resolved.id) {
+        resolved.pages = builtinPages(resolved);
+        return resolved;
+      }
       const {data:pages,error:pagesError}=await db.from('store_pages').select('content').eq('store_id',resolved.id);
       if(pagesError)throw new Error('Não foi possível carregar as páginas da loja.');
       resolved.pages=[...new Map([...builtinPages(resolved),...(pages??[]).map(p=>({...storePageSchema.parse(p.content),managed:true}))].map(p=>[p.id,p])).values()];

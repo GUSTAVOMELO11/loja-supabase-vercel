@@ -1,5 +1,6 @@
 /** Only public catalog timestamps enter the render key. No orders or credentials. */
-export const CACHED_STOREFRONT_ID = 'eda7fb2e-72c7-483c-93a0-8bb7ecf9c4f8';
+import { ROOT_STOREFRONT_ID, ROOT_STOREFRONT_SLUG } from './storefront-urls';
+export const CACHED_STOREFRONT_ID = ROOT_STOREFRONT_ID;
 export type PublicRenderPage = { kind: 'home' } | { kind: 'product' | 'collection'; slug: string };
 
 type Stamp = { id: string; updated_at: string };
@@ -26,9 +27,8 @@ export async function publicRenderRevision(page: PublicRenderPage): Promise<stri
       url.searchParams.set('slug', `eq.${page.slug}`);
     } else {
       url.searchParams.set('select', 'id,updated_at,active,products(id,active,updated_at),pages:store_pages(id,updated_at)');
-      if (page.kind === 'collection') url.searchParams.set('slug', 'eq.nova-loja');
-      // Mirrors the home resolver: default active store, then oldest active store.
-      else url.searchParams.set('order', 'is_default.desc,created_at.asc');
+      url.searchParams.set('id', `eq.${ROOT_STOREFRONT_ID}`);
+      if (page.kind === 'collection') url.searchParams.set('slug', `eq.${ROOT_STOREFRONT_SLUG}`);
     }
     url.searchParams.set('active', 'eq.true');
     url.searchParams.set('limit', '1');

@@ -10,6 +10,8 @@ Use o projeto novo `vqmyqhkkyfunzzyanjft`, já criado em GUSTAVOMELO11, e obtenh
 
 Se o banco contiver somente as 22 tabelas de base e nenhuma linha, a instalação pode completar as migrações com `node --env-file=.env.local scripts/bootstrap-db.mjs --apply --adopt-empty-schema`. Essa opção recusa uma estrutura diferente ou qualquer tabela com dados. O projeto existente já tem registros iniciais de loja e acesso; preserve esses registros e revise a instalação aditiva antes de executar. Não use a opção de banco vazio nesse estado.
 
+Para a base inicial identificada no projeto escolhido, `--adopt-base-template` permite somente a configuração inicial Praxy, permissões de usuários e o token interno já existentes, com todas as tabelas de negócio vazias. A instalação preserva esses registros e cria a Nova Loja separadamente, sem trocar a loja padrão do banco. Esta aplicação resolve sua vitrine pelo ID próprio, sem recorrer ao catálogo de outra loja. Recusa qualquer outra loja ou dado comercial. O resultado deve ser verificado antes de ativar a Nova Loja no painel.
+
 O script de instalação usa as migrações SQL herdadas para criar tabelas, índices, funções e políticas, sem copiar linhas do banco antigo. As proteções adicionais estão em `standalone/security.sql`.
 
 ```sh

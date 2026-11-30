@@ -1,16 +1,12 @@
 import { createFileRoute } from "@tanstack/react-router";
 
 import { SnHome } from "@/components/sn/SnHome";
-import { getFeaturedProduct, getStoreSettings, listActiveProducts } from "@/lib/store.functions";
+import { getStoreSettings, listActiveProducts } from "@/lib/store.functions";
 
 export const Route = createFileRoute("/")({
   loader: async () => {
-    let store = (await getStoreSettings({ data: { storefrontOnly: true } }))!;
-    if (!store.id) {
-      const featured = await getFeaturedProduct();
-      if (featured) store = (await getStoreSettings({ data: { productSlug: featured.slug, storefrontOnly: true } }))!;
-    }
-    const products = await listActiveProducts(store.id ? { data: { storeId: store.id } } : undefined);
+    const store = (await getStoreSettings({ data: { storefrontOnly: true } }))!;
+    const products = store.id ? await listActiveProducts({ data: { storeId: store.id } }) : [];
     return { store, products };
   },
   headers: ({ loaderData }) => loaderData?.store?.id ? { 'X-Storefront-Document': 'home' } : {},

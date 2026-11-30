@@ -37,11 +37,12 @@ describe('live public render revision', () => {
     await publicRenderRevision({ kind: 'product', slug: 'mini-lavadora' });
     expect(fetcher.mock.calls[0]![1].headers.get('authorization')).toBe('Bearer legacy-public-fixture');
   });
-  it('finds the home store even when the live resolver uses its oldest-active fallback', async () => {
+  it('uses this installation store without changing the database default store', async () => {
     row = { ...store(), products: [] };
     expect(await publicRenderRevision({ kind: 'home' })).toBeTruthy();
     const url = fetcher.mock.calls[0]![0] as URL;
-    expect(url.searchParams.get('order')).toBe('is_default.desc,created_at.asc');
+    expect(url.searchParams.get('id')).toBe(`eq.${CACHED_STOREFRONT_ID}`);
+    expect(url.searchParams.has('order')).toBe(false);
     expect(url.searchParams.has('is_default')).toBe(false);
   });
   it('isolates the root collection catalog from other stores', async () => {

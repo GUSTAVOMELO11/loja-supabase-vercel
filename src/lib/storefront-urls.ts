@@ -1,4 +1,5 @@
 /** Internal store identity stays unchanged; these are its public addresses. */
+export const ROOT_STOREFRONT_ID = 'eda7fb2e-72c7-483c-93a0-8bb7ecf9c4f8';
 export const ROOT_STOREFRONT_SLUG = 'nova-loja';
 export function storeHomePath(slug?: string | null): string {
   return !slug || slug === 'principal' || slug === ROOT_STOREFRONT_SLUG ? '/' : `/loja/${encodeURIComponent(slug)}`;
