@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import { ChevronDown } from 'lucide-react';
-import { Block } from '@/components/product/DetailsSection';
+import { Block } from '@/components/product/DescriptionBlocks';
 import { sanitizeHtml } from '@/lib/sanitize-html';
 import type { Product } from '@/lib/product-types';
 import type { CustomSection, ProductCustomPage } from '@/lib/product-custom-page';

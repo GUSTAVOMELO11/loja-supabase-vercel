@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 
-export const DEFAULT_FAVICON = "/favicon.png";
+export const DEFAULT_FAVICON = "/favicon.svg";
 
 /** Aplica o favicon da loja na aba do navegador; sem favicon, usa o padrão do site. */
 export function useStoreFavicon(url: string | null | undefined) {

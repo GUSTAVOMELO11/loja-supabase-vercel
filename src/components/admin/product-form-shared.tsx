@@ -2,7 +2,7 @@ import * as React from "react";
 import { ArrowDown, ArrowUp, ImagePlus, Trash2 } from "lucide-react";
 import { parseMoney } from "@/lib/format";
 
-/** Peças compartilhadas dos formulários de produto (gerenciador clássico e nova central de catálogo). */
+/** Shared fields used by the current product catalog editor. */
 
 export const inputCls =
   "w-full rounded-lg border border-input bg-card px-3 py-2 text-[13px] outline-none focus:border-primary";

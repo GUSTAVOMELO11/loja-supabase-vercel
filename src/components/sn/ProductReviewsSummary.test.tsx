@@ -4,7 +4,7 @@ import type { Product, Review } from '@/lib/product-types';
 const mocks = vi.hoisted(() => ({ more: vi.fn() }));
 vi.mock('@/lib/store.functions', () => ({ getMoreReviews: mocks.more }));
 vi.mock('@/components/product/CreatorVideos', () => ({ CreatorVideos: () => null }));
-vi.mock('@/components/product/ReviewsSection', () => ({ MediaViewer: () => null }));
+vi.mock('@/components/product/ReviewMediaViewer', () => ({ MediaViewer: () => null }));
 import { NearTitleRating, ProductReviewsShowcase } from './ProductReviewsShowcase';
 
 const reviews: Review[] = Array.from({ length: 6 }, (_, i) => ({ name: `Cliente ${i + 1}`, rating: 5, text: `Comentário ${i + 1}`, date: '', photos: [`https://example.com/${i}.jpg`] }));

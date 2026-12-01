@@ -8,7 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import type { StoreDraft } from "@/components/admin/StorePageManager";
+import type { StoreDraft } from "@/components/admin/store-draft";
 import type { ProductOption } from "@/components/admin/DiscountsCenter";
 import { getProductBySlug } from "@/lib/store.functions";
 import { CARD_PROVIDERS, CARD_PROVIDER_MAX_INSTALLMENTS, cardProviderReady, conditionInstallment, resolvePaymentMethods } from "@/lib/payment-methods";

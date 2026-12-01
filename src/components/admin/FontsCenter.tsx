@@ -9,7 +9,7 @@ import { Slider } from "@/components/ui/slider";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
-import type { StoreDraft } from "@/components/admin/StorePageManager";
+import type { StoreDraft } from "@/components/admin/store-draft";
 import { listAdminPreviewProducts } from "@/lib/admin.functions";
 import { desktopTypography } from "@/lib/store-desktop-typography";
 import { brl } from "@/lib/format";

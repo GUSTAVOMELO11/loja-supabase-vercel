@@ -2,7 +2,7 @@ import type { CSSProperties, ReactNode } from 'react';
 import type { StoreSettings } from '@/lib/product-types';
 import { findFontFamily, findFontOption } from '@/lib/store-fonts';
 import { POLICY_SHADOWS, type PolicyPageConfig } from '@/lib/policy-page';
-import { StoreHomeLink } from './StoreHeader';
+import { StoreHomeLink } from './StoreBranding';
 
 export function policyModelStyle(c: PolicyPageConfig): CSSProperties {
   const title = findFontFamily(findFontOption(c.title_font).family), body = findFontFamily(findFontOption(c.body_font).family);

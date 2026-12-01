@@ -6,7 +6,7 @@ import { EconomyBannerFields } from "@/components/admin/EconomyBannerFields";
 import { ExitOfferFields } from "@/components/admin/ExitOfferFields";
 import { SheetBadgesFields } from "@/components/admin/SheetBadgesFields";
 import { Field, Group, Order, btnCls, inputCls, move, num } from "@/components/admin/product-form-shared";
-import type { Detail } from "@/components/admin/ProductManager";
+import type { Detail } from "@/components/admin/catalog/product-editor-types";
 
 /**
  * Blocos avançados do produto (métricas, selos, popups, ofertas, IA, especificações e proteção).

@@ -8,7 +8,7 @@ describe('favicon control',()=>{
  it('shows a static tab preview without changing browser metadata or uploading on opening',()=>{
   const existing=document.createElement('link');existing.rel='icon';existing.href='/live.ico';document.head.append(existing);
   render(<FaviconField url={null} storeName="Vivellar" onUpload={upload} onRemove={remove}/>);
-  expect(screen.getByText('Vivellar')).toBeInTheDocument();expect(screen.getByAltText('Favicon padrão')).toHaveAttribute('src','/favicon.png');expect(existing.getAttribute('href')).toBe('/live.ico');expect(upload).not.toHaveBeenCalled();existing.remove();
+  expect(screen.getByText('Vivellar')).toBeInTheDocument();expect(screen.getByAltText('Favicon padrão')).toHaveAttribute('src','/favicon.svg');expect(existing.getAttribute('href')).toBe('/live.ico');expect(upload).not.toHaveBeenCalled();existing.remove();
  });
  it('sends PNG unchanged and normalizes ICO files with missing MIME type',async()=>{
   render(<FaviconField url={null} storeName="Loja" onUpload={upload} onRemove={remove}/>);const png=new File(['png bytes'],'favicon.png',{type:'image/png'});pick(png);await waitFor(()=>expect(upload).toHaveBeenCalledExactlyOnceWith(png));await waitFor(()=>expect(screen.getByRole('button',{name:'Enviar favicon'})).toBeEnabled());

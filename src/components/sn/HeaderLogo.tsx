@@ -1,5 +1,5 @@
 import type { CSSProperties } from "react";
-import { StoreLogo } from "@/components/store/StoreHeader";
+import { StoreLogo } from "@/components/store/StoreBranding";
 import { headerLogoWidths } from "@/lib/header-logo";
 import type { StoreSettings } from "@/lib/product-types";
 

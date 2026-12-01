@@ -15,6 +15,13 @@ export function canonicalStorefrontPath(path: string): string | null {
   const collection = path.match(/^\/loja\/nova-loja\/colecao\/([^/]+)\/?$/);
   return collection ? `/colecao/${collection[1]}` : null;
 }
+
+/** Router locations belong to this app, including its Vercel and custom domains. */
+export function storefrontAliasHref(href: string): string | null {
+  const url = new URL(href, 'https://store.invalid');
+  const path = canonicalStorefrontPath(url.pathname);
+  return path ? `${path}${url.search}${url.hash}` : null;
+}
 export function canonicalStorefrontHref(href: string): string {
   try {
     const relative = href.startsWith('/') && !href.startsWith('//');
@@ -27,6 +34,6 @@ export function canonicalStorefrontHref(href: string): string {
 }
 export function legacyStorefrontRedirect(request: Request): Response | null {
   if (request.method !== 'GET' && request.method !== 'HEAD') return null;
-  const url = new URL(request.url), path = canonicalStorefrontPath(url.pathname);
-  return path ? new Response(null, { status: 308, headers: { Location: `${path}${url.search}${url.hash}` } }) : null;
+  const href = storefrontAliasHref(request.url);
+  return href ? new Response(null, { status: 308, headers: { Location: href } }) : null;
 }

@@ -3,7 +3,7 @@ import { createPortal } from "react-dom";
 import useEmblaCarousel from "embla-carousel-react";
 import { Award, BadgeCheck, ChevronLeft, ChevronRight, MapPin, Play, Quote, Star, User } from "lucide-react";
 
-import { MediaViewer, type ViewerItem } from "@/components/product/ReviewsSection";
+import { MediaViewer, type ViewerItem } from "@/components/product/ReviewMediaViewer";
 import { CreatorVideos } from "@/components/product/CreatorVideos";
 import { ReviewImage } from '@/components/product/ReviewImage';
 import type { Product, Review } from "@/lib/product-types";

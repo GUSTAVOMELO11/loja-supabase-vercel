@@ -1,7 +1,7 @@
 import { ChevronLeft, ChevronRight, Play } from "lucide-react";
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 
-import { GalleryVideo } from "@/components/product/Gallery";
+import { GalleryVideo } from "@/components/product/GalleryVideo";
 import { imageSrcSet, sizedImage } from "@/lib/media-url";
 import type { Media } from "@/lib/product-types";
 import type { GalleryBadge as Badge } from "@/lib/gallery-badge";

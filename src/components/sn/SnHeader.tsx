@@ -1,5 +1,5 @@
 import { HeaderGradientLine } from "@/components/sn/HeaderGradientLine";
-import { Link } from "@tanstack/react-router";
+import { StoreHomeLink } from '@/components/store/StoreBranding';
 import { Heart, Menu, Search, ShoppingCart } from "lucide-react";
 import { SnMenuDrawer } from "./SnMenuDrawer";
 import { useState, type CSSProperties } from "react";
@@ -33,9 +33,9 @@ function SnHeaderDefault({ store, onCart }: SnHeaderProps) {
         <div className="mx-auto flex h-[60px] max-w-[1200px] items-center justify-between px-4">
           <div className="flex min-w-0 items-center gap-3">
           <button type="button" aria-label="Menu" onClick={() => setMenu(true)} className="shrink-0 text-sn-ink"><Menu size={22} strokeWidth={1.8} /></button>
-          <Link to="/" className="flex min-w-0 max-w-[calc(100vw-190px)] items-center">
+          <StoreHomeLink store={store} className="flex min-w-0 max-w-[calc(100vw-190px)] items-center">
             <HeaderLogo store={store} />
-          </Link>
+          </StoreHomeLink>
           </div>
           <div className="flex shrink-0 items-center gap-4 text-sn-ink">
             <button type="button" aria-label="Buscar"><Search size={20} strokeWidth={1.8} /></button>

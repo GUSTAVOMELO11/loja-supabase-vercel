@@ -1,6 +1,6 @@
 import { beforeAll, describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";
-import type { StoreDraft } from "./StorePageManager";
+import type { StoreDraft } from "./store-draft";
 import { CardInstallmentsCard } from "./CardInstallmentsCard";
 import { installmentPlan, resolvePaymentMethods } from "@/lib/payment-methods";
 import { withPaymentConditions } from "@/lib/store-discounts";

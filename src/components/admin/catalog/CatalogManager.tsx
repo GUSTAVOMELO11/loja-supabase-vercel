@@ -26,7 +26,7 @@ import { bulkUpdateProducts, createBlankProduct, deleteProduct, duplicateProduct
 import { downloadText } from "@/lib/reviews-csv";
 import { catalogStatus, STATUS_LABEL, type CatalogStatus, type ProductCatalog } from "@/lib/product-catalog";
 import type { Media } from "@/lib/product-types";
-import type { AdminProduct, StoreChoice } from "@/components/admin/ProductManager";
+import type { AdminProduct, StoreChoice } from "@/components/admin/catalog/product-editor-types";
 import { inputCls } from "@/components/admin/product-form-shared";
 import { CatalogProductEditor } from "@/components/admin/catalog/CatalogProductEditor";
 import type { CustomPageBridge } from "@/components/admin/catalog/ProductCustomPagePanel";

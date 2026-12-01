@@ -1,6 +1,6 @@
 import { ChevronDown } from "lucide-react";
 import { useState } from "react";
-import { Block } from "@/components/product/DetailsSection";
+import { Block } from "@/components/product/DescriptionBlocks";
 import { sanitizeHtml } from "@/lib/sanitize-html";
 import type { DescriptionBlock, Product, StoreSettings } from "@/lib/product-types";
 import type { BenefitIconStyle } from "@/lib/benefit-icons";

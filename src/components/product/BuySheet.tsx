@@ -22,7 +22,7 @@ import {
   type Product,
   type StoreSettings,
 } from "@/lib/product-types";
-import { Countdown } from "./OfferBlock";
+import { Countdown } from "./OfferCountdown";
 import { Button } from "@/components/ui/button";
 import { soldOutLabel } from "@/lib/variant-availability";
 

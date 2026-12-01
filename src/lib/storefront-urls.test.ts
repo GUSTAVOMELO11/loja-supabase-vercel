@@ -1,7 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import { canonicalStorefrontHref, canonicalStorefrontPath, legacyStorefrontRedirect, storeCollectionPath, storeHomePath } from './storefront-urls';
+import { canonicalStorefrontHref, canonicalStorefrontPath, legacyStorefrontRedirect, storeCollectionPath, storeHomePath, storefrontAliasHref } from './storefront-urls';
 
 describe('canonical storefront addresses', () => {
+  it('normalizes router aliases on Vercel and custom domains without borrowing another store', () => {
+    for (const origin of ['https://loja-supabase-vercel.vercel.app', 'https://minha-loja.example']) {
+      expect(storefrontAliasHref(origin + '/loja/?utm_source=anuncio#produtos')).toBe('/?utm_source=anuncio#produtos');
+      expect(storefrontAliasHref(origin + '/loja/nova-loja')).toBe('/');
+      expect(storefrontAliasHref(origin + '/loja/nova-loja/colecao/cozinha?q=1')).toBe('/colecao/cozinha?q=1');
+      expect(storefrontAliasHref(origin + '/loja/outra-loja?utm_source=anuncio')).toBeNull();
+    }
+  });
   it('uses the root and clean collections for Vivellar while retaining other store scopes', () => {
     expect(storeHomePath('nova-loja')).toBe('/');
     expect(storeHomePath('principal')).toBe('/');

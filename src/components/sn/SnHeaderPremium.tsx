@@ -12,7 +12,7 @@ import { useMarkActiveStore } from "@/lib/pix-orders";
 import { COLLECTION_ICONS } from "@/lib/collection-icons";
 import { premiumHeaderConfig } from "@/lib/header-premium";
 import type { StoreSettings } from "@/lib/product-types";
-import { StoreHomeLink } from "@/components/store/StoreHeader";
+import { StoreHomeLink } from "@/components/store/StoreBranding";
 import { HeaderLogo } from "./HeaderLogo";
 import { SnMenuDrawer } from "./SnMenuDrawer";
 import { SnDesktopNavigation } from "./SnDesktopNavigation";

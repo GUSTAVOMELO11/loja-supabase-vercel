@@ -26,7 +26,7 @@ import { publishEditorTheme } from "@/lib/theme-editor.functions";
 import { listTrackingIntegrations } from "@/lib/tracking.functions";
 import { editorDraftKey, mergeVisualSnapshot, restoreEditorDraft } from "@/lib/theme-editor-draft";
 import { EDITOR_PAGES, findEditorPage, type EditorSection } from "@/lib/theme-editor-registry";
-import type { StoreDraft } from "@/components/admin/StorePageManager";
+import type { StoreDraft } from "@/components/admin/store-draft";
 import { supabase } from "@/integrations/supabase/client";
 import { DEFAULT_HOME } from "@/components/sn/SnHome";
 import { DEFAULT_COLLECTION_ICON_COLOR, COLLECTION_ICONS } from "@/lib/collection-icons";

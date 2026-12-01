@@ -1,4 +1,4 @@
-import { StoreHomeLink } from '@/components/store/StoreHeader';
+import { StoreHomeLink } from '@/components/store/StoreBranding';
 import { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { collectionPageSection, collectionPageSize } from '@/lib/collection-page';

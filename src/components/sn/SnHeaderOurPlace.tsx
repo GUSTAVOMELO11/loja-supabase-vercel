@@ -1,5 +1,6 @@
 import { HeaderGradientLine } from "@/components/sn/HeaderGradientLine";
 import { Link } from "@tanstack/react-router";
+import { StoreHomeLink } from '@/components/store/StoreBranding';
 import { ChevronLeft, ChevronRight, Menu, Search, ShoppingBag, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import type { CSSProperties } from "react";
@@ -103,9 +104,9 @@ export function SnHeaderOurPlace({ store, onCart }: { store: StoreSettings; onCa
             )}
           </div>
 
-          <Link to="/" aria-label={`Página inicial — ${store.name}`} className="ourplace-logo absolute left-1/2 max-w-[calc(100%-192px)] -translate-x-1/2">
+          <StoreHomeLink store={store} aria-label={`Página inicial — ${store.name}`} className="ourplace-logo absolute left-1/2 max-w-[calc(100%-192px)] -translate-x-1/2">
             <HeaderLogo store={store} height={cfg.logo_size} centered />
-          </Link>
+          </StoreHomeLink>
 
           <div className="ourplace-actions flex shrink-0 items-center justify-end">
             {cfg.show_search && (

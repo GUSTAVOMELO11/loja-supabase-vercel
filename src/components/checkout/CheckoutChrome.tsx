@@ -3,7 +3,7 @@ import { PixIcon, VerifiedBadge, isStoreVerified } from "@/components/store/Veri
 
 import { Button } from "@/components/ui/button";
 import type { StoreSettings } from "@/lib/product-types";
-import { StoreLogo } from "@/components/store/StoreHeader";
+import { StoreLogo } from "@/components/store/StoreBranding";
 
 export function CheckoutHeader({ store }: { store: StoreSettings }) {
   return (

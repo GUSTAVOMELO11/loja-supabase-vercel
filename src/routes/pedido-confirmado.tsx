@@ -3,7 +3,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { CheckCircle2 } from "lucide-react";
 import { z } from "zod";
 
-import { StoreLogo } from "@/components/store/StoreHeader";
+import { StoreLogo } from "@/components/store/StoreBranding";
 import { brl } from "@/lib/format";
 import { getEstimatedDeliveryRange } from "@/lib/shipping";
 import type { OrderSummary } from "@/lib/product-types";

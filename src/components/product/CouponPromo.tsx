@@ -2,7 +2,7 @@ import { useEffect, useState, type CSSProperties } from "react";
 import { ChevronRight, Ticket, X } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
-import { Countdown } from "@/components/product/OfferBlock";
+import { Countdown } from "@/components/product/OfferCountdown";
 import { fillCouponText, resolveCouponPromo, type ResolvedCouponPromo } from "@/lib/coupon-promo";
 
 type StoreLike = { id?: string | null; checkout?: unknown } | null | undefined;

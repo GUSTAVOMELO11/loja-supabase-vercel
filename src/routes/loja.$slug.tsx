@@ -1,11 +1,10 @@
-import { canonicalStorefrontHref } from '@/lib/storefront-urls';
+import { storefrontAliasHref } from '@/lib/storefront-urls';
 import { createFileRoute, notFound, redirect } from "@tanstack/react-router";
-import { StoreHub } from "@/components/store/StoreHub";
 import { SnHome } from "@/components/sn/SnHome";
 import { getStoreSettings, listActiveProducts } from "@/lib/store.functions";
 
 export const Route = createFileRoute("/loja/$slug")({
-  beforeLoad: ({ location }) => { const href = canonicalStorefrontHref(location.href); if (href !== location.href) throw redirect({ href, statusCode: 308, replace: true }); },
+  beforeLoad: ({ location }) => { const href = storefrontAliasHref(location.href); if (href) throw redirect({ href, statusCode: 308, replace: true }); },
   loader: async ({ params }) => {
     const store = await getStoreSettings({ data: { slug: params.slug, storefrontOnly: true } });
     if (!store) throw notFound();
@@ -21,4 +20,4 @@ export const Route = createFileRoute("/loja/$slug")({
   errorComponent: () => <div className="grid min-h-screen place-items-center px-6 text-center text-sm">Não foi possível carregar a loja agora.</div>,
   component: StoreSlugRoute,
 });
-function StoreSlugRoute() { const { store, products } = Route.useLoaderData(); return store.home?.sections ? <SnHome store={store} products={products}/> : <StoreHub store={store} products={products} />; }
+function StoreSlugRoute() { const { store, products } = Route.useLoaderData(); return <SnHome store={store} products={products}/>; }
