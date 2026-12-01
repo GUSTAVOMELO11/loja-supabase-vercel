@@ -145,6 +145,7 @@ export function winePaletteVars(store: VisualStore): CSSProperties {
     '--popover': p.card, '--popover-foreground': p.text, '--secondary': p.cream, '--secondary-foreground': p.secondaryText,
     '--radius': '0.375rem', '--font-sans': '"Poppins", ui-sans-serif, system-ui, sans-serif',
     '--sn-ink': p.heading, '--sn-soft': p.muted, '--sn-panel': p.soft, '--sn-line': p.border, '--sn-ink-foreground': p.white,
+    '--sn-price': store.checkout?.primary_color || p.primary,
     '--footer': p.footer, '--footer-foreground': p.white, '--brand-action': p.primary,
     '--collection-indicator-active-default': p.primary, '--florita-icon': p.primary, '--florita-icon-surface': p.gold,
     '--florita-heading-size': `${store.home?.typography?.heading?.size ?? 20}px`,
