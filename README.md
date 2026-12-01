@@ -56,6 +56,8 @@ No Supabase Auth, configure Site URL e os redirects do novo domínio: `/auth` e 
 
 ## 4. Recursos opcionais
 
+O modelo de **Opções de pagamento** com abas Cartão/PIX é parte do código e o padrão de todas as páginas de produto, inclusive em novas instalações. O componente está em `src/components/sn/ProductPaymentOptions.tsx`, os padrões e cálculos de apresentação em `src/lib/product-payment-options.ts` e os estilos em `src/styles.css`. Exportar este repositório leva o modelo junto, sem ativação por ID de loja. As condições exibidas continuam vindo da configuração real da loja e do produto.
+
 - **Pagamentos:** configure e teste cada gateway no painel da nova loja, com suas próprias credenciais, antes de ativar. Nenhuma credencial ou ativação anterior foi copiada. Webhooks devem apontar para o domínio novo.
 - **E-mails de autenticação:** configure o SMTP do Supabase e o domínio remetente.
 - **Verificação de rastreamento:** configure `RESEND_API_KEY` e `EMAIL_FROM` com um remetente verificado. O código de identidade continua obrigatório; sem e-mail configurado, a consulta protegida permanece indisponível.

@@ -1,21 +1,20 @@
 import { responsiveImage } from '@/lib/media-url';
-import { Banknote, ChevronRight, CreditCard, Minus, Plus, ShoppingCart } from "lucide-react";
+import { CreditCard, Minus, Plus, ShoppingCart } from "lucide-react";
 import { useEffect, useMemo, useRef, useState, type Ref } from "react";
 
 import { brl } from "@/lib/format";
 import { resolvePaymentMethods } from "@/lib/payment-methods";
 import { withPaymentConditions } from "@/lib/store-discounts";
 import {
-  badgeLabel, buttonRadius, installmentSummary, methodsMetrics, pixOffer, resolveVision, resolveVisionCards, savingsPercent, shapeRadius, stockNotice, stockText,
+  badgeLabel, buttonRadius, installmentSummary, pixOffer, resolveVision, resolveVisionCards, savingsPercent, shapeRadius, stockNotice, stockText,
   benefitColumns, visibleBenefits, visionCardStyle, type ProductPurchaseConfig,
 } from "@/lib/product-purchase";
 import { optionSelectable, variantPricing, type Product, type StoreSettings } from "@/lib/product-types";
 import { ProductVariants } from "./ProductVariants";
 import { BenefitIcon } from "./BenefitIcon";
 import { useBenefitTextFit } from "./useBenefitTextFit";
-import { PaymentOptionsDialog, PixIcon } from "./ProductPurchaseBlock";
+import { PixIcon } from "./PixIcon";
 import { ProductPaymentOptions } from './ProductPaymentOptions';
-import { referencePaymentOptions } from '@/lib/product-payment-options';
 
 type Props = {
   variantDevice?: 'mobile' | 'desktop' | undefined;
@@ -47,7 +46,6 @@ function firstSelection(product: Product): Record<string, string> {
  */
 export function VisionPurchaseBlock({ product, store, config, qty, setQty, onBuy, onCart, ctaRef, onSelectionChange, onVariantChoose, variantDevice }: Props) {
   const c = resolveVision(config);
-  const [methodsOpen, setMethodsOpen] = useState(false);
   const [selection, setSelection] = useState<Record<string, string>>(() => firstSelection(product));
   useEffect(() => { onSelectionChange?.(selection); }, [selection, onSelectionChange]);
   const groups = (product.variants ?? []).filter((g) => g.options.length > 0);
@@ -63,7 +61,6 @@ export function VisionPurchaseBlock({ product, store, config, qty, setQty, onBuy
   const pix = pixOffer(priceCents, pay);
   const inst = installmentSummary(priceCents, pay);
   const radius = buttonRadius(c);
-  const m = methodsMetrics(c);
   const notice = c.stock_show ? stockNotice(stock, product.catalog?.stock_tracked === true, c.stock_limit) : null;
   const maxQty = Math.max(1, Math.min(stock || 1, 20));
   const center = c.title_align === "center";
@@ -72,10 +69,7 @@ export function VisionPurchaseBlock({ product, store, config, qty, setQty, onBuy
   const cardBox = visionCardStyle(cards);
   const priceCard = cards.enabled && cards.price_show;
   const benefits = cards.enabled && cards.benefits_show ? visibleBenefits(cards) : [];
-  const methodsAvailable = c.methods_show && (pay.pix.enabled || pay.card.enabled);
-  const referenceMethods = referencePaymentOptions(store.id, store.home?.product_payment_options);
-  const paymentOptions = <ProductPaymentOptions pay={pay} priceCents={priceCents} config={store.home?.product_payment_options} legacyVisible={c.methods_show} />;
-  const methodsCard = cards.enabled && cards.methods_show;
+  const paymentOptions = <ProductPaymentOptions pay={pay} priceCents={priceCents} config={store.home?.product_payment_options} visible={c.methods_show} />;
   // Título e descrição de cada benefício sempre em uma linha cada (mesmo tamanho em todos os benefícios).
   const benefitsRef = useRef<HTMLDivElement>(null);
   useBenefitTextFit(benefitsRef, [
@@ -111,7 +105,7 @@ export function VisionPurchaseBlock({ product, store, config, qty, setQty, onBuy
           )}
           {beside && badge}
         </div>
-        {referenceMethods && store.home?.product_payment_options?.position === 'after_price' && paymentOptions}
+        {store.home?.product_payment_options?.position === 'after_price' && paymentOptions}
         {c.installments_show && inst && (
           <p data-vision-installments className="mt-2 flex items-center gap-2 leading-tight" style={{ color: c.installments_color, fontSize: c.installments_size }}>
             {c.installments_icon_show && <CreditCard size={Math.round(c.installments_size * 1.15)} strokeWidth={1.6} className="shrink-0" />}
@@ -154,7 +148,7 @@ export function VisionPurchaseBlock({ product, store, config, qty, setQty, onBuy
         </>
       )}
 
-      {referenceMethods && store.home?.product_payment_options?.position !== 'after_price' && paymentOptions}
+      {store.home?.product_payment_options?.position !== 'after_price' && paymentOptions}
       {benefits.length > 0 && (() => {
         const cols = benefitColumns(benefits.length, cards.benefits_mobile_cols);
         const stacked = cards.benefits_layout === "stacked";
@@ -234,22 +228,6 @@ export function VisionPurchaseBlock({ product, store, config, qty, setQty, onBuy
           </div>
         );
       })()}
-
-      {!referenceMethods && methodsAvailable && !methodsCard && (
-        <button
-          type="button"
-          onClick={() => setMethodsOpen(true)}
-          className={`inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap border leading-none transition-opacity hover:opacity-80 ${c.methods_width === "full" ? "w-full" : c.methods_width === "auto" ? "w-fit max-w-full" : "max-w-full"}`}
-          style={{
-            background: c.methods_bg, color: c.methods_color, borderColor: c.methods_border, borderRadius: m.radius,
-            fontSize: m.fontSize, fontWeight: c.methods_weight, height: m.height, paddingInline: m.paddingX,
-            width: c.methods_width === "custom" ? c.methods_width_px : undefined,
-          }}
-        >
-          {c.methods_icon_show && <Banknote size={Math.round(m.fontSize * 1.35)} strokeWidth={1.8} className="shrink-0" />}
-          <span className="truncate">{c.methods_text}</span>
-        </button>
-      )}
 
       {config.variants ? <ProductVariants product={product} selection={selection} onChoose={choose} config={config.variants} legacy={c} device={variantDevice} /> : (c.variants_show && groups.map((group) => {
         const chosen = group.options.find((o) => o.value === selection[group.name]);
@@ -332,21 +310,6 @@ export function VisionPurchaseBlock({ product, store, config, qty, setQty, onBuy
         )}
       </div>
 
-      {!referenceMethods && methodsAvailable && methodsCard && (
-        <button
-          type="button"
-          data-vision-methods-card
-          onClick={() => setMethodsOpen(true)}
-          className="flex w-full items-center gap-3 text-left transition-opacity hover:opacity-85"
-          style={{ ...cardBox, paddingBlock: Math.max(10, Math.round(cards.padding * 0.8)), color: c.methods_color, fontSize: m.fontSize + 1, fontWeight: c.methods_weight }}
-        >
-          {c.methods_icon_show && <CreditCard size={Math.round((m.fontSize + 1) * 1.55)} strokeWidth={1.6} className="shrink-0" style={{ color: cards.icon_color }} />}
-          <span className="min-w-0 flex-1 truncate">{c.methods_text}</span>
-          <ChevronRight size={20} strokeWidth={1.8} className="shrink-0" style={{ color: cards.icon_color }} />
-        </button>
-      )}
-
-      <PaymentOptionsDialog open={methodsOpen} onOpenChange={setMethodsOpen} priceCents={priceCents} pix={pix} pay={pay} iconColor={c.pix_icon} />
     </div>
   );
 }

@@ -1,6 +1,5 @@
 import { z } from 'zod';
 import { installmentPlan, pixDiscountCents, type PaymentMethodsConfig } from './payment-methods';
-import { ROOT_STOREFRONT_ID } from './storefront-urls';
 
 const color = z.string().regex(/^#[0-9a-f]{6}$/i).optional();
 const num = (min: number, max: number) => z.number().min(min).max(max).optional();
@@ -33,7 +32,6 @@ export function resolvePaymentOptions(raw?: ProductPaymentOptionsConfig): Resolv
  const defined=Object.fromEntries(Object.entries(raw??{}).filter(([,value])=>value!==undefined));
  return {...PAYMENT_OPTIONS_DEFAULTS, ...defined} as ResolvedPaymentOptions;
 }
-export function referencePaymentOptions(storeId: string, raw?: ProductPaymentOptionsConfig) { return storeId === ROOT_STOREFRONT_ID || storeId === 'eda7fb2e-72c7-483c-93a0-8bb7ecf9c4f8' || !!raw; }
 /** Display limits may only reduce the real plan; these fields never enable a payment gateway. */
 export function paymentOptionMethods(pay: PaymentMethodsConfig, raw?: ProductPaymentOptionsConfig): ('card'|'pix')[] {
  const c=resolvePaymentOptions(raw); const methods: ('card'|'pix')[]=c.order==='pix_card'?['pix','card']:['card','pix'];

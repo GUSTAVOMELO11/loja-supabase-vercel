@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { pixDiscountCents, resolvePaymentMethods, withProductPixDiscount } from './payment-methods';
-import { buttonRadius, installmentSummary, methodsMetrics, methodsRadiusPx, patchPurchaseModel, pixCardWidth, pixOffer, productPurchaseSchema, purchaseModel, purchaseModelActive, purchaseOuterPatch, purchaseOuterSpacing, resolvePurchase, resolveVision, savingsPercent, selectPurchaseModel, stockNotice, stockText } from './product-purchase';
+import { buttonRadius, installmentSummary, patchPurchaseModel, pixCardWidth, pixOffer, productPurchaseSchema, purchaseModel, purchaseModelActive, purchaseOuterPatch, purchaseOuterSpacing, resolvePurchase, resolveVision, savingsPercent, selectPurchaseModel, stockNotice, stockText } from './product-purchase';
 
 describe('Compra e pagamento', () => {
   it('sem configuração mantém o layout publicado', () => {
@@ -34,17 +34,8 @@ describe('Compra e pagamento', () => {
 });
 
 describe('Formas de pagamento e card Pix (visual)', () => {
-  it('tamanho geral diminui fonte, altura e espaçamento juntos', () => {
-    const m = methodsMetrics(resolvePurchase({ methods_font_size: 15, methods_height: 40, methods_padding: 20, methods_radius: 10, methods_scale: 80 }));
-    expect(m).toEqual({ fontSize: 12, height: 32, paddingX: 16, radius: 8 });
-  });
-  it('arredondamento manual tem prioridade sobre o formato; sem ele, segue o formato', () => {
-    expect(methodsRadiusPx(resolvePurchase({ methods_shape: 'square' }))).toBe(0);
-    expect(methodsRadiusPx(resolvePurchase({ methods_shape: 'square', methods_radius: 12 }))).toBe(12);
-    expect(methodsRadiusPx(resolvePurchase({}))).toBe(999);
-  });
   it('valores fora dos limites do editor são recusados', () => {
-    expect(productPurchaseSchema.safeParse({ methods_scale: 30 }).success).toBe(false);
+    expect(productPurchaseSchema.safeParse({ price_size: 5 }).success).toBe(false);
     expect(productPurchaseSchema.safeParse({ pix_icon_size: 80 }).success).toBe(false);
     expect(productPurchaseSchema.safeParse({ pix_width: 'custom', pix_width_px: 300, pix_height: 0 }).success).toBe(true);
   });

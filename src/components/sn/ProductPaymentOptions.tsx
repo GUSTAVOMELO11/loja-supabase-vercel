@@ -9,7 +9,7 @@ import type { PaymentMethodsConfig } from '@/lib/payment-methods';
 import { findFontFamily, findFontOption, typographyFontsHref } from '@/lib/store-fonts';
 import { paymentOptionMethods, paymentOptionRows, paymentOptionPix, resolvePaymentOptions, type ProductPaymentOptionsConfig } from '@/lib/product-payment-options';
 
-type Props={pay:PaymentMethodsConfig;priceCents:number;config?:ProductPaymentOptionsConfig|undefined;legacyVisible?:boolean};
+type Props={pay:PaymentMethodsConfig;priceCents:number;config?:ProductPaymentOptionsConfig|undefined;visible?:boolean};
 function Icon({id,size,url}:{id:string;size:number;url?:string}) {
  if(url)return <img src={url} alt="" width={size} height={size} className="object-contain"/>;
  if(id==='none')return null;
@@ -17,13 +17,13 @@ function Icon({id,size,url}:{id:string;size:number;url?:string}) {
  const C=id==='wallet'?Wallet:id==='banknote'?Banknote:id==='shield'?ShieldCheck:CreditCard;
  return <C width={size} height={size} strokeWidth={1.8}/>;
 }
-export function ProductPaymentOptions({pay,priceCents,config,legacyVisible=true}:Props) {
+export function ProductPaymentOptions({pay,priceCents,config,visible=true}:Props) {
  const c=resolvePaymentOptions(config); const [open,setOpen]=useState(false); const [active,setActive]=useState<'card'|'pix'>('card'); const [selected,setSelected]=useState(1);
  const trigger=useRef<HTMLButtonElement>(null);
  const methods=paymentOptionMethods(pay,config); const method=methods.includes(active)?active:methods[0];
  const font=findFontFamily(findFontOption(c.list_font).family);
  useEffect(()=>{const href=typographyFontsHref(undefined,[c.list_font]);if(!href||document.querySelector(`link[href="${href}"]`))return;const link=document.createElement('link');link.rel='stylesheet';link.href=href;document.head.append(link);},[c.list_font]);
- if(!c.enabled||!(config?.trigger_show??legacyVisible)||!methods.length)return null;
+ if(!c.enabled||!(config?.trigger_show??visible)||!methods.length)return null;
  const vars:CSSProperties=Object.fromEntries(Object.entries(c).map(([k,v])=>[`--po-${k.replaceAll('_','-')}`,typeof v==='number'?String(v):v])) as CSSProperties;
  const pix=paymentOptionPix(priceCents,pay);
  const promo=c.pix_promo.replaceAll('{desconto}',c.pix_discount_show?pix.discount:'').replaceAll('{valor}',brl(pix.priceCents/100));

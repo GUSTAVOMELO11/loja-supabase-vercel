@@ -49,7 +49,6 @@ export function VisionCardsProperties({ value, textColor = '#1f1f1f', onChange }
     {c.enabled && <>
       <Toggle label="Card de preço" value={c.price_show} onChange={v => set({ price_show: v })} />
       <Toggle label="Card de benefícios" value={c.benefits_show} onChange={v => set({ benefits_show: v })} />
-      <Toggle label="Card de opções de pagamento" value={c.methods_show} onChange={v => set({ methods_show: v })} />
       <Color label="Cor de fundo" value={c.bg} onChange={v => set({ bg: v })} />
       <Color label="Cor da borda" value={c.border_color} onChange={v => set({ border_color: v })} />
       <Num label="Espessura da borda" value={c.border_width} min={0} max={4} onChange={v => set({ border_width: v })} />

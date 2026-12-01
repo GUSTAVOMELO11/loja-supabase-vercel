@@ -1,58 +1,13 @@
 import { Minus, Plus, ShoppingCart } from "lucide-react";
-import { useMemo, useState, type Ref } from "react";
+import { useMemo, type Ref } from "react";
 
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { brl } from "@/lib/format";
-import { installmentPlan, resolvePaymentMethods, type PaymentMethodsConfig } from "@/lib/payment-methods";
+import { resolvePaymentMethods } from "@/lib/payment-methods";
 import { withPaymentConditions } from "@/lib/store-discounts";
-import { buttonRadius, installmentSummary, methodsMetrics, pixCardWidth, pixOffer, resolvePurchase, savingsPercent, shapeRadius, type PixOffer, type ProductPurchaseConfig } from "@/lib/product-purchase";
+import { buttonRadius, installmentSummary, pixCardWidth, pixOffer, resolvePurchase, savingsPercent, shapeRadius, type ProductPurchaseConfig } from "@/lib/product-purchase";
 import type { Product, StoreSettings } from "@/lib/product-types";
 import { PixIcon } from "./PixIcon";
 import { ProductPaymentOptions } from './ProductPaymentOptions';
-import { referencePaymentOptions } from '@/lib/product-payment-options';
-
-export { PixIcon };
-
-/** Pop-up "Formas de pagamento": mesmas condições reais nos dois modelos (Drop Meta e Tema Vision). */
-export function PaymentOptionsDialog({ open, onOpenChange, priceCents, pix, pay, iconColor }: { open: boolean; onOpenChange: (v: boolean) => void; priceCents: number; pix: PixOffer | null; pay: PaymentMethodsConfig; iconColor: string }) {
-  return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-md">
-        <DialogHeader>
-          <DialogTitle>Formas de pagamento</DialogTitle>
-          <DialogDescription>Condições para {brl(priceCents / 100)}.</DialogDescription>
-        </DialogHeader>
-        <div className="space-y-4 text-[14px]">
-          {pix && (
-            <div className="rounded-xl border border-sn-line p-3">
-              <p className="flex items-center gap-2 font-semibold"><PixIcon size={20} color={iconColor} /> Pix</p>
-              <p className="mt-1">{brl(pix.pixCents / 100)}{pix.label ? ` · ${pix.label}` : ""}</p>
-              <p className="mt-0.5 text-sn-soft">{pay.pix.text}</p>
-            </div>
-          )}
-          {pay.card.enabled && (
-            <div className="rounded-xl border border-sn-line p-3">
-              <p className="font-semibold">{pay.card.title}</p>
-              <ul className="mt-2 divide-y divide-sn-line">
-                {installmentPlan(priceCents, pay).map((p) => (
-                  <li key={p.n} className="flex justify-between py-1.5">
-                    <span>{p.n}x {brl(p.installmentCents / 100)}</span>
-                    <span className="text-sn-soft">{p.free ? "sem juros" : `total ${brl(p.totalCents / 100)}`}</span>
-                  </li>
-                ))}
-              </ul>
-              {pay.card.show_brands && pay.card.brands.some((b) => b.enabled) && (
-                <div className="mt-3 flex flex-wrap gap-2">
-                  {pay.card.brands.filter((b) => b.enabled).map((b) => <img key={b.id} src={b.url} alt={b.name} className="h-6 w-auto" loading="lazy" />)}
-                </div>
-              )}
-            </div>
-          )}
-        </div>
-      </DialogContent>
-    </Dialog>
-  );
-}
 
 type Props = {
   product: Product;
@@ -68,7 +23,6 @@ type Props = {
 /** Bloco "Compra e pagamento": só apresentação; carrinho e checkout continuam no BuySheet existente. */
 export function ProductPurchaseBlock({ product, store, config, qty, setQty, onBuy, onCart, ctaRef }: Props) {
   const c = resolvePurchase(config);
-  const [methodsOpen, setMethodsOpen] = useState(false);
   const pay = useMemo(() => withPaymentConditions(resolvePaymentMethods(store.checkout?.payment_methods), store.home, product.sections), [store.checkout?.payment_methods, store.home, product.sections]);
   const priceCents = Math.round(product.price * 100);
   const pct = savingsPercent(product.price, product.previous_price);
@@ -76,10 +30,7 @@ export function ProductPurchaseBlock({ product, store, config, qty, setQty, onBu
   const inst = installmentSummary(priceCents, pay);
   const radius = buttonRadius(c);
   const center = c.title_align === "center";
-  const referenceMethods = referencePaymentOptions(store.id, store.home?.product_payment_options);
-  const paymentOptions = <ProductPaymentOptions pay={pay} priceCents={priceCents} config={store.home?.product_payment_options} legacyVisible={c.methods_show} />;
-  const m = methodsMetrics(c);
-  const widthClass = (mode: "auto" | "full" | "custom") => (mode === "full" ? "w-full" : mode === "auto" ? "w-fit max-w-full" : "max-w-full");
+  const paymentOptions = <ProductPaymentOptions pay={pay} priceCents={priceCents} config={store.home?.product_payment_options} visible={c.methods_show} />;
 
   // Mesmo selo de economia; só a posição muda (acima dos preços ou ao lado do preço riscado).
   const beside = c.badge_position === "beside";
@@ -108,7 +59,7 @@ export function ProductPurchaseBlock({ product, store, config, qty, setQty, onBu
           )}
           {beside && badge && <span className="flex self-center">{badge}</span>}
         </div>
-        {referenceMethods && store.home?.product_payment_options?.position === 'after_price' && paymentOptions}
+        {store.home?.product_payment_options?.position === 'after_price' && paymentOptions}
         {c.installments_show && inst && (
           <p className="mt-1.5 text-[16px]" style={{ color: c.installments_color }}>
             Até {inst.n}x {brl(inst.installmentCents / 100)}{inst.free ? " sem juros" : ""}
@@ -116,22 +67,7 @@ export function ProductPurchaseBlock({ product, store, config, qty, setQty, onBu
         )}
       </div>
 
-      {referenceMethods && store.home?.product_payment_options?.position !== 'after_price' && paymentOptions}
-      {!referenceMethods && c.methods_show && (pay.pix.enabled || pay.card.enabled) && (
-        <button
-          type="button"
-          onClick={() => setMethodsOpen(true)}
-          className={`inline-flex shrink-0 items-center justify-center whitespace-nowrap border leading-none transition-opacity hover:opacity-80 ${widthClass(c.methods_width)}`}
-          style={{
-            background: c.methods_bg, color: c.methods_color, borderColor: c.methods_border, borderRadius: m.radius,
-            fontSize: m.fontSize, fontWeight: c.methods_weight, height: m.height, paddingInline: m.paddingX,
-            width: c.methods_width === "custom" ? c.methods_width_px : undefined,
-          }}
-        >
-          <span className="truncate">{c.methods_text}</span>
-        </button>
-      )}
-
+      {store.home?.product_payment_options?.position !== 'after_price' && paymentOptions}
       {c.pix_show && pix && (
         <div
           data-pix-card
@@ -199,7 +135,6 @@ export function ProductPurchaseBlock({ product, store, config, qty, setQty, onBu
         )}
       </div>
 
-      <PaymentOptionsDialog open={methodsOpen} onOpenChange={setMethodsOpen} priceCents={priceCents} pix={pix} pay={pay} iconColor={c.pix_icon} />
     </div>
   );
 }

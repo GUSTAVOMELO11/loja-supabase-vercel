@@ -19,7 +19,6 @@ import { pickGalleryBadge, resolveGalleryBadge } from "@/lib/gallery-badge";
 import { SnHeader } from "./SnHeader";
 import { ProductPurchaseBlock } from "./ProductPurchaseBlock";
 import { ProductPaymentOptions } from './ProductPaymentOptions';
-import { referencePaymentOptions } from '@/lib/product-payment-options';
 import { resolvePaymentMethods } from '@/lib/payment-methods';
 import { withPaymentConditions } from '@/lib/store-discounts';
 import { VisionPurchaseBlock } from "./VisionPurchaseBlock";
@@ -240,7 +239,7 @@ function ProductPageContent({ product, store: inputStore, editorPreview = false,
               <span data-price className="font-sn-display text-[24px] font-bold">{brl(product.price)}</span>
               {onSale && <span data-font-role="price" className="font-sn-display text-[24px] font-bold text-sn-soft line-through">{brl(product.previous_price)}</span>}
             </div>
-            {referencePaymentOptions(store.id, store.home?.product_payment_options) && <ProductPaymentOptions priceCents={Math.round(product.price * 100)} pay={withPaymentConditions(resolvePaymentMethods(store.checkout?.payment_methods),store.home,product.sections)} config={store.home?.product_payment_options} />}
+            <ProductPaymentOptions priceCents={Math.round(product.price * 100)} pay={withPaymentConditions(resolvePaymentMethods(store.checkout?.payment_methods),store.home,product.sections)} config={store.home?.product_payment_options} />
             <button
               ref={setCta}
               type="button"

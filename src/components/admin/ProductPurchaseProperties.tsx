@@ -4,7 +4,7 @@ import { Info, RotateCcw } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Switch } from '@/components/ui/switch';
 import { Slider } from '@/components/ui/slider';
-import { PURCHASE_MODEL_LABELS, PURCHASE_MODELS, methodsRadiusPx, modelSlice, patchPurchaseModel, purchaseModel, purchaseModelActive, purchaseOuterPatch, purchaseOuterSpacing, resolvePurchase, resolveVision, selectPurchaseModel, type PurchaseModel, type VisionPurchaseConfig } from '@/lib/product-purchase';
+import { PURCHASE_MODEL_LABELS, PURCHASE_MODELS, modelSlice, patchPurchaseModel, purchaseModel, purchaseModelActive, purchaseOuterPatch, purchaseOuterSpacing, resolvePurchase, resolveVision, selectPurchaseModel, type PurchaseModel, type VisionPurchaseConfig } from '@/lib/product-purchase';
 import type { HomeSettings } from '@/lib/product-types';
 import { VisionCardsProperties } from '@/components/admin/VisionCardsProperties';
 import { StickyPurchaseProperties } from './StickyPurchaseProperties';
@@ -130,25 +130,9 @@ export function ProductPurchaseProperties({home, setHome, productTitle, stockInf
         </>}
       </Group>
 
-      <Group title={vision ? 'Opções de pagamento' : 'Formas de pagamento'}>
-        <Toggle label={vision ? 'Exibir botão Opções de pagamento' : 'Exibir formas de pagamento'} value={c.methods_show} onChange={v => set({methods_show: v})}/>
-        {c.methods_show && <>
-          <Field label="Texto do botão"><Input maxLength={40} value={c.methods_text} onChange={e => set({methods_text: e.target.value})} className="h-8 text-xs"/></Field>
-          {vision && <Toggle label="Mostrar ícone no botão" value={vision.methods_icon_show} onChange={v => set({methods_icon_show: v})}/>}
-          <Color label="Cor do fundo" value={c.methods_bg} onChange={v => set({methods_bg: v})}/>
-          <Color label="Cor do texto" value={c.methods_color} onChange={v => set({methods_color: v})}/>
-          <Color label="Cor da borda" value={c.methods_border} onChange={v => set({methods_border: v})}/>
-          <Num label="Tamanho da fonte" value={c.methods_font_size} min={10} max={20} onChange={v => set({methods_font_size: v})}/>
-          {weight('Peso da fonte', c.methods_weight, 'methods_weight')}
-          <Choice label="Formato" value={c.methods_radius === undefined ? c.methods_shape : ('' as 'pill')} options={[['pill', 'Pílula'], ['rounded', 'Suave'], ['square', 'Reto']]} onChange={v => set({methods_shape: v, methods_radius: undefined})}/>
-          <Num label="Arredondamento" value={Math.min(30, methodsRadiusPx(c))} min={0} max={30} onChange={v => set({methods_radius: v})}/>
-          <Num label="Espaçamento interno" value={c.methods_padding} min={4} max={32} onChange={v => set({methods_padding: v})}/>
-          <Num label="Altura" value={c.methods_height} min={24} max={60} onChange={v => set({methods_height: v})}/>
-          <Choice label="Largura" value={c.methods_width} options={widths} onChange={v => set({methods_width: v})}/>
-          {c.methods_width === 'custom' && <Num label="Largura do botão" value={c.methods_width_px} min={80} max={420} onChange={v => set({methods_width_px: v})}/>}
-          <Num label="Tamanho geral" value={c.methods_scale} min={60} max={140} unit="%" onChange={v => set({methods_scale: v})}/>
-          <p className="-mt-2 text-[11px] text-muted-foreground">Diminui ou aumenta fonte, altura, espaçamento e cantos juntos.</p>
-        </>}
+      <Group title="Opções de pagamento">
+        <Toggle label="Exibir opções de pagamento" value={c.methods_show} onChange={v => set({methods_show: v})}/>
+        <p className="text-[11px] text-muted-foreground">Personalize o botão e o pop-up na seção Opções de pagamento do editor.</p>
       </Group>
 
       {vision ? <Group title="Desconto Pix">
