@@ -43,6 +43,7 @@ describe('every store uses the current storefront', () => {
   it('redirects old root addresses on Vercel without looping or dropping campaign parameters', () => {
     expect(() => alias.beforeLoad({ location: { href: 'https://loja-supabase-vercel.vercel.app/loja/?utm_source=ad#catalogo' } })).toThrow(expect.objectContaining({ href: '/?utm_source=ad#catalogo', statusCode: 308 }));
     expect(() => named.beforeLoad({ location: { href: 'https://loja-supabase-vercel.vercel.app/loja/nova-loja?utm_source=ad' } })).toThrow(expect.objectContaining({ href: '/?utm_source=ad', statusCode: 308 }));
+    expect(() => named.beforeLoad({ location: { href: 'https://loja-supabase-vercel.vercel.app/loja/praxy?utm_source=ad' } })).toThrow(expect.objectContaining({ href: '/?utm_source=ad', statusCode: 308 }));
     expect(() => named.beforeLoad({ location: { href: 'https://loja-supabase-vercel.vercel.app/loja/loja-escolhida' } })).not.toThrow();
   });
 });

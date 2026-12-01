@@ -14,8 +14,12 @@ describe('independent home catalog', () => {
     expect(api.products).not.toHaveBeenCalled();
   });
   it('loads only the catalog owned by this installation store', async () => {
-    api.store.mockResolvedValue({ id: ROOT_STOREFRONT_ID });
-    await load();
+    const store = { id: ROOT_STOREFRONT_ID, slug: 'praxy', name: 'Florena' };
+    const products = [{ id: 'existing-product', store_id: ROOT_STOREFRONT_ID }];
+    api.store.mockResolvedValue(store);
+    api.products.mockResolvedValue(products);
+    expect(await load()).toEqual({ store, products });
+    expect(api.store).toHaveBeenCalledExactlyOnceWith({ data: { storefrontOnly: true } });
     expect(api.products).toHaveBeenCalledExactlyOnceWith({ data: { storeId: ROOT_STOREFRONT_ID } });
   });
 });

@@ -2,6 +2,7 @@
 import { webcrypto } from 'node:crypto';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { CACHED_STOREFRONT_ID, publicRenderRevision } from './public-render-revision.server';
+import { ROOT_STOREFRONT_SLUG } from './storefront-urls';
 
 const at = '2026-11-27T12:00:00Z', later = '2026-11-27T12:01:00Z';
 const store = () => ({ id: CACHED_STOREFRONT_ID, active: true, updated_at: at, pages: [{ id: 'terms', updated_at: at }] });
@@ -48,7 +49,7 @@ describe('live public render revision', () => {
   it('isolates the root collection catalog from other stores', async () => {
     row = { ...store(), products: [] };
     expect(await publicRenderRevision({ kind: 'collection', slug: 'mais-vendidos' })).toBeTruthy();
-    expect(fetcher.mock.calls[0]![0].searchParams.get('slug')).toBe('eq.nova-loja');
+    expect(fetcher.mock.calls[0]![0].searchParams.get('slug')).toBe(`eq.${ROOT_STOREFRONT_SLUG}`);
     row = { ...store(), id: 'different-store', products: [] };
     expect(await publicRenderRevision({ kind: 'home' })).toBeNull();
   });

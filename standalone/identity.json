@@ -1,8 +1,7 @@
 {
-  "store_id": "eda7fb2e-72c7-483c-93a0-8bb7ecf9c4f8",
-  "initial_template_store_id": "55c8c869-b2dd-4320-b9c7-89640f5ff8e1",
-  "store_slug": "nova-loja",
-  "initial_store_name": "Nova Loja",
+  "store_id": "55c8c869-b2dd-4320-b9c7-89640f5ff8e1",
+  "store_slug": "praxy",
+  "initial_store_name": "Florena",
   "source_repository": "GUSTAVOMELO11/vivellar",
   "source_commit": "fee854abde133d137a2e0f92064a1972120f0115"
 }

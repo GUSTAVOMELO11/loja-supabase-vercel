@@ -35,7 +35,7 @@ try {
         if (adoptTemplate && table.tablename === 'internal_job_tokens' && count[0].n <= 1) continue;
         if (adoptTemplate && table.tablename === 'store_settings') {
           const stores = await sql`SELECT id,slug FROM public.store_settings`;
-          if (stores.length <= 1 && stores.every(s => s.id === identity.initial_template_store_id && s.slug === 'praxy')) continue;
+          if (stores.length <= 1 && stores.every(s => s.id === identity.store_id && s.slug === identity.store_slug)) continue;
         }
         if (count[0].n !== 0) throw new Error('Instalação recusada: há dados no projeto. Nenhuma linha será apagada.');
       }
@@ -51,8 +51,11 @@ try {
     }
     await sql.unsafe(await fs.readFile(path.join(root, 'standalone/security.sql'), 'utf8'));
     const checkout = { payment_methods: { pix: { enabled: false }, card: { enabled: false, provider: 'none' } } };
-    await sql`INSERT INTO public.store_settings(id,slug,name,is_default,active,verified,sold_count,checkout,header,home)
-      VALUES(${identity.store_id},${identity.store_slug},${identity.initial_store_name},${!adoptTemplate},false,false,0,${sql.json(checkout)},${sql.json({model:'premium'})},${sql.json({})})`;
-    console.log(`Estrutura criada no projeto novo ${ref}; loja vazia e inativa, sem pagamentos ou automações.`);
+    // A validated base store is already the root; never create a second one.
+    const inserted = await sql`INSERT INTO public.store_settings(id,slug,name,is_default,active,verified,sold_count,checkout,header,home)
+      SELECT ${identity.store_id},${identity.store_slug},${identity.initial_store_name},true,false,false,0,${sql.json(checkout)},${sql.json({model:'premium'})},${sql.json({})}
+      WHERE NOT EXISTS (SELECT 1 FROM public.store_settings WHERE id=${identity.store_id})
+      RETURNING id`;
+    console.log(`Estrutura criada no projeto novo ${ref}; ${inserted.length ? 'loja vazia e inativa criada' : 'loja inicial preservada'}, sem configurar pagamentos ou automações.`);
   });
 } finally { await db.end(); }

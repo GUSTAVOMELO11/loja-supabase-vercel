@@ -127,20 +127,12 @@ export const getStoreSettings = createServerFn({ method: "GET" })
     else query = query.eq("id", ROOT_STOREFRONT_ID);
     const { data: row } = await query.limit(1).maybeSingle();
     if (!row && data.slug) return null;
-    if (!row) {
-      const resolved = publicStorePayload(publicProductContent({ ...EMPTY_STORE } as StoreSettings), { storefrontOnly: data.storefrontOnly, productId });
-      if (data.checkoutOnly) return checkoutStoreSettings(resolved);
-      if (!resolved.id) {
-        resolved.pages = builtinPages(resolved);
-        return resolved;
-      }
-      const {data:pages,error:pagesError}=await db.from('store_pages').select('content').eq('store_id',resolved.id);
-      if(pagesError)throw new Error('Não foi possível carregar as páginas da loja.');
-      resolved.pages=[...new Map([...builtinPages(resolved),...(pages??[]).map(p=>({...storePageSchema.parse(p.content),managed:true}))].map(p=>[p.id,p])).values()];
+    const resolved = publicStorePayload(publicProductContent({ ...EMPTY_STORE, ...(row ?? {}) } as StoreSettings), { storefrontOnly: data.storefrontOnly, productId });
+    if (data.checkoutOnly) return checkoutStoreSettings(resolved);
+    if (!resolved.id) {
+      resolved.pages = builtinPages(resolved);
       return resolved;
     }
-    const resolved = publicStorePayload(publicProductContent({ ...EMPTY_STORE, ...(row as object) } as StoreSettings), { storefrontOnly: data.storefrontOnly, productId });
-    if (data.checkoutOnly) return checkoutStoreSettings(resolved);
     const {data:pages,error:pagesError}=await db.from('store_pages').select('content').eq('store_id',resolved.id);
     if(pagesError)throw new Error('Não foi possível carregar as páginas da loja.');
     resolved.pages=[...new Map([...builtinPages(resolved),...(pages??[]).map(p=>({...storePageSchema.parse(p.content),managed:true}))].map(p=>[p.id,p])).values()];

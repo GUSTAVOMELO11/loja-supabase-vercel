@@ -10,7 +10,7 @@ Use o projeto novo `vqmyqhkkyfunzzyanjft`, já criado em GUSTAVOMELO11, e obtenh
 
 Se o banco contiver somente as 22 tabelas de base e nenhuma linha, a instalação pode completar as migrações com `node --env-file=.env.local scripts/bootstrap-db.mjs --apply --adopt-empty-schema`. Essa opção recusa uma estrutura diferente ou qualquer tabela com dados. O projeto existente já tem registros iniciais de loja e acesso; preserve esses registros e revise a instalação aditiva antes de executar. Não use a opção de banco vazio nesse estado.
 
-Para a base inicial identificada no projeto escolhido, `--adopt-base-template` permite somente a configuração inicial Praxy, permissões de usuários e o token interno já existentes, com todas as tabelas de negócio vazias. A instalação preserva esses registros e cria a Nova Loja separadamente, sem trocar a loja padrão do banco. Esta aplicação resolve sua vitrine pelo ID próprio, sem recorrer ao catálogo de outra loja. Recusa qualquer outra loja ou dado comercial. O resultado deve ser verificado antes de ativar a Nova Loja no painel.
+Para a base inicial identificada no projeto escolhido, `--adopt-base-template` permite somente a configuração inicial de mesmo ID/slug, permissões de usuários e o token interno já existentes, com todas as tabelas de negócio vazias. A instalação preserva esses registros e utiliza essa loja como raiz, sem criar outra vitrine. Recusa qualquer outra loja ou dado comercial. Não execute novamente a instalação no projeto atual, que já contém produtos.
 
 O script de instalação usa as migrações SQL herdadas para criar tabelas, índices, funções e políticas, sem copiar linhas do banco antigo. As proteções adicionais estão em `standalone/security.sql`.
 
@@ -20,7 +20,7 @@ bun install --frozen-lockfile
 node --env-file=.env.local scripts/bootstrap-db.mjs --apply
 ```
 
-A instalação recusa o backend original, URLs de projetos diferentes e qualquer banco que já contenha tabelas públicas. Ela cria uma loja chamada **Nova Loja**, com ID próprio, catálogo vazio, inativa e com Pix/cartão desativados. Não agenda tarefas, envia mensagens ou cria cobranças. O ID e o slug estão em `standalone/identity.json`.
+A instalação recusa o backend original, URLs de projetos diferentes e qualquer banco que já contenha tabelas públicas. Em um projeto vazio ela cria a **Florena**, com catálogo vazio, inativa e com Pix/cartão desativados. Não agenda tarefas, envia mensagens ou cria cobranças. `standalone/identity.json` é a fonte única de ID/slug para instalação, página inicial e cache. O endereço `/` abre o catálogo já existente da Florena; `/loja/praxy`, `/loja/nova-loja` e `/loja/principal` redirecionam para ele preservando parâmetros de campanha. Os demais slugs continuam isolados.
 
 ## 2. Primeiro administrador
 
