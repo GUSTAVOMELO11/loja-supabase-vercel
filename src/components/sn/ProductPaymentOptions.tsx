@@ -1,4 +1,4 @@
-import { useEffect, useState, type CSSProperties } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import * as DialogPrimitive from '@radix-ui/react-dialog';
 import { Banknote, CreditCard, ShieldCheck, Wallet, X, Clock3 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -19,6 +19,7 @@ function Icon({id,size,url}:{id:string;size:number;url?:string}) {
 }
 export function ProductPaymentOptions({pay,priceCents,config,legacyVisible=true}:Props) {
  const c=resolvePaymentOptions(config); const [open,setOpen]=useState(false); const [active,setActive]=useState<'card'|'pix'>('card'); const [selected,setSelected]=useState(1);
+ const trigger=useRef<HTMLButtonElement>(null);
  const methods=paymentOptionMethods(pay,config); const method=methods.includes(active)?active:methods[0];
  const font=findFontFamily(findFontOption(c.list_font).family);
  useEffect(()=>{const href=typographyFontsHref(undefined,[c.list_font]);if(!href||document.querySelector(`link[href="${href}"]`))return;const link=document.createElement('link');link.rel='stylesheet';link.href=href;document.head.append(link);},[c.list_font]);
@@ -27,10 +28,10 @@ export function ProductPaymentOptions({pay,priceCents,config,legacyVisible=true}
  const pix=paymentOptionPix(priceCents,pay);
  const promo=c.pix_promo.replaceAll('{desconto}',c.pix_discount_show?pix.discount:'').replaceAll('{valor}',brl(pix.priceCents/100));
  return <div data-editor-section="payment-options" className="payment-options" style={{...vars,marginTop:c.top,marginBottom:c.bottom,alignSelf:c.align==='center'?'center':c.align==='right'?'flex-end':'flex-start',width:c.width==='full'?'100%':c.width==='custom'?`min(100%, ${c.width_px}px)`:'auto',maxWidth:'100%'}}>
-  <Button type="button" variant="outline" className="po-trigger" aria-haspopup="dialog" onClick={()=>{if(c.modal_show)setOpen(true);}} disabled={!c.modal_show} style={{height:c.trigger_height,minHeight:config?.trigger_height,fontSize:c.trigger_size,fontWeight:c.trigger_weight,paddingInline:c.trigger_padding,borderRadius:c.trigger_radius,borderWidth:c.trigger_border_width}}><span className="po-trigger-icon"><Icon id={c.trigger_icon} size={20}/></span><span>{c.trigger_text}</span></Button>
+  <Button ref={trigger} type="button" variant="outline" className="po-trigger" aria-haspopup="dialog" onClick={()=>{if(c.modal_show)setOpen(true);}} disabled={!c.modal_show} style={{height:c.trigger_height,minHeight:config?.trigger_height,fontSize:c.trigger_size,fontWeight:c.trigger_weight,paddingInline:c.trigger_padding,borderRadius:c.trigger_radius,borderWidth:c.trigger_border_width}}><span className="po-trigger-icon"><Icon id={c.trigger_icon} size={20}/></span><span>{c.trigger_text}</span></Button>
   <Dialog open={open&&c.modal_show} onOpenChange={setOpen}><DialogPortal>
    <DialogPrimitive.Overlay className="po-overlay" style={{...vars,background:`color-mix(in srgb, ${c.overlay_color} ${c.overlay_opacity}%, transparent)`}}/>
-   <DialogPrimitive.Content aria-describedby="po-description" className="po-modal" style={{...vars,maxWidth:c.modal_width,borderRadius:c.modal_radius,padding:c.modal_padding,gap:c.gap}}>
+   <DialogPrimitive.Content onCloseAutoFocus={event=>{event.preventDefault();trigger.current?.focus();}} aria-describedby="po-description" className="po-modal" style={{...vars,maxWidth:c.modal_width,borderRadius:c.modal_radius,padding:c.modal_padding,gap:c.gap}}>
     <DialogTitle className="po-title" style={{fontSize:c.title_size,fontWeight:c.title_weight,marginBottom:c.title_bottom,paddingRight:c.close_size}}>{c.title}</DialogTitle>
     <DialogDescription id="po-description" className="sr-only">Condições de pagamento para {brl(priceCents/100)}</DialogDescription>
     <DialogPrimitive.Close asChild><Button type="button" variant="ghost" size="icon" aria-label="Fechar opções de pagamento" className="po-close" style={{width:Math.max(32,c.close_size+8),height:Math.max(32,c.close_size+8)}}><X style={{width:c.close_size,height:c.close_size}}/></Button></DialogPrimitive.Close>
