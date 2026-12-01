@@ -1,4 +1,5 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+vi.mock('../assets/fonts/poppins/poppins.css?url', () => ({ default: '/assets/poppins-test.css' }));
 import { applyStorePalette, storePaletteVars } from './store-palette';
 import { applyWineStorePalette, FLORITA_STORE_ID, WINE_PALETTE, WINE_PALETTE_VERSION } from './store-wine-palette';
 import { resolveActivePurchase, purchaseModelActive } from './product-purchase';
@@ -116,7 +117,7 @@ describe('Florita wine and cream appearance', () => {
     const typography = storeTypographySchema.parse(next.home?.typography);
     expect(typography.body).toMatchObject({ font: 'poppins', line_height: 1.6 });
     expect(typography.body?.size).toBeUndefined(); // Responsive 14/15px comes from each surface.
-    expect(typographyFontsHref(next.home?.typography)?.match(/family=/g)).toHaveLength(1);
+    expect(typographyFontsHref(next.home?.typography)).toBe('/assets/poppins-test.css');
     const checkout = resolveNewCheckout(newCheckoutSchema.parse(next.home?.new_checkout));
     expect(checkout.style.button_bg).toBe(WINE_PALETTE.primary);
     expect(checkout.style.shared?.typography?.field_input?.size).toBe(16);
