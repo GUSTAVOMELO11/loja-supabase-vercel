@@ -1,6 +1,7 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { buildTrackingView, TRACKING_STEPS } from '@/lib/tracking-view';
+import { ROOT_STOREFRONT_ID } from '@/lib/storefront-urls';
 const mocks = vi.hoisted(() => ({ request: vi.fn(), verify: vi.fn(), store: { value: {} as any }, search: { value: {} as { loja?: string } } }));
 vi.mock('@tanstack/react-router', () => ({ createFileRoute: () => (options: any) => ({ ...options, useLoaderData: () => mocks.store.value, useSearch: () => mocks.search.value }), Link: ({ to, children, ...props }: any) => <a href={to} {...props}>{children}</a>, notFound: vi.fn() }));
 vi.mock('@tanstack/react-start', () => ({ useServerFn: (fn: unknown) => fn }));
@@ -15,7 +16,7 @@ import { Route } from '../../routes/rastrear-pedido';
 const Page = (Route as unknown as { component: () => React.ReactNode }).component;
 const result = { ok: true, orders: [{ order_number: 'QA-001', created_at: '2026-01-12T13:00:00Z', total: 159, product_title: 'Produto de teste', steps: TRACKING_STEPS, view: buildTrackingView({ status: 'pago', paid_at: '2026-01-12T13:05:00Z' }, null) }] };
 beforeEach(() => {
-  vi.clearAllMocks(); mocks.store.value = { id: 'eda7fb2e-72c7-483c-93a0-8bb7ecf9c4f8', name: 'Vivellar', logo_url: '/logo.png', home: {}, checkout: {}, header: {} }; mocks.search.value = { loja: 'nova-loja' }; mocks.request.mockResolvedValue({ ok: true }); mocks.verify.mockResolvedValue(result);
+  vi.clearAllMocks(); mocks.store.value = { id: ROOT_STOREFRONT_ID, name: 'Vivellar', logo_url: '/logo.png', home: {}, checkout: {}, header: {} }; mocks.search.value = { loja: 'nova-loja' }; mocks.request.mockResolvedValue({ ok: true }); mocks.verify.mockResolvedValue(result);
 });
 const identify = async () => { fireEvent.change(screen.getByRole('textbox', { name: 'CPF ou e-mail utilizado na compra' }), { target: { value: 'cliente@example.test' } }); fireEvent.click(screen.getByRole('button', { name: 'Rastrear' })); await screen.findByLabelText('Código de verificação'); };
 describe('redesenho mantém a consulta protegida e restrita à loja', () => {
@@ -42,6 +43,6 @@ describe('redesenho mantém a consulta protegida e restrita à loja', () => {
   });
   it('outras lojas continuam no visual anterior e páginas gerenciadas preservam cabeçalho e rodapé', () => {
     mocks.store.value.id='outra-loja'; const view=render(<Page />); expect(screen.getByText('Cabeçalho anterior')).toBeInTheDocument(); expect(view.container.querySelector('[data-tracking-design]')).toBeNull(); view.unmount();
-    mocks.store.value.id='eda7fb2e-72c7-483c-93a0-8bb7ecf9c4f8'; mocks.store.value.pages=[{id:'tracking',managed:true}]; render(<Page />); expect(screen.getByText('Cabeçalho gerenciado existente')).toBeInTheDocument(); expect(screen.getByText('Rodapé gerenciado existente')).toBeInTheDocument();
+    mocks.store.value.id=ROOT_STOREFRONT_ID; mocks.store.value.pages=[{id:'tracking',managed:true}]; render(<Page />); expect(screen.getByText('Cabeçalho gerenciado existente')).toBeInTheDocument(); expect(screen.getByText('Rodapé gerenciado existente')).toBeInTheDocument();
   });
 });
