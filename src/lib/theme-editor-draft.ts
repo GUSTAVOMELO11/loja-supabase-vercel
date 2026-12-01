@@ -23,11 +23,11 @@ export function protectPublishedBranding(published: PublishedBranding, snapshot:
    const colors=Object.fromEntries(keys.filter(key=>key in live.card_style!).map(key=>[key,live.card_style![key]]));
    return {...section,card_style:{...section.card_style,...colors}};
   }
-  if(section.type==='icon-benefits'&&live.icon_color)return {...section,icon_color:live.icon_color,...(section.benefit_items?{benefit_items:section.benefit_items.map(item=>{
+  if(section.type==='icon-benefits'&&live.icon_color)return {...section,icon_color:live.icon_color,...(live.icon_background?{icon_background:live.icon_background}:{}),...(section.benefit_items?{benefit_items:section.benefit_items.map(item=>{
    const current=live.benefit_items?.find(value=>value.id===item.id);
    return current?.icon_color?{...item,icon_color:current.icon_color}:item;
   })}:{})};
-  if(section.type==='info-badges'&&live.icon_color)return {...section,icon_color:live.icon_color,...(section.badges?{badges:section.badges.map(item=>{
+  if(section.type==='info-badges'&&live.icon_color)return {...section,icon_color:live.icon_color,...(live.icon_background?{icon_background:live.icon_background}:{}),...(section.badges?{badges:section.badges.map(item=>{
    const current=live.badges?.find(value=>value.id===item.id);
    return current?.icon_color?{...item,icon_color:current.icon_color}:item;
   })}:{})};

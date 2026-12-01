@@ -39,7 +39,7 @@ export function IconBenefitsSection({section,device}: {section:HomeSection;devic
             '--home-shine-delay':`${index*0.45}s`,
           } as CSSProperties;
           return <div key={item.id} data-benefit-id={item.id} className="icon-benefit" style={itemVars}>
-            {Icon&&(luminous?<span className="icon-benefit-emblem"><LuminousHomeIcon Icon={Icon} color={item.icon_color||section.icon_color||'#b35309'} className="icon-benefit-icon"/></span>:<Icon className="icon-benefit-icon" strokeWidth={1.6}/>)}
+            {Icon&&(luminous?<span className="icon-benefit-emblem" data-icon-finish={section.icon_background?'clean':undefined} style={section.icon_background?{background:section.icon_background,boxShadow:`inset 0 0 0 1px color-mix(in srgb, ${section.icon_color||'var(--benefits-icon)'} 12%, transparent)`}:undefined}><LuminousHomeIcon Icon={Icon} color={item.icon_color||section.icon_color||'#b35309'} className="icon-benefit-icon"/></span>:<Icon className="icon-benefit-icon" strokeWidth={1.6}/>)}
             <div className="min-w-0"><h3 className="icon-benefit-title font-bold" style={{fontSize:'var(--benefit-title-size)'}}>{item.title}</h3><p className="icon-benefit-description" style={{fontSize:'var(--benefit-description-size)'}}>{item.description}</p></div>
           </div>;
         })}

@@ -139,7 +139,9 @@ export function applyWineStorePalette<T extends VisualStore>(store: T): T {
 export function winePaletteVars(store: VisualStore): CSSProperties {
   const brand = store.header?.premium?.background || p.header;
   const whiteIcons = store.home?.sections?.some(section => (section.type === 'icon-benefits' || section.type === 'info-badges') && section.icon_color?.toLowerCase() === p.white);
-  const iconSurface = whiteIcons ? brand : p.gold;
+  const homeIcons = store.home?.sections?.find(section => (section.type === 'icon-benefits' || section.type === 'info-badges') && section.icon_background);
+  const iconSurface = homeIcons?.icon_background || (whiteIcons ? brand : p.gold);
+  const iconInk = homeIcons?.icon_color || (whiteIcons ? p.white : p.primary);
   return {
     '--primary': store.checkout?.primary_color || p.primary, '--primary-foreground': p.white,
     '--primary-soft': p.soft, '--background': p.page, '--surface': p.page, '--card': p.card, '--card-foreground': p.heading,
@@ -150,7 +152,7 @@ export function winePaletteVars(store: VisualStore): CSSProperties {
     '--sn-ink': p.heading, '--sn-soft': p.muted, '--sn-panel': p.soft, '--sn-line': p.border, '--sn-ink-foreground': p.white,
     '--sn-price': p.heading,
     '--footer': brand, '--footer-foreground': p.white, '--brand-action': brand,
-    '--collection-indicator-active-default': brand, '--florita-icon': whiteIcons ? p.white : p.primary, '--florita-icon-surface': iconSurface,
+    '--collection-indicator-active-default': brand, '--florita-icon': iconInk, '--florita-icon-surface': iconSurface,
     '--florita-heading-size': `${store.home?.typography?.heading?.size ?? 20}px`,
     '--custom-finish-shadow': p.hover, '--custom-finish-dark': p.header,
   } as CSSProperties;
