@@ -69,7 +69,7 @@ export type TypographyRoles = z.infer<typeof typographyRolesSchema>;
 export const savedCombinationSchema = z.object({ id: z.string().max(40), name: z.string().trim().min(1).max(40), roles: typographyRolesSchema });
 export type SavedCombination = z.infer<typeof savedCombinationSchema>;
 /** Tipografia publicada da loja; papéis ausentes mantêm as fontes atuais. */
-export const storeTypographySchema = z.object({ source: z.enum(['checkout', 'custom']).optional(), ...rolesShape, saved: z.array(savedCombinationSchema).max(30).optional() });
+export const storeTypographySchema = z.object({ source: z.enum(['checkout', 'custom']).optional(), scale_version: z.literal(1).optional(), ...rolesShape, saved: z.array(savedCombinationSchema).max(30).optional() });
 export type StoreTypography = z.infer<typeof storeTypographySchema>;
 
 /** Combinação sugerida inicialmente na Central — exibida, nunca aplicada sozinha. */

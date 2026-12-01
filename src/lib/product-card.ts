@@ -16,15 +16,15 @@ export const COMPLETE_CARD_DEFAULTS = {
   finish: 'standard', badge_format: 'percent',
   border_width: 1, radius: 14, shadow: 'soft', padding: 12,
   badge_show: true, rating_show: true, pix_show: true, button_show: true,
-  title_size_mobile: 13, title_size_desktop: 17, price_size_mobile: 18, price_size_desktop: 26,
-  button_label: 'Adicionar', button_style: 'outline', button_radius: 6, button_height_mobile: 34, button_height_desktop: 44, button_font_size: 15,
+  title_size_mobile: 14, title_size_desktop: 15, price_size_mobile: 18, price_size_desktop: 20,
+  button_label: 'Adicionar', button_style: 'outline', button_radius: 6, button_height_mobile: 34, button_height_desktop: 44, button_font_size: 14,
 } as const;
 
 /** Apply the requested appearance once, retaining later manual/off choices. */
 export function prepareCollectionCardFinish<T extends Pick<StoreSettings, 'id' | 'home'>>(store: T): T {
   if (store.id !== 'eda7fb2e-72c7-483c-93a0-8bb7ecf9c4f8' || !store.home?.sections) return store;
   const sections = store.home.sections.map(section => {
-    if (section.type !== 'featured-collection' || section.card_model !== 'model4' || section.card_style?.finish_version === 1) return section;
+    if (section.type !== 'featured-collection' || section.card_style?.finish_version === 1) return section;
     const c = section.card_style ?? {};
     return { ...section, card_style: { ...c, finish_version: 1 as const, finish: c.finish ?? 'luminous' as const, badge_format: c.badge_format ?? 'arrow' as const,
       badge_bg: !c.badge_bg || c.badge_bg.toLowerCase() === '#4a3b2b' ? '#b35309' : c.badge_bg,

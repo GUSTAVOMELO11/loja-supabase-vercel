@@ -18,15 +18,7 @@ const layout = z.object({
     radius: z.number().int().min(0).max(12),
   }).optional(),
 });
-/** Botão "Adicionar ao carrinho" do Modelo 3 de card; campos ausentes usam o visual padrão do modelo. */
-export const cardButtonSchema = z.object({
-  label: z.string().max(40).optional(), bg: color, text: color, icon: color,
-  border_color: color, border_width: z.number().int().min(0).max(5).optional(),
-  font_size: z.number().int().min(10).max(20).optional(), height: z.number().int().min(32).max(64).optional(),
-  radius: z.number().int().min(0).max(32).optional(),
-});
-export type CardButton = z.infer<typeof cardButtonSchema>;
-/** Modelo 4 — Card Completo: aparência própria (independente do Modelo 3), toda opcional. */
+/** Modelo 4 — Card Completo: único card de produto da loja, com aparência opcional. */
 const px = (min: number, max: number) => z.number().int().min(min).max(max).optional();
 export const completeCardStyleSchema = z.object({
   finish: z.enum(['standard', 'luminous']).optional(), finish_version: z.literal(1).optional(), badge_format: z.enum(['percent', 'arrow']).optional(),
@@ -42,7 +34,6 @@ export const completeCardStyleSchema = z.object({
   button_font_size: px(10, 20),
 });
 export type CompleteCardStyle = z.infer<typeof completeCardStyleSchema>;
-export const DEFAULT_CARD_BUTTON = {label:'Adicionar ao carrinho', height:44, radius:12} as const;
 export const DEFAULT_COLLECTION_INDICATORS = {style:'bars' as const, height:3, width:126, gap:4, distance:32, radius:0};
 export const collectionCardSchema = z.object({
   id: z.string().min(1).max(80), collection_id: z.string().min(1).max(80), enabled: z.boolean(),
@@ -65,7 +56,7 @@ export const homeSectionSchema = z.object({
   mobile: layout, desktop: layout,
   cards: z.array(collectionCardSchema), collection_id: z.string().max(80),
   product_limit: z.number().int().min(1).max(10000), show_more: z.boolean(), more_label: z.string().max(80),
-  show_compare: z.boolean(), show_discount: z.boolean(), show_shipping: z.boolean(),
+  show_compare: z.boolean(), show_discount: z.boolean(),
   background: color, text_color: color, icon_color: color, border_color: color,
   icon_background: color, border_style: z.enum(['solid', 'dashed', 'dotted']).optional(),
   border_width: z.number().int().min(0).max(8), radius: z.number().int().min(0).max(80),
@@ -76,7 +67,8 @@ export const homeSectionSchema = z.object({
   highlight_color: color, highlight_italic: z.boolean().optional(), more_link: url.optional(), more_color: color,
   button_label: z.string().max(60).optional(), button_bg: color, button_text: color,
   button_radius: z.number().int().min(0).max(40).optional(), button_size: z.number().int().min(36).max(72).optional(),
-  card_model: z.enum(['model1', 'model2', 'model3', 'model4']).optional(), card_style: completeCardStyleSchema.optional(), card_ribbon: z.string().max(40).optional(), card_button: cardButtonSchema.optional(),
+  // Old snapshots normalize to the only renderer; retired layouts cannot return.
+  card_model: z.literal('model4').catch('model4').optional(), card_style: completeCardStyleSchema.optional(),
   section_bg: color, gradient_enabled: z.boolean().optional(), gradient_from: color, gradient_to: color,
   badges: z.array(infoBadgeSchema).max(24).optional(), badge_size: z.number().int().min(50).max(150).optional(),
   badge_model: z.enum(['cards', 'grid']).optional(),
@@ -99,7 +91,7 @@ export function createHomeSection(type: HomeSection['type'], id: string = crypto
   return {id, type, enabled:true, title:'', subtitle:'', show_title:true, show_subtitle:true, title_size:24, subtitle_size:14,
     align:'left', heading_gap:8, content_gap:20, mobile:{...base}, desktop:{...base, columns:4, gap:20},
     cards:[], collection_id:'', product_limit:12, show_more:false, more_label:'Ver mais', show_compare:true,
-    show_discount:true, show_shipping:false, border_width:1, radius:8, shadow:'none', padding:16,
+    show_discount:true, ...(type==='featured-collection'?{card_model:'model4' as const}:{}), border_width:1, radius:8, shadow:'none', padding:16,
     icon_size:28, image_size:160, shape:'rectangle', name_position:'below',
     ...(type==='icon-benefits'?{title:'Por que escolher a Praxis?',title_size:28,content_gap:28,
       benefit_items:createIconBenefits(),benefits_style:{...DEFAULT_BENEFITS_STYLE},
@@ -172,7 +164,7 @@ export function sectionProducts<T extends {id: string}>(section: HomeSection, co
   return collection.product_ids.flatMap(id => {const product = byId.get(id); return product ? [product] : [];}).slice(0, count);
 }
 export function collectionSectionBackground(section: HomeSection): string | undefined {
-  return (section.card_model === 'model4' ? section.card_style?.section_bg : undefined) || section.section_bg;
+  return section.card_style?.section_bg || section.section_bg;
 }
 /** Medidas do cartão de coleção: a caixa (quadrado) e o ícone escalam separados. */
 export function collectionCardMetrics(size = 100, box = 100) {

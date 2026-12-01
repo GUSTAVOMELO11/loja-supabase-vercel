@@ -29,6 +29,11 @@ describe('Publicação com rascunho antigo de coleções', () => {
     const value = fixtures.validator!({ store_id: '55c8c869-b2dd-4320-b9c7-89640f5ff8e1', label: 'Vinho e creme', snapshot: { home: { palette_version: 'florita-wine-cream-v1' } } });
     expect(value).toMatchObject({ snapshot: { home: { palette_version: 'florita-wine-cream-v1' } } });
   });
+  it('retains the typography upgrade marker and later size choices through publication', () => {
+    const typography = { source: 'custom', scale_version: 1, body: { font: 'poppins', size: 16 }, price: { font: 'poppins', size: 22 } };
+    const value = fixtures.validator!({ store_id: '55c8c869-b2dd-4320-b9c7-89640f5ff8e1', label: 'Tipografia', snapshot: { home: { typography } } });
+    expect(value).toMatchObject({ snapshot: { home: { typography } } });
+  });
   it('accepts independent icon names in the actual publication validator', () => {
     const collection = { id: 'c1', title: 'Cozinha', enabled: true, product_ids: ['11111111-1111-4111-8111-111111111111'], slug: 'cozinha', icon_label: 'Para sua casa', link_collection_id: 'c2' };
     const data = { store_id: 'eda7fb2e-72c7-483c-93a0-8bb7ecf9c4f8', label: 'Nomes dos ícones', snapshot: { home: { collections: [collection] } } };

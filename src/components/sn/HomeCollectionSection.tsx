@@ -8,7 +8,7 @@ import { DEFAULT_COLLECTION_INDICATORS, collectionCardName, collectionPath, sect
 import type { HomeCollection, StoreSettings } from '@/lib/product-types';
 import type { HomeProduct } from './SnHome';
 import { canonicalStorefrontHref } from '@/lib/storefront-urls';
-import { HomeProductCard } from './SnHomeProductCard';
+import { CompleteProductCard } from './CompleteProductCard';
 
 export function CollectionLayout({config, children, allowBars=false, activeColor}: {config: SectionLayout; children: ReactNode[]; allowBars?:boolean; activeColor?:string|undefined}) {
   const [reduced, setReduced]=useState(false);
@@ -71,7 +71,7 @@ export function HomeCollectionSection({section, store, products, device, preview
     <div className={(section.show_title&&title)||(section.show_subtitle&&section.subtitle)?'collection-section-content':''}>
       {!hasContent?(emptyContent??(preview?<div className="border border-dashed border-border p-8 text-center text-sm text-muted-foreground">{section.type==='collection-list'?'Adicione uma coleção':'Selecione uma coleção com produtos'}</div>:null)):
       (device?[device]:['mobile','desktop'] as const).map(d=><div key={d} className={device?'min-w-0':d==='mobile'?'min-w-0 md:hidden':'hidden min-w-0 md:block'}>
-        <CollectionLayout config={section[d]} allowBars={section.type==='featured-collection'} activeColor={store.home?.collection_icon_color}>{section.type==='collection-list'?cards.map(({card,collection:c})=><CollectionTile key={card.id} card={card} collection={c} section={section} storeSlug={store.slug}/>):selectedProducts(d).map(p=><HomeProductCard key={p.id} product={p} compare={section.show_compare} discount={section.show_discount} shipping={section.show_shipping} model={section.card_model} ribbon={section.card_ribbon} button={section.card_button} store={store} cardStyle={section.card_style} preview={preview} imageSizes={`auto, (min-width: 1152px) ${Math.ceil(1152 / (section[d].mode === 'list' ? 1 : section[d].columns))}px, ${Math.ceil(100 / (section[d].mode === 'list' ? 1 : section[d].columns))}vw`}/>)}</CollectionLayout>
+        <CollectionLayout config={section[d]} allowBars={section.type==='featured-collection'} activeColor={store.home?.collection_icon_color}>{section.type==='collection-list'?cards.map(({card,collection:c})=><CollectionTile key={card.id} card={card} collection={c} section={section} storeSlug={store.slug}/>):selectedProducts(d).map(p=><CompleteProductCard key={p.id} product={p} compare={section.show_compare} discount={section.show_discount} store={store} style={section.card_style} preview={preview} imageSizes={`auto, (min-width: 1152px) ${Math.ceil(1152 / (section[d].mode === 'list' ? 1 : section[d].columns))}px, ${Math.ceil(100 / (section[d].mode === 'list' ? 1 : section[d].columns))}vw`}/>)}</CollectionLayout>
       </div>)}
     </div>
     {!fullCollection&&section.type==='featured-collection'&&section.show_more&&collection&&hasContent&&<div className="mt-6 flex justify-center"><Button asChild className="collection-more-button min-h-11 min-w-36 px-6 font-semibold"><a data-store-button href={collectionPath(store.slug,collection)}>{section.more_label||'Ver mais'}</a></Button></div>}

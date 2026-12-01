@@ -115,9 +115,3 @@
   [data-store-typography] .store-product-description :where(dt,dd):not(:where([data-editorial-section] *)) { min-width: 0; overflow-wrap: anywhere; }
   [data-store-typography] .store-product-description dt:not(:where([data-editorial-section] *)) { font-weight: 600; }
 }
-
-/* Nomes nos cards têm escala própria, independente do H1 da página de produto. */
-[data-store-typography] main [data-product-title]:not(h1) { font-size: 14px; line-height: 1.4; }
-@media (min-width: 1024px) {
-  [data-store-typography] main [data-product-title]:not(h1) { font-size: 15px; }
-}

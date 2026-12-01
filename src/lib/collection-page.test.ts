@@ -7,12 +7,12 @@ const second = { id: 'second', title: 'Segunda', enabled: true, product_ids: ['x
 describe('collection pages linked to home', () => {
   it('reads the current matching home design and leaves another collection independent', () => {
     const a = { ...createHomeSection('featured-collection', 'a'), collection_id: first.id, card_model: 'model4' as const, card_style: { radius: 3, button_color: '#b35309' }, section_bg: '#fdfbf7' };
-    const b = { ...createHomeSection('featured-collection', 'b'), collection_id: second.id, card_model: 'model2' as const };
+    const b = { ...createHomeSection('featured-collection', 'b'), collection_id: second.id, card_model: 'model4' as const };
     const home = { sections: [a, b], section_order: ['b', 'a'] };
     expect(collectionPageSection(home, first)).toMatchObject({ id: 'a', card_model: 'model4', section_bg: '#fdfbf7', card_style: a.card_style });
     const edited = { ...home, sections: [{ ...a, section_bg: '#f3e9da', card_style: { radius: 19, button_color: '#944507' }, mobile: { ...a.mobile, mode: 'carousel' as const, columns: 1 } }, b] };
     expect(collectionPageSection(edited, first)).toMatchObject({ section_bg: '#f3e9da', card_style: { radius: 19, button_color: '#944507' }, mobile: { mode: 'grid', columns: 1 } });
-    expect(collectionPageSection(edited, second)?.card_model).toBe('model2');
+    expect(collectionPageSection(edited, second)?.card_model).toBe('model4');
     expect(a.card_style.radius).toBe(3);
   });
   it('defaults the full page to vertical rows and preserves a per-collection carousel choice without changing home', () => {
@@ -37,7 +37,7 @@ describe('collection pages linked to home', () => {
   });
   it('retains the owning style when its home section is hidden and keeps unconfigured stores on their legacy layout', () => {
     const own = { ...createHomeSection('featured-collection', 'own'), collection_id: first.id, enabled: false, card_model: 'model4' as const };
-    const other = { ...createHomeSection('featured-collection', 'other'), collection_id: second.id, card_model: 'model2' as const };
+    const other = { ...createHomeSection('featured-collection', 'other'), collection_id: second.id, card_model: 'model4' as const };
     expect(collectionPageSection({ sections: [other, own] }, first)).toMatchObject({ id: 'own', enabled: true, card_model: 'model4' });
     expect(collectionPageSection({ sections: [other, own], deleted_sections: ['own'] }, first)?.id).toBe('other');
     expect(collectionPageSection({}, first)).toBeUndefined();

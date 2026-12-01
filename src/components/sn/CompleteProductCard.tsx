@@ -48,7 +48,7 @@ export function CompleteProductCard({ product, store, style, compare = true, dis
     '--cc-btn-border': btnColor, '--cc-btn-bg': outline ? (c.button_bg || 'var(--card)') : btnColor,
     '--cc-btn-text': c.button_text || (outline ? btnColor : 'var(--card)'), '--cc-btn-radius': `${c.button_radius}px`,
     '--cc-btn-h-m': `${c.button_height_mobile}px`, '--cc-btn-h-d': `${c.button_height_desktop}px`,
-    '--cc-btn-font-m': `${Math.max(10, Math.round(c.button_font_size * 0.8))}px`, '--cc-btn-font-d': `${c.button_font_size}px`,
+    '--cc-btn-font-m': `${c.button_font_size}px`, '--cc-btn-font-d': `${c.button_font_size}px`,
   } as CSSProperties;
 
   return <div className="complete-card" style={vars} data-card-model="model4" data-card-finish={c.finish}>

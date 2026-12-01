@@ -36,8 +36,7 @@ function recolor(value: unknown, path = '', key = ''): unknown {
   if (/(?:^|[._])(?:rating|star|stars|error|danger|destructive|invalid|warning)(?:[._]|$)/.test(path)) return value;
   const colorField = /(?:^|_)(?:bg|background|foreground|color|border|accent|hover|fill|stroke|text)$/.test(key)
     || /^(?:primary|muted|success|active|color[123]|gradient_colors|gradient_from|gradient_to|dot_active|dot_inactive)$/.test(key)
-    || (key === 'text' && /\.(?:drawer|card_button|shared|style)\.text$/.test(path))
-    || (key === 'icon' && /\.card_button\.icon$/.test(path));
+    || (key === 'text' && /\.(?:drawer|shared|style)\.text$/.test(path));
   if (!colorField) return value;
   const color = value.toLowerCase();
   if (key === 'muted' && color === '#000000') return p.muted;

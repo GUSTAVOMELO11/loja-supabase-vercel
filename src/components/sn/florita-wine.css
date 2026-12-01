@@ -1,11 +1,16 @@
 /* The current store's approved palette; no global or administrative overrides. */
 [data-store-palette="florita-wine-cream-v1"][data-store-typography] {
+  --collection-label-base: 13px;
   font-family: var(--store-font-body, "Poppins", ui-sans-serif, system-ui, sans-serif);
   -webkit-font-smoothing: antialiased;
 }
 [data-store-palette="florita-wine-cream-v1"][data-store-typography] main h1[data-product-title] {
   font-size: var(--florita-heading-size, 20px) !important;
   line-height: 1.4 !important;
+}
+[data-store-palette="florita-wine-cream-v1"] .store-product-prose :is(h3,h4,h5,h6) {
+  font-size: 16px;
+  line-height: 1.4;
 }
 [data-store-palette="florita-wine-cream-v1"] [data-editor-section="home-benefits"] svg,
 [data-store-palette="florita-wine-cream-v1"] [data-info-badge] > svg {
@@ -58,6 +63,9 @@
 @media (min-width: 1024px) {
   [data-store-palette="florita-wine-cream-v1"][data-store-typography] main h1[data-product-title] {
     font-size: calc(var(--florita-heading-size, 20px) + 4px) !important;
+  }
+  [data-store-palette="florita-wine-cream-v1"] .store-product-prose :is(h3,h4,h5,h6) {
+    font-size: 18px;
   }
 }
 @media (forced-colors: active) {

@@ -37,7 +37,7 @@ export function CleanCollectionList({
     "--cl-separator": look.separator_color,
     "--cl-circle": `${68 * scale}px`,
     "--cl-glyph": `${32 * scale}px`,
-    "--cl-label": `${Math.max(11, 12 * scale)}px`,
+    "--cl-label": `max(11px, calc(var(--collection-label-base, 12px) * ${scale}))`,
     "--cl-padding": `${12 * box}px`,
   } as CSSProperties;
   const layout = (desktop: boolean): SectionLayout => ({

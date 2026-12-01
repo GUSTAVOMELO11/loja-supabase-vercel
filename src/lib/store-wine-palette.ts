@@ -31,8 +31,8 @@ function recolor(value: unknown, path = '', key = ''): unknown {
   if (typeof value !== 'string' || !/^#[\da-f]{6}$/i.test(value)) return value;
   if (!/(?:^|_)(?:bg|background|foreground|color|border|accent|hover|fill|stroke|text)$/.test(key)
     && !/^(?:primary|active|color[123]|gradient_colors|gradient_from|gradient_to|dot_active|dot_inactive)$/.test(key)) return value;
-  if (/(?:button_bg|buy_bg|cart_bg|cta_bg|card_button\.bg)$/.test(path)) return p.primary;
-  if (/(?:button_text|buy_color|cart_color|cart_icon|card_button\.(?:text|icon))$/.test(path)) return p.white;
+  if (/(?:button_bg|buy_bg|cart_bg|cta_bg)$/.test(path)) return p.primary;
+  if (/(?:button_text|buy_color|cart_color|cart_icon)$/.test(path)) return p.white;
   const color = value.toLowerCase();
   if (color === '#fffbfc') return p.page;
   if (brandColors.has(color)) return p.primary;

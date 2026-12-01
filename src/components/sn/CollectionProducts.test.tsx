@@ -7,7 +7,7 @@ import type { HomeProduct } from './SnHome';
 
 vi.mock('embla-carousel-react', () => ({ default: () => [null, null] }));
 vi.mock('@tanstack/react-router', () => ({ Link: ({ children }: { children: React.ReactNode }) => <a>{children}</a> }));
-vi.mock('./SnHomeProductCard', () => ({ HomeProductCard: ({ product }: { product: HomeProduct }) => <article data-testid="product">{product.title}</article> }));
+vi.mock('./CompleteProductCard', () => ({ CompleteProductCard: ({ product }: { product: HomeProduct }) => <article data-testid="product">{product.title}</article> }));
 afterEach(cleanup);
 const products = Array.from({ length: 8 }, (_, i) => ({ id: `p${i}`, slug: `product-${i}`, title: `Produto ${i}`, price: (8 - i) * 10, previous_price: 200, media: [] }));
 const collection: HomeCollection = { id: 'c', title: 'Minha coleção', enabled: true, product_ids: products.map(p => p.id), page_size: 2 };

@@ -7,6 +7,7 @@ import { prepareHomeLuminousFinish } from './home-luminous-finish';
 import { prepareCollectionCardFinish } from './product-card';
 import { prepareBronzeStoreHeader } from './header-bronze';
 import { applyWineStorePalette, FLORITA_STORE_ID, WINE_PALETTE_VERSION, winePaletteVars } from './store-wine-palette';
+import { prepareStoreTypeScale } from './store-type-scale';
 
 const LEGACY_PALETTE_VERSION = 'black-red-v1' as const;
 export const STORE_PALETTE_VERSION = SOLAR_PALETTE_VERSION;
@@ -20,8 +21,8 @@ function recolor(value: unknown, path = ''): unknown {
   if (Array.isArray(value)) return value.map(v => recolor(v, path));
   if (value && typeof value === 'object') return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, recolor(v, `${path}.${k}`)]));
   if (typeof value !== 'string' || !/^#[\da-f]{6}$/i.test(value)) return value;
-  if (/(?:button_bg|buy_bg|cart_bg|cta_bg|card_button\.bg|indicator\.bg)$/.test(path)) return STORE_PALETTE.red;
-  if (/(?:button_text|buy_color|cart_color|cart_icon|card_button\.(?:text|icon))$/.test(path)) return STORE_PALETTE.white;
+  if (/(?:button_bg|buy_bg|cart_bg|cta_bg|indicator\.bg)$/.test(path)) return STORE_PALETTE.red;
+  if (/(?:button_text|buy_color|cart_color|cart_icon)$/.test(path)) return STORE_PALETTE.white;
   const [r, g, b] = [1, 3, 5].map(i => parseInt(value.slice(i, i + 2), 16));
   const purple = b! > g! * 1.12 && r! > g! * 1.12 && Math.max(r!, b!) - g! > 12;
   if (!purple) return value;
@@ -58,7 +59,6 @@ function applyLegacyStorePalette<T extends VisualStore>(store: T): T {
   if (h.sections) h.sections = h.sections.map(s => ({
     ...s, section_bg: p.page, title_color: p.ink, subtitle_color: '#62626b', more_color: p.red, highlight_color: p.red, gradient_enabled: false,
     ...((s.card_style || s.card_model === 'model4') ? { card_style: { ...s.card_style, bg: p.white, title_color: p.ink, price_color: p.ink, pix_color: p.pix, button_bg: p.red, button_text: p.white, button_color: p.red, button_style: 'solid' as const } } : {}),
-    ...(s.card_button ? { card_button: { ...s.card_button, bg: p.red, text: p.white, icon: p.white } } : {}),
     ...(s.locator ? { locator: { ...s.locator, input_bg: p.white, input_text: p.ink, button_bg: p.red, button_text: p.white, card_bg: p.white, card_icon_color: p.red, card_text_color: p.ink } } : {}),
     ...(s.testimonials ? { testimonials: { ...s.testimonials, card_bg: p.white, text_color: p.ink, name_color: p.ink, circle_color: p.red, initials_color: p.white, accent: p.red } } : {}),
     ...(s.benefits_style ? { benefits_style: { ...s.benefits_style, title_color: p.ink, description_color: '#62626b' } } : {}),
@@ -78,7 +78,7 @@ function applyLegacyStorePalette<T extends VisualStore>(store: T): T {
 }
 
 export function applyStorePalette<T extends VisualStore>(store: T): T {
-  if (store.id === FLORITA_STORE_ID) return applyWineStorePalette(store);
+  if (store.id === FLORITA_STORE_ID) return prepareStoreTypeScale(applyWineStorePalette(store));
   if (store.id !== STORE_ID) return store;
   if (store.home?.palette_version === SOLAR_PALETTE_VERSION) {
     const cart = prepareCleanCart(store.home.cart_drawer, store.id);

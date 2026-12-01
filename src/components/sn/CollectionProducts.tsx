@@ -6,7 +6,7 @@ import { collectionSectionBackground } from '@/lib/home-sections';
 import { filterCollectionProducts, initialCollectionFilters, resolveCollectionFilters } from '@/lib/collection-filters';
 import type { HomeCollection, StoreSettings } from '@/lib/product-types';
 import { HomeCollectionSection } from './HomeCollectionSection';
-import { HomeProductCard } from './SnHomeProductCard';
+import { CompleteProductCard } from './CompleteProductCard';
 import { CollectionFilters } from './CollectionFilters';
 import type { HomeProduct } from './SnHome';
 
@@ -45,7 +45,7 @@ function CollectionProductsContent({ store, collection, products, preview = fals
       {eyebrow}<h1 className="font-sn-display text-3xl font-bold">{collection.title}</h1>
       {collection.description && <p className="mt-3 text-sm text-muted-foreground">{collection.description}</p>}
       {collection.image && <img src={collection.image} alt={collection.title} className="mt-6 max-h-80 w-full object-contain" />}
-      {tools}{filtered.length ? <div className="mt-8 grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-5">{shown.map(product => <HomeProductCard key={product.id} product={product} />)}</div> : empty}
+      {tools}{filtered.length ? <div className="mt-8 grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-5">{shown.map(product => <CompleteProductCard key={product.id} product={product} store={store} preview={preview} />)}</div> : empty}
     </section>}
     {filtered.length > pageSize && <div className="mx-auto max-w-6xl px-4 pb-8 text-center md:px-6">
       <p className="mb-4 text-sm text-muted-foreground" aria-live="polite">Mostrando {Math.min(visibleCount, filtered.length)} de {filtered.length} produtos</p>

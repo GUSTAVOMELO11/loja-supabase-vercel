@@ -21,7 +21,7 @@ import { InfoBadgesSection } from "./InfoBadgesSection";
 import { IconBenefitsSection } from "./IconBenefitsSection";
 import { ServiceLocatorSection } from "./ServiceLocatorSection";
 import { TestimonialsSection } from "./TestimonialsSection";
-import { HomeProductCard } from "./SnHomeProductCard";
+import { CompleteProductCard } from "./CompleteProductCard";
 import { HomeMarquee } from "./HomeMarquee";
 import { homeAfterBanner, resolveBannerLayout } from '@/lib/home-banner-layout';
 import { SnHeader } from "./SnHeader";
@@ -136,7 +136,7 @@ export function SnHome({ store: inputStore, products, bannerDevice, preview = fa
             <div className="mt-1 h-1 w-16 rounded-full bg-sn-ink" />
             {c.items.length ? (
               <div className="mt-5 grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-5">
-                {c.items.map((p) => <HomeProductCard key={p.id} product={p} />)}
+                {c.items.map((p) => <CompleteProductCard key={p.id} product={p} store={store} preview={preview} />)}
               </div>
             ) : (
               <p className="mt-5 text-sm text-muted-foreground">{idx === 0 && !products.length ? "Nenhum produto ativo nesta loja." : "Nenhum produto nesta coleção."}</p>
