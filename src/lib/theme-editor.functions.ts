@@ -10,6 +10,7 @@ import { productPaymentOptionsSchema } from '@/lib/product-payment-options';
 import { homeSectionSchema, assertSectionCollections } from '@/lib/home-sections';
 import { premiumHeaderSchema } from '@/lib/header-premium';
 import { storeTypographySchema } from '@/lib/store-fonts';
+import { protectPublishedBranding } from './theme-editor-draft';
 import { storeFooterSchema } from '@/lib/store-footer';
 import { policyPageSchema } from '@/lib/policy-page';
 import { tickerSchema } from '@/lib/announcement-ticker';
@@ -50,6 +51,7 @@ const homeSchema=z.object({
  collection_filters:collectionFiltersSchema.optional(),
  collection_list:collectionListSchema.optional(),
  palette_version:z.enum(['black-red-v1','vivellar-solar-dusk-v1','florita-rose-v1','florita-wine-cream-v1']).optional(),
+ branding_revision:z.string().max(80).optional(),
  banner_layout:bannerLayoutSchema.optional(),
  sections:z.array(homeSectionSchema).optional(),section_order:z.array(z.string().max(80)).optional(),
  deleted_sections:z.array(z.string().max(80)).optional(),section_visibility:z.record(z.string().max(80),z.boolean()).optional(),
@@ -88,8 +90,9 @@ export const publishEditorTheme=createServerFn({method:'POST'}).middleware([requ
  const {data:admin,error:roleError}=await context.supabase.rpc('has_role',{_user_id:context.userId,_role:'admin'});
  if(roleError||!admin) throw new Error('Acesso restrito ao administrador.');
  const {supabaseAdmin}=await import('@/integrations/supabase/client.server');
- const {data:store,error}=await supabaseAdmin.from('store_settings').select('checkout, header, tracking_page, home').eq('id',data.store_id).single();
+ const {data:store,error}=await supabaseAdmin.from('store_settings').select('name, logo_url, footer_logo_url, favicon_url, show_footer, checkout, header, tracking_page, home').eq('id',data.store_id).single();
  if(error||!store) throw new Error('Loja não encontrada.');
+ data.snapshot=protectPublishedBranding(store as unknown as Parameters<typeof protectPublishedBranding>[0],data.snapshot as import('./admin.functions').ThemeSnapshot);
  const {data:pages,error:pagesError}=await context.supabase.from('store_pages').select('id').eq('store_id',data.store_id);
  if(pagesError)throw new Error('Não foi possível validar os vínculos de páginas.');
  const allowedPages=new Set(['home','privacy','refund','shipping','terms','tracking',...(pages??[]).map(p=>p.id)]);

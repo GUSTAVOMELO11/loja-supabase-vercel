@@ -20,11 +20,20 @@ import { publishEditorTheme } from './theme-editor.functions';
 import { createHomeSection } from './home-sections';
 import { createCustomSection } from './product-custom-page';
 import { DEFAULT_ASSISTANCE_FLOW } from './service-locator';
+import { createDefaultFooter } from './store-footer';
 type Handler = (args: { data: unknown; context: unknown }) => Promise<unknown>;
 const context = { userId: 'admin', supabase: { rpc: vi.fn().mockResolvedValue({ data: true }), from: () => ({select:()=>({eq:async()=>({data:[],error:null})})}) } };
 const input = () => ({ store_id: 'nova-loja', label: 'test', snapshot: { home: { collections: [{ id: 'c1', title: 'Cozinha', product_ids: ['a', 'deleted'] }] } } });
 beforeEach(() => { vi.clearAllMocks(); fixtures.products = [{ id: 'a', store_id: 'nova-loja' }]; fixtures.error = null; fixtures.currentHome = {}; });
 describe('Publicação com rascunho antigo de coleções', () => {
+  it('prevents an already-open old client from replacing a server-imported header and footer', async () => {
+    const footer=createDefaultFooter({logo_url:'/branding/vivelar/footer-logo.webp'});
+    fixtures.currentHome={branding_revision:'imported-v1',footer,marquee_items:['Published message']};
+    const data={...input(),snapshot:{header:{show_menu:false},home:{marquee_items:['My unpublished message']}}};
+    await (publishEditorTheme as unknown as Handler)({data,context});
+    expect(fixtures.writes.mock.lastCall?.[0]).toMatchObject({header:{},home:{branding_revision:'imported-v1',footer,marquee_items:['My unpublished message']}});
+    expect(fixtures.writes.mock.lastCall?.[0].checkout).toBeUndefined();
+  });
   it('preserves the approved wine preset marker through the actual publication validator', () => {
     const value = fixtures.validator!({ store_id: '55c8c869-b2dd-4320-b9c7-89640f5ff8e1', label: 'Vinho e creme', snapshot: { home: { palette_version: 'florita-wine-cream-v1' } } });
     expect(value).toMatchObject({ snapshot: { home: { palette_version: 'florita-wine-cream-v1' } } });

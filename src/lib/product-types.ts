@@ -413,6 +413,8 @@ export type HomeSettings = {
   shipping?: import('./shipping').StoreShippingSettings;
   /** Older serialized versions are read for migration; only the current store theme is rendered. */
   palette_version?: 'black-red-v1' | 'vivellar-solar-dusk-v1' | 'florita-rose-v1' | 'florita-wine-cream-v1';
+  /** Prevent older browser drafts from restoring branding replaced on the server. */
+  branding_revision?: string;
   sections?: import('./home-sections').HomeSection[];
   section_order?: string[];
   deleted_sections?: string[];

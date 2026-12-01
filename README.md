@@ -20,7 +20,7 @@ bun install --frozen-lockfile
 node --env-file=.env.local scripts/bootstrap-db.mjs --apply
 ```
 
-A instalação recusa o backend original, URLs de projetos diferentes e qualquer banco que já contenha tabelas públicas. Em um projeto vazio ela cria a **Florena**, com catálogo vazio, inativa e com Pix/cartão desativados. Não agenda tarefas, envia mensagens ou cria cobranças. `standalone/identity.json` é a fonte única de ID/slug para instalação, página inicial e cache. O endereço `/` abre o catálogo já existente da Florena; `/loja/praxy`, `/loja/nova-loja` e `/loja/principal` redirecionam para ele preservando parâmetros de campanha. Os demais slugs continuam isolados.
+A instalação recusa o backend original, URLs de projetos diferentes e qualquer banco que já contenha tabelas públicas. Em um projeto vazio ela cria a **Vivellar**, com catálogo vazio, inativa e com Pix/cartão desativados. Não agenda tarefas, envia mensagens ou cria cobranças. `standalone/identity.json` é a fonte única de ID/slug para instalação, página inicial e cache. O endereço `/` abre o catálogo já existente da Vivellar; `/loja/praxy`, `/loja/nova-loja` e `/loja/principal` redirecionam para ele preservando parâmetros de campanha. Os demais slugs continuam isolados.
 
 ## 2. Primeiro administrador
 

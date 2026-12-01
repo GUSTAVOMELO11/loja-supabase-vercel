@@ -1,5 +1,6 @@
 import {describe,it,expect} from 'vitest';
-import {editorDraftKey,mergeVisualSnapshot,restoreEditorDraft} from './theme-editor-draft';
+import {editorDraftKey,mergeVisualSnapshot,protectPublishedBranding,restoreEditorDraft} from './theme-editor-draft';
+import {createDefaultFooter} from './store-footer';
 import {EDITOR_PAGES,findEditorPage} from './theme-editor-registry';
 import {CHECKOUT_PATH} from './checkout-route';
 describe('Editor isolation rules',()=>{
@@ -18,5 +19,27 @@ describe('favicon draft compatibility',()=>{
  it('restores a selected icon and preserves an explicit removal without touching other settings',()=>{
   const raw=JSON.stringify({version:1,snapshot:{favicon_url:'/new.png'},pageId:'home',productSlug:'product',savedAt:'2026-11-25'});
   const restored=mergeVisualSnapshot(published,restoreEditorDraft(raw)!.snapshot);expect(restored.favicon_url).toBe('/new.png');expect(restored.logo_url).toBe('/logo.png');expect(restored.checkout.payment_methods).toEqual({pix:true});expect(mergeVisualSnapshot(published,{favicon_url:null}).favicon_url).toBeNull();expect(published.favicon_url).toBe('/original.ico');
+ });
+});
+
+describe('imported branding and old browser drafts',()=>{
+ const footer=createDefaultFooter({logo_url:'/branding/vivelar/footer-logo.webp'});
+ const published={name:'Vivellar',logo_url:'/branding/vivelar/header-logo.webp',footer_logo_url:'/branding/vivelar/footer-logo.webp',favicon_url:'/branding/vivelar/favicon.jpg',show_footer:true,header:{model:'premium' as const},home:{branding_revision:'imported-v1',footer,marquee_items:['Published']},checkout:{primary_color:'#9b2c2c',payment_methods:{pix:false}}};
+ it('retains the imported header, identity and single footer while restoring unrelated local edits',()=>{
+  const snapshot={name:'Florena',logo_url:'/previous.png',show_footer:false,header:{show_menu:false},home:{marquee_items:['My unpublished text']}};
+  const next=mergeVisualSnapshot(published,snapshot);
+  expect(next).toMatchObject({name:'Vivellar',logo_url:published.logo_url,footer_logo_url:published.footer_logo_url,favicon_url:published.favicon_url,show_footer:true,header:published.header,home:{branding_revision:'imported-v1',footer,marquee_items:['My unpublished text']}});
+  expect(next.checkout).toEqual(published.checkout);
+  expect(snapshot.name).toBe('Florena');
+ });
+ it('allows subsequent branding edits after the new revision has reached the draft',()=>{
+  const snapshot={name:'Meu novo nome',logo_url:null,header:{show_menu:false},home:{branding_revision:'imported-v1',footer:{...footer,logo:{...footer.logo,url:'/my-logo.webp'}}}};
+  expect(protectPublishedBranding(published,snapshot)).toBe(snapshot);
+  expect(mergeVisualSnapshot(published,snapshot)).toMatchObject(snapshot);
+ });
+ it('keeps the published home content when an older client sends only a name',()=>{
+  const next=protectPublishedBranding(published,{name:'Florena'});
+  expect(next.home).toEqual(published.home);
+  expect(next.name).toBe('Vivellar');
  });
 });
