@@ -1,0 +1,67 @@
+/* The current store's approved palette; no global or administrative overrides. */
+[data-store-palette="florita-wine-cream-v1"][data-store-typography] {
+  font-family: var(--store-font-body, "Poppins", ui-sans-serif, system-ui, sans-serif);
+  -webkit-font-smoothing: antialiased;
+}
+[data-store-palette="florita-wine-cream-v1"][data-store-typography] main h1[data-product-title] {
+  font-size: var(--florita-heading-size, 20px) !important;
+  line-height: 1.4 !important;
+}
+[data-store-palette="florita-wine-cream-v1"] [data-editor-section="home-benefits"] svg,
+[data-store-palette="florita-wine-cream-v1"] [data-info-badge] > svg {
+  color: var(--florita-icon);
+  background: var(--florita-icon-surface);
+  border-radius: 12px;
+  padding: 6px;
+  box-sizing: content-box;
+}
+[data-store-palette="florita-wine-cream-v1"][data-store-typography] :is(.icon-benefits-section .icon-benefit-emblem, .collection-list-clean .collection-list-clean-circle) {
+  background: linear-gradient(145deg, var(--florita-icon-surface), color-mix(in srgb, var(--florita-icon-surface) 82%, #fef3c7));
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 18%), 0 5px 12px -7px color-mix(in srgb, var(--florita-icon-surface) 45%, transparent);
+}
+[data-store-palette="florita-wine-cream-v1"] .luminous-home-icon { stroke: currentColor; filter: none; }
+.premium-header[data-store-palette="florita-wine-cream-v1"] .premium-header-row {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) auto;
+}
+.premium-header[data-store-palette="florita-wine-cream-v1"] .premium-header-logo { justify-content: center; }
+.premium-header[data-store-palette="florita-wine-cream-v1"] .header-logo > img { filter: brightness(0) invert(1); }
+.premium-header[data-store-palette="florita-wine-cream-v1"] .premium-soft {
+  background: transparent;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--premium-ink) 70%, transparent);
+}
+.nc-checkout[data-store-palette="florita-wine-cream-v1"] .nc-footer :is(.nc-footer-block, .nc-footer-seal) {
+  background: color-mix(in srgb, var(--nc-footer-bg) 88%, #000000);
+  border-color: color-mix(in srgb, var(--nc-footer-text) 35%, transparent);
+}
+.nc-checkout[data-store-palette="florita-wine-cream-v1"] .nc-footer :is(.nc-footer-row > svg, .nc-footer-seal svg, .nc-footer-policy svg) { color: var(--nc-footer-text); }
+.nc-checkout[data-store-palette="florita-wine-cream-v1"] .nc-footer-logo { filter: brightness(0) invert(1); }
+.nc-checkout[data-store-palette="florita-wine-cream-v1"] .nc-policy-dialog { color: var(--nc-text, #1a1a1a); }
+[data-store-palette="florita-wine-cream-v1"] .premium-header-control,
+[data-store-palette="florita-wine-cream-v1"] .premium-search input { font-family: inherit; }
+[data-store-palette="florita-wine-cream-v1"] .premium-search input { font-size: 16px !important; }
+[data-store-palette="florita-wine-cream-v1"] .premium-leading-icon { color: var(--premium-bg); }
+[data-store-palette="florita-wine-cream-v1"] .premium-cart-count {
+  background: var(--premium-search-button);
+  color: var(--premium-search-icon);
+}
+.premium-glass-surface[data-store-palette="florita-wine-cream-v1"][data-header-surface="glass"],
+[data-store-palette="florita-wine-cream-v1"] .nc-header[data-header-surface="glass"] {
+  background-color: var(--premium-bg);
+}
+.premium-glass-surface[data-store-palette="florita-wine-cream-v1"][data-header-surface="glass"]::before,
+[data-store-palette="florita-wine-cream-v1"] .nc-header[data-header-surface="glass"]::before {
+  background: linear-gradient(115deg, var(--premium-bg), color-mix(in srgb, var(--premium-bg) 85%, #7f1d1d));
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+@media (min-width: 1024px) {
+  [data-store-palette="florita-wine-cream-v1"][data-store-typography] main h1[data-product-title] {
+    font-size: calc(var(--florita-heading-size, 20px) + 4px) !important;
+  }
+}
+@media (forced-colors: active) {
+  [data-store-palette="florita-wine-cream-v1"][data-store-typography] :is(.icon-benefits-section .icon-benefit-emblem, .collection-list-clean .collection-list-clean-circle) { background: Canvas; box-shadow: none; }
+  .premium-glass-surface[data-store-palette="florita-wine-cream-v1"][data-header-surface="glass"],
+  [data-store-palette="florita-wine-cream-v1"] .nc-header[data-header-surface="glass"] { background: Canvas; }
+}

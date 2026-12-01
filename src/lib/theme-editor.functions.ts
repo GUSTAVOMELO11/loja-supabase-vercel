@@ -49,7 +49,7 @@ const hex=z.string().regex(/^#[0-9a-f]{6}$/i);
 const homeSchema=z.object({
  collection_filters:collectionFiltersSchema.optional(),
  collection_list:collectionListSchema.optional(),
- palette_version:z.enum(['black-red-v1','vivellar-solar-dusk-v1','florita-rose-v1']).optional(),
+ palette_version:z.enum(['black-red-v1','vivellar-solar-dusk-v1','florita-rose-v1','florita-wine-cream-v1']).optional(),
  banner_layout:bannerLayoutSchema.optional(),
  sections:z.array(homeSectionSchema).optional(),section_order:z.array(z.string().max(80)).optional(),
  deleted_sections:z.array(z.string().max(80)).optional(),section_visibility:z.record(z.string().max(80),z.boolean()).optional(),

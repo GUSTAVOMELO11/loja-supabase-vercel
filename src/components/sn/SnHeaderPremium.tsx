@@ -30,7 +30,7 @@ export function SnHeaderPremium({
   useMarkActiveStore(store.id || null);
   const cart = useCartCount(store.id);
   const cfg = premiumHeaderConfig(store.header, store.id);
-  const roseDialog = store.home?.palette_version === "florita-rose-v1";
+  const themedDialog = store.home?.palette_version === "florita-wine-cream-v1";
   const [menu, setMenu] = useState(false);
   const [account, setAccount] = useState(false);
   const [search, setSearch] = useState(false);
@@ -190,7 +190,7 @@ export function SnHeaderPremium({
       </header>
       <HeaderGradientLine header={store.header} storeId={store.id} />
       <Dialog open={search} onOpenChange={setSearch}>
-        <DialogContent className="max-h-[80dvh] overflow-y-auto" data-store-typography={roseDialog ? "" : undefined} data-store-palette={roseDialog ? store.home?.palette_version : undefined} style={roseDialog ? storePaletteVars(store) : undefined}>
+        <DialogContent className="max-h-[80dvh] overflow-y-auto" data-store-typography={themedDialog ? "" : undefined} data-store-palette={themedDialog ? store.home?.palette_version : undefined} style={themedDialog ? storePaletteVars(store) : undefined}>
           <DialogTitle>Buscar produtos</DialogTitle>
           <DialogDescription className="sr-only">
             Resultados da pesquisa nesta loja
@@ -226,7 +226,7 @@ export function SnHeaderPremium({
         </DialogContent>
       </Dialog>
       <Dialog open={account} onOpenChange={setAccount}>
-        <DialogContent data-store-typography={roseDialog ? "" : undefined} data-store-palette={roseDialog ? store.home?.palette_version : undefined} style={roseDialog ? storePaletteVars(store) : undefined}>
+        <DialogContent data-store-typography={themedDialog ? "" : undefined} data-store-palette={themedDialog ? store.home?.palette_version : undefined} style={themedDialog ? storePaletteVars(store) : undefined}>
           <DialogTitle>Minha conta</DialogTitle>
           <DialogDescription>Acompanhe suas compras</DialogDescription>
           <Button asChild variant="outline">

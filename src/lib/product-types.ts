@@ -415,7 +415,8 @@ export type HomeSettings = {
   collection_filters?: import('./collection-filters').CollectionFiltersConfig;
   /** Frete publicado da loja, compartilhado com o cálculo do pedido. */
   shipping?: import('./shipping').StoreShippingSettings;
-  palette_version?: 'black-red-v1' | 'vivellar-solar-dusk-v1' | 'florita-rose-v1';
+  /** Older serialized versions are read for migration; only the current store theme is rendered. */
+  palette_version?: 'black-red-v1' | 'vivellar-solar-dusk-v1' | 'florita-rose-v1' | 'florita-wine-cream-v1';
   sections?: import('./home-sections').HomeSection[];
   section_order?: string[];
   deleted_sections?: string[];
