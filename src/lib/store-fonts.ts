@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import poppinsStylesheetHref from '../assets/fonts/poppins/poppins.css?url';
 
 /**
  * Biblioteca de fontes da loja (Central de Fontes).
@@ -186,12 +187,14 @@ export function productTitleDeclarations(t: TypographyRoles | undefined): string
   return out;
 }
 
-/** Um único link do Google Fonts, apenas com as famílias web realmente escolhidas (fontes do sistema não baixam nada). */
+/** One stylesheet for the selected families. Poppins alone uses the identical
+ * bundled WOFF2 files, avoiding a third-party CSS/font connection on the home. */
 export function typographyFontsHref(roles: TypographyRoles | undefined, extraFamilies: string[] = []): string | null {
   const ids = new Set(extraFamilies);
   for (const role of TYPOGRAPHY_ROLES) { const family = findFontOption(roles?.[role]?.font).family; if (family) ids.add(family); }
   const families = FONT_FAMILIES.filter(f => ids.has(f.id) && f.google);
   if (!families.length) return null;
+  if (families.length === 1 && families[0]?.id === 'poppins') return poppinsStylesheetHref;
   return `https://fonts.googleapis.com/css2?${families.map(f => `family=${f.google}`).join('&')}&display=swap`;
 }
 

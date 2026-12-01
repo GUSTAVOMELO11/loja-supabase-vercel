@@ -100,7 +100,7 @@ export function SnHome({ store: inputStore, products, bannerDevice, preview = fa
         return <div key={sectionId}>
         {sectionId === "home-banner" && <>
         <section data-editor-section="home-banner" className="home-banner-section" style={bannerSpacingStyle} data-ticker-next={sectionIds[sectionIndex + 1] === 'home-marquee' && home.marquee_enabled ? 'true' : 'false'}>
-          <BannerCarousel banners={banners} storeName={store.name} device={bannerDevice} />
+          <BannerCarousel banners={banners} storeName={store.name} device={bannerDevice} critical={sectionIndex === 0 && !preview} />
         </section>
 
         </>}
@@ -170,13 +170,13 @@ export function SnHome({ store: inputStore, products, bannerDevice, preview = fa
   );
 }
 
-function BannerCarousel({ banners, storeName, device }: { banners: HomeBanner[]; storeName: string; device?: "mobile" | "desktop" | undefined }) {
+function BannerCarousel({ banners, storeName, device, critical = false }: { banners: HomeBanner[]; storeName: string; device?: "mobile" | "desktop" | undefined; critical?: boolean }) {
   if (!banners.length) return <BannerDeviceCarousel banners={banners} storeName={storeName} device={device} />;
-  if (device) return <BannerDeviceCarousel banners={bannersForDevice(banners, device)} storeName={storeName} device={device} emptyHidden />;
-  return <><div className="md:hidden"><BannerDeviceCarousel banners={bannersForDevice(banners, 'mobile')} storeName={storeName} device="mobile" responsive emptyHidden /></div><div className="hidden md:block"><BannerDeviceCarousel banners={bannersForDevice(banners, 'desktop')} storeName={storeName} device="desktop" responsive emptyHidden /></div></>;
+  if (device) return <BannerDeviceCarousel banners={bannersForDevice(banners, device)} storeName={storeName} device={device} emptyHidden critical={critical} />;
+  return <><div className="md:hidden"><BannerDeviceCarousel banners={bannersForDevice(banners, 'mobile')} storeName={storeName} device="mobile" responsive emptyHidden critical={critical} /></div><div className="hidden md:block"><BannerDeviceCarousel banners={bannersForDevice(banners, 'desktop')} storeName={storeName} device="desktop" responsive emptyHidden critical={critical} /></div></>;
 }
 
-function BannerDeviceCarousel({ banners, storeName, device, emptyHidden=false, responsive=false }: { banners: HomeBanner[]; storeName: string; device?: "mobile" | "desktop" | undefined; emptyHidden?: boolean; responsive?: boolean }) {
+function BannerDeviceCarousel({ banners, storeName, device, emptyHidden=false, responsive=false, critical=false }: { banners: HomeBanner[]; storeName: string; device?: "mobile" | "desktop" | undefined; emptyHidden?: boolean; responsive?: boolean; critical?: boolean }) {
   const [index, setIndex] = useState(0);
   useEffect(() => {
     if (banners.length < 2) return;
@@ -201,9 +201,13 @@ function BannerDeviceCarousel({ banners, storeName, device, emptyHidden=false, r
   const showDesktop = !!images.desktop && device !== "mobile";
   const showMobile = !!images.mobile && device !== "desktop";
   if (!showDesktop && !showMobile) return null;
+  const initialImages = resolveBannerImages(banners[0]!);
+  const priority = critical && index === 0 ? { loading: 'eager' as const, fetchPriority: 'high' as const } : {};
   const img = <>
-    {showDesktop && <picture><source media={responsive ? "(min-width: 768px)" : undefined} srcSet={images.desktop} /><img src={responsive ? "data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=" : images.desktop} alt={storeName} decoding="async" className={`${device ? "block" : "hidden md:block"} h-auto w-full rounded-lg`} /></picture>}
-    {showMobile && <picture><source media={responsive ? "(max-width: 767px)" : undefined} srcSet={images.mobile} /><img src={responsive ? "data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=" : images.mobile} alt={storeName} decoding="async" className={`${device ? "block" : "block md:hidden"} h-auto w-full rounded-lg`} /></picture>}
+    {critical && initialImages.desktop && device !== 'mobile' && <link rel="preload" as="image" href={initialImages.desktop} media={responsive ? '(min-width: 768px)' : undefined} fetchPriority="high" />}
+    {critical && initialImages.mobile && device !== 'desktop' && <link rel="preload" as="image" href={initialImages.mobile} media={responsive ? '(max-width: 767px)' : undefined} fetchPriority="high" />}
+    {showDesktop && <picture><source media={responsive ? "(min-width: 768px)" : undefined} srcSet={images.desktop} /><img {...priority} src={responsive ? "data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=" : images.desktop} alt={storeName} decoding="async" className={`${device ? "block" : "hidden md:block"} h-auto w-full rounded-lg`} /></picture>}
+    {showMobile && <picture><source media={responsive ? "(max-width: 767px)" : undefined} srcSet={images.mobile} /><img {...priority} src={responsive ? "data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=" : images.mobile} alt={storeName} decoding="async" className={`${device ? "block" : "block md:hidden"} h-auto w-full rounded-lg`} /></picture>}
   </>;
   if (!device && (!images.desktop || !images.mobile)) {
     // Hide the whole slider on the device that has no specific image.

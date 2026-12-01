@@ -1,4 +1,5 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
+vi.mock('../assets/fonts/poppins/poppins.css?url', () => ({ default: '/assets/poppins-test.css' }));
 import { customFontFamilies, effectiveProductTitle, storeTypographySchema, typographyCss, typographyFontsHref, hasAppliedTypography, SUGGESTED_TYPOGRAPHY, FONT_FAMILIES, FONT_OPTIONS, TYPOGRAPHY_ROLES } from './store-fonts';
 
 describe('Central de Fontes', () => {
@@ -92,7 +93,11 @@ describe('Central de Fontes', () => {
     expect(poppins?.weights).toEqual([300, 400, 500, 600, 700, 800, 900]);
     expect(storeTypographySchema.safeParse({ heading: { font: 'poppins', weight: 800 } }).success).toBe(true);
     const href = typographyFontsHref({ heading: { font: 'poppins', weight: 800 } }) ?? '';
-    for (const w of [300, 400, 500, 600, 700, 800, 900]) expect(href).toContain(`0,${w}`);
+    expect(href).toContain('poppins');
+    expect(href).not.toContain('fonts.googleapis.com');
+    const mixed = typographyFontsHref({ heading: { font: 'poppins', weight: 800 }, body: { font: 'inter' } }) ?? '';
+    expect(mixed).toContain('fonts.googleapis.com');
+    for (const w of [300, 400, 500, 600, 700, 800, 900]) expect(mixed).toContain(`0,${w}`);
     expect(typographyCss({ heading: { font: 'poppins', weight: 300 } })).toContain('font-family:"Poppins"');
     expect(typographyCss({ heading: { font: 'poppins', weight: 300 } })).toContain('font-weight:300');
     expect(typographyFontsHref({ heading: { font: 'inter' } })).not.toContain('Poppins');
@@ -118,7 +123,7 @@ describe('Central de Fontes', () => {
     expect(typographyCss({ product_title: { font: 'current' } })).toBe('');
   });
   it('a fonte do título do produto é baixada e validada na publicação', () => {
-    expect(typographyFontsHref({ product_title: { font: 'poppins' } })).toContain('Poppins');
+    expect(typographyFontsHref({ product_title: { font: 'poppins' } })).toContain('poppins');
     expect(() => storeTypographySchema.parse({ product_title: { font: 'comic-sans' } })).toThrow();
   });
 });
