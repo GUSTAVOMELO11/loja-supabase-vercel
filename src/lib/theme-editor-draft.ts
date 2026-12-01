@@ -12,7 +12,9 @@ export function protectPublishedBranding(published: PublishedBranding, snapshot:
  const keys=['name','logo_url','footer_logo_url','favicon_url','show_footer'] as const;
  const identity=Object.fromEntries(keys.filter(key=>key in published).map(key=>[key,published[key]]));
  const home={...published.home,...snapshot.home,branding_revision:revision};
+ if(published.home?.palette_version)home.palette_version=published.home.palette_version;
  if(published.home?.footer)home.footer=published.home.footer;else delete home.footer;
+ if(published.home?.collection_list)home.collection_list={...published.home.collection_list,...snapshot.home?.collection_list,icon_background:published.home.collection_list.icon_background,icon_color:published.home.collection_list.icon_color,finish:published.home.collection_list.finish};
  return {...snapshot,...identity,...(published.header?{header:published.header as HeaderSettings}:{}),home};
 }
 export type EditorDraft = { version: 1; snapshot: ThemeSnapshot; pageId: string; productSlug: string; savedAt: string };

@@ -53,12 +53,14 @@ export function SnHeaderPremium({
   const LeadingIcon = COLLECTION_ICONS[cfg.search_leading_icon]?.Icon;
   const theme = {
     "--premium-bg": cfg.background,
+    "--premium-background-image": cfg.background_image,
+    backgroundImage: cfg.background_image,
     "--premium-ink": cfg.icon_color,
     "--premium-search-bg": cfg.search_bg,
     "--premium-search-button": cfg.search_button_bg,
     "--premium-search-icon": cfg.search_icon_color,
     "--premium-row-height": `${cfg.row_height}px`,
-    "--premium-logo-filter": cfg.tint_logo ? "brightness(.36) sepia(1) saturate(2)" : "none",
+    "--premium-logo-filter": cfg.logo_filter,
   } as CSSProperties;
 
   return (
@@ -67,6 +69,8 @@ export function SnHeaderPremium({
       data-store-palette={store.home?.palette_version}
       data-desktop-layout={cfg.desktop_layout}
       data-header-surface={cfg.surface}
+      data-header-gradient={cfg.background_image ? 'true' : undefined}
+      data-logo-glow={cfg.logo_glow ? 'true' : undefined}
       className="premium-header premium-glass-surface font-sn-body"
       style={theme}
     >

@@ -5,6 +5,8 @@ const color = z.string().regex(/^#[0-9a-f]{6}$/i);
 export const premiumHeaderSchema = z.object({
   bronze_version: z.string().max(60).optional(),
   background: color.optional(),
+  background_end: color.optional(),
+  logo_glow: z.boolean().optional(),
   surface: z.enum(["classic", "glass", "luminous"]).optional(),
   luminous_icon_color: color.optional(),
   luminous_cart_color: color.optional(),
@@ -31,10 +33,14 @@ export function premiumHeaderConfig(header?: HeaderSettings, storeId?: string) {
   const p = header?.premium ?? {};
   const surface = p.surface ?? (storeId === "eda7fb2e-72c7-483c-93a0-8bb7ecf9c4f8" ? "luminous" : "classic");
   const iconColor = surface === "luminous" ? p.luminous_icon_color ?? p.background ?? "#b35309" : p.icon_color || "var(--header-premium-foreground)";
+  const background = p.background || "var(--header-premium-background)";
   return {
     surface,
     tint_logo: p.luminous_tint_logo !== false,
-    background: p.background || "var(--header-premium-background)",
+    background,
+    background_image: p.background_end ? `linear-gradient(115deg, ${background}, ${p.background_end})` : undefined,
+    logo_glow: p.logo_glow === true,
+    logo_filter: p.logo_glow ? 'brightness(0) invert(1) drop-shadow(0 0 1px #ffffffaa) drop-shadow(0 0 5px #ffffff66)' : p.luminous_tint_logo !== false ? 'brightness(.36) sepia(1) saturate(2)' : 'none',
     icon_color: iconColor,
     logo_position: p.logo_position ?? "left",
     desktop_layout:

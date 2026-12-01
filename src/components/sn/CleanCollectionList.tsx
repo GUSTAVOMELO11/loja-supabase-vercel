@@ -25,6 +25,7 @@ export function CleanCollectionList({
   const collections = (home.collections ?? []).filter((collection) => collection.enabled);
   if (!collections.length || home.collection_cards_enabled === false) return null;
   const look = resolveCollectionList(home.collection_list);
+  const iconColor = look.icon_color || home.collection_icon_color || DEFAULT_COLLECTION_ICON_COLOR;
   const scale = look.size / 100;
   const box = look.spacing / 100;
   const style = {
@@ -34,6 +35,7 @@ export function CleanCollectionList({
     clipPath: "inset(0 -100vmax)",
     "--cl-accent": home.collection_icon_color || DEFAULT_COLLECTION_ICON_COLOR,
     "--cl-icon-bg": look.icon_background,
+    "--cl-icon-color": iconColor,
     "--cl-separator": look.separator_color,
     "--cl-circle": `${68 * scale}px`,
     "--cl-glyph": `${32 * scale}px`,
@@ -99,7 +101,7 @@ export function CleanCollectionList({
                   style={{'--home-shine-delay':`${index*0.55}s`} as CSSProperties}
                 >
                   <span className="collection-list-clean-circle">
-                    {look.finish==='luminous'?<LuminousHomeIcon Icon={Icon} color={home.collection_icon_color||DEFAULT_COLLECTION_ICON_COLOR} iconId={icon}/>:<Icon aria-hidden="true" data-collection-icon={icon} strokeWidth={1.7} />}
+                    {look.finish==='luminous'?<LuminousHomeIcon Icon={Icon} color={iconColor} iconId={icon}/>:<Icon aria-hidden="true" data-collection-icon={icon} strokeWidth={1.7} />}
                   </span>
                   <span className="collection-list-clean-label">{collectionIconName(collection)}</span>
                 </a>

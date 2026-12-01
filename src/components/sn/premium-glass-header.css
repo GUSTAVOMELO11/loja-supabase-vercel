@@ -6,7 +6,7 @@
   position: relative;
   border-radius: 0;
   background-color: color-mix(in srgb, var(--premium-bg) 91%, transparent);
-  background-image: none !important;
+  background-image: var(--premium-background-image, none) !important;
   box-shadow: inset 0 -1px 0 rgb(255 241 217 / 45%);
 }
 .premium-glass-surface:is([data-header-surface="glass"], [data-header-surface="luminous"])::before {
@@ -27,6 +27,12 @@
   z-index: 1;
   background-image: none !important;
 }
+.premium-glass-surface[data-header-gradient="true"]::before {
+  background: radial-gradient(ellipse at 20% 0%, rgb(255 255 255 / 16%), transparent 65%);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+.premium-glass-surface[data-logo-glow="true"] :is(.header-logo,[data-header-logo]) img { filter: var(--premium-logo-filter); }
 .premium-header:is([data-header-surface="glass"], [data-header-surface="luminous"]) .premium-header-shell {
   padding-top: 8px;
   padding-bottom: 16px;
@@ -156,6 +162,10 @@
 .premium-header[data-store-id="eda7fb2e-72c7-483c-93a0-8bb7ecf9c4f8"][data-header-surface="glass"] .premium-soft {
   background: transparent;
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--premium-ink) 65%, transparent);
+}
+@media (forced-colors: active) {
+  .premium-glass-surface[data-header-gradient="true"][data-header-surface] { background-image: none !important; }
+  .premium-glass-surface[data-logo-glow="true"] :is(.header-logo,[data-header-logo]) img { filter: none; }
 }
 .premium-header[data-store-id="eda7fb2e-72c7-483c-93a0-8bb7ecf9c4f8"][data-header-surface="glass"] .premium-soft:hover {
   background: color-mix(in srgb, var(--premium-ink) 8%, transparent);

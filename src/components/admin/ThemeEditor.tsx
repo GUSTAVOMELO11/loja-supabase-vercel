@@ -298,6 +298,9 @@ function SectionPanel({
               <p className="text-[11px] text-muted-foreground">O brilho da home usa fundo creme e o mesmo reflexo animado dos ícones. Os acabamentos de brilho e vidro têm busca fina com botão alongado, ocupando toda a largura da página.</p>
             </div>
             <ColorField label={premiumConfig.surface === 'luminous' ? 'Cor de destaque do fundo' : 'Cor de fundo do cabeçalho'} value={premium.background || "#652541"} onChange={v => setPremium({ background: v })} />
+            <Toggle label="Degradê no fundo" checked={!!premium.background_end} onChange={enabled => setPremium({ background_end: enabled ? premium.background_end || '#1a1a1a' : undefined })} />
+            {premium.background_end && <ColorField label="Cor final do degradê" value={premium.background_end} onChange={background_end => setPremium({ background_end })} />}
+            <Toggle label="Logo branca com brilho" checked={premium.logo_glow === true} onChange={logo_glow => setPremium({ logo_glow })} />
             <ColorField label="Cor dos ícones do topo" value={premiumConfig.surface === 'luminous' ? premiumConfig.icon_color : premium.icon_color || "#ffffff"} onChange={v => setPremium(premiumConfig.surface === 'luminous' ? { luminous_icon_color: v } : { icon_color: v })} />
             {premiumConfig.surface === 'luminous' && <Toggle label="Adaptar a logo ao fundo claro" checked={premium.luminous_tint_logo !== false} onChange={v => setPremium({ luminous_tint_logo: v })} />}
             <div className="space-y-2"><span className="text-[11px] font-semibold">Posição da logo</span>
@@ -701,7 +704,7 @@ function CollectionsPanel({ home, setHome }: { home: HomeSettings; setHome: (pat
           ))}
         </div>
       </div>
-      <ColorField label="Cor dos ícones" value={home.collection_icon_color || DEFAULT_COLLECTION_ICON_COLOR} onChange={(v) => setHome({ collection_icon_color: v })} />
+      <ColorField label="Cor dos ícones" value={(clean ? look.icon_color : undefined) || home.collection_icon_color || DEFAULT_COLLECTION_ICON_COLOR} onChange={(v) => clean ? cleanPatch({ icon_color: v }) : setHome({ collection_icon_color: v })} />
       <label className="block space-y-1 text-xs font-medium">
         <span>{clean ? 'Espaçamento dos itens' : 'Tamanho do quadrado'}: {clean ? look.spacing : home.collection_card_box ?? 100}%</span>
         <input type="range" min={50} max={150} step={5} className="w-full" value={clean ? look.spacing : home.collection_card_box ?? 100} onChange={(e) => clean ? cleanPatch({ spacing: Number(e.target.value) }) : setHome({ collection_card_box: Number(e.target.value) })} />

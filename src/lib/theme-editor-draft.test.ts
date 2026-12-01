@@ -42,4 +42,13 @@ describe('imported branding and old browser drafts',()=>{
   expect(next.home).toEqual(published.home);
   expect(next.name).toBe('Vivellar');
  });
+ it('restores the current palette and category colors without losing unrelated category edits',()=>{
+  const current={...published,home:{...published.home,palette_version:'florita-wine-cream-v1' as const,collection_list:{model:'clean' as const,icon_background:'#e60024',icon_color:'#ffffff',finish:'luminous' as const,spacing:100}}};
+  const snapshot={home:{palette_version:'florita-rose-v1' as const,collection_list:{icon_background:'#fef3c7',finish:'standard' as const,spacing:125,title:'Meu título'}}};
+  const next=mergeVisualSnapshot(current,snapshot);
+  expect(next.home).toMatchObject({palette_version:current.home.palette_version,collection_list:{icon_background:'#e60024',icon_color:'#ffffff',finish:'luminous',spacing:125,title:'Meu título'}});
+  expect(next.checkout).toEqual(published.checkout);
+  const later={home:{...next.home,collection_list:{...next.home.collection_list,icon_background:'#123456',icon_color:'#eeeeee',finish:'standard' as const}}};
+  expect(protectPublishedBranding(current,later)).toBe(later);
+ });
 });

@@ -10,12 +10,14 @@ export function TrackingPageHeader({ store }: { store: StoreSettings }) {
   const look = premiumHeaderConfig(store.header, store.id);
   const style = {
     '--premium-bg': look.background,
+    '--premium-background-image': look.background_image,
+    backgroundImage: look.background_image,
     '--premium-ink': look.icon_color,
-    '--premium-logo-filter': look.tint_logo ? 'brightness(.36) sepia(1) saturate(2)' : 'none',
+    '--premium-logo-filter': look.logo_filter,
     '--header-logo-height': '32px',
     color: look.icon_color,
   } as CSSProperties;
-  return <header className="tracking-store-header border-b border-black/10 premium-header premium-glass-surface font-sn-body" data-store-id={store.id} data-store-palette={store.home?.palette_version} data-header-surface={look.surface} style={style}>
+  return <header className="tracking-store-header border-b border-black/10 premium-header premium-glass-surface font-sn-body" data-store-id={store.id} data-store-palette={store.home?.palette_version} data-header-surface={look.surface} data-header-gradient={look.background_image ? 'true' : undefined} data-logo-glow={look.logo_glow ? 'true' : undefined} style={style}>
     {look.surface === 'luminous' && <span className="premium-header-shine" aria-hidden="true" />}
     <div className="premium-glass-content flex items-center justify-center px-4 py-4">
       <Link to="/" className="header-logo block min-w-0 max-w-full">
