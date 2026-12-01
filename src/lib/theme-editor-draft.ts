@@ -27,8 +27,16 @@ export function protectPublishedBranding(published: PublishedBranding, snapshot:
    const current=live.benefit_items?.find(value=>value.id===item.id);
    return current?.icon_color?{...item,icon_color:current.icon_color}:item;
   })}:{})};
+  if(section.type==='info-badges'&&live.icon_color)return {...section,icon_color:live.icon_color,...(section.badges?{badges:section.badges.map(item=>{
+   const current=live.badges?.find(value=>value.id===item.id);
+   return current?.icon_color?{...item,icon_color:current.icon_color}:item;
+  })}:{})};
   return section;
  });
+ if(published.home?.new_checkout&&snapshot.home?.new_checkout){
+  const live=published.home.new_checkout;
+  home.new_checkout={...snapshot.home.new_checkout,...(live.style?{style:live.style}:{}),...(live.header?{header:live.header}:{}),...(live.footer?{footer:live.footer}:{})};
+ }
  return {...snapshot,...identity,...(published.header?{header:published.header as HeaderSettings}:{}),home};
 }
 export type EditorDraft = { version: 1; snapshot: ThemeSnapshot; pageId: string; productSlug: string; savedAt: string };

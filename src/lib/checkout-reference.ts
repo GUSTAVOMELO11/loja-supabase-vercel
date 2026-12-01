@@ -1,7 +1,7 @@
 import { resolveNewCheckout, type NewCheckoutConfig, type NcSharedStyle } from './new-checkout';
 
 // The approved redesign belongs to this store, not every tenant using checkout-v1.
-const REFERENCE_STORE = 'eda7fb2e-72c7-483c-93a0-8bb7ecf9c4f8';
+const REFERENCE_STORE = '55c8c869-b2dd-4320-b9c7-89640f5ff8e1';
 export const CHECKOUT_REFERENCE_STYLE: NcSharedStyle = {
   font_heading: 'inter', font_body: 'inter', font_button: 'inter',
   title_size: 18, text_size: 14, title_weight: 600, text_weight: 400,

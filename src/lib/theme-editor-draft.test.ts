@@ -64,4 +64,11 @@ describe('imported branding and old browser drafts',()=>{
   const later={home:{...next.home,sections:[{...card,card_style:{button_color:'#123456'}}]}};
   expect(protectPublishedBranding(current,later)).toBe(later);
  });
+ it('restores imported checkout presentation without replacing local payment preferences',()=>{
+  const current={...published,home:{...published.home,new_checkout:{style:{shared:{max_width_desktop:1266,accent:'#430011'}},header:{bg:'#430011'},footer:{email:'suporte@vivellar.com'}}}};
+  const snapshot={home:{new_checkout:{style:{shared:{max_width_desktop:900}},payment:{initial_method:'card' as const,show_pix_badge:false}}}};
+  const next=mergeVisualSnapshot(current,snapshot);
+  expect(next.home.new_checkout).toMatchObject({...current.home.new_checkout,payment:snapshot.home.new_checkout.payment});
+  expect(next.checkout).toEqual(published.checkout);
+ });
 });

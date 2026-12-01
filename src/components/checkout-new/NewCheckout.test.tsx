@@ -105,7 +105,7 @@ describe("checkout em uma página", () => {
     show(undefined,{...config,notice:{...config.notice,visible:false}});expect(screen.getByRole('img',{name:'Banner existente'})).toHaveAttribute('src','/banner-existente.webp');expect(api.order).not.toHaveBeenCalled();expect(api.charge).not.toHaveBeenCalled();
   });
   it('approved reference keeps the full customer journey, editing and payment totals without creating orders', async () => {
-    const selectedStore = { ...store, id: 'eda7fb2e-72c7-483c-93a0-8bb7ecf9c4f8' } as StoreSettings;
+    const selectedStore = { ...store, id: '55c8c869-b2dd-4320-b9c7-89640f5ff8e1' } as StoreSettings;
     const scroll = vi.fn();
     const previous = Element.prototype.scrollIntoView;
     Element.prototype.scrollIntoView = scroll;

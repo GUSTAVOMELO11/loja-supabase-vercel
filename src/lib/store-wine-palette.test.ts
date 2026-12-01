@@ -69,12 +69,14 @@ describe('Florita wine and cream appearance', () => {
     expect(next.home?.new_checkout?.style?.shared).toMatchObject({ error: '#e32636', success: '#16a34a', radius: 0 });
   });
 
-  it('colors existing category, seal and benefit glyphs wine on pale gold medallions', () => {
+  it('uses white category, seal and benefit glyphs on the current header color', () => {
     const before = fixture(), next = applyStorePalette(before);
     expect(next.home?.collection_icon_color).toBe(WINE_PALETTE.primary);
-    expect(next.home?.collection_list).toMatchObject({ icon_background: WINE_PALETTE.gold, model: 'clean', finish: 'standard', layout: 'carousel', size: 70 });
-    expect(next.home?.sections?.[0]?.badges?.[0]).toMatchObject({ icon: 'truck', icon_color: WINE_PALETTE.primary });
-    expect(next.home?.sections?.[1]?.benefit_items?.[0]).toMatchObject({ icon: 'heart', enabled: false, icon_color: WINE_PALETTE.primary, title_size: 16, description_size: 14 });
+    expect(next.home?.collection_list).toMatchObject({ icon_background: WINE_PALETTE.header, icon_color: WINE_PALETTE.white, model: 'clean', finish: 'standard', layout: 'carousel', size: 70 });
+    expect(next.home?.sections?.[0]?.badges?.[0]).toMatchObject({ icon: 'truck', icon_color: WINE_PALETTE.white });
+    expect(next.home?.sections?.[1]?.benefit_items?.[0]).toMatchObject({ icon: 'heart', enabled: false, icon_color: WINE_PALETTE.white, title_size: 16, description_size: 14 });
+    next.header!.premium!.background='#430011';
+    expect(storePaletteVars(next)).toMatchObject({'--florita-icon':'#ffffff','--florita-icon-surface':'#430011'});
     expect(next.header?.premium).toMatchObject({ logo_position: 'center', search_leading_icon: 'search', search_placeholder: 'Buscar produtos' });
   });
 

@@ -78,7 +78,7 @@ export function applyWineStorePalette<T extends VisualStore>(store: T): T {
   h.marquee_bg = p.header; h.marquee_text = p.white;
   if (h.marquee_look) h.marquee_look = { ...h.marquee_look, border_top_color: p.border, border_bottom_color: p.border };
   h.collection_icon_color = p.primary;
-  if (h.collection_list) h.collection_list = { ...h.collection_list, background: p.card, text_color: p.heading, icon_background: p.gold, separator_color: p.border, title_size: 20 };
+  if (h.collection_list) h.collection_list = { ...h.collection_list, background: p.card, text_color: p.heading, icon_background: p.header, icon_color: p.white, separator_color: p.border, title_size: 20 };
   h.cart_drawer = { ...h.cart_drawer, panel_bg: p.page, card_bg: p.card, title_color: p.heading,
     button_bg: p.primary, button_text: p.white, continue_color: p.primary };
   if (h.product_purchase) {
@@ -91,9 +91,9 @@ export function applyWineStorePalette<T extends VisualStore>(store: T): T {
   if (h.product_gallery) h.product_gallery = { ...h.product_gallery, thumb_accent: p.primary };
   if (h.sections) h.sections = h.sections.map(section => ({
     ...section, title_color: p.heading, subtitle_color: p.text, title_size: 20, subtitle_size: 14,
-    ...(section.type === 'info-badges' || section.type === 'icon-benefits' ? { icon_color: p.primary } : {}),
-    ...(section.badges ? { badges: section.badges.map(badge => ({ ...badge, icon_color: p.primary, title_color: p.heading, subtitle_color: p.text })) } : {}),
-    ...(section.benefit_items ? { benefit_items: section.benefit_items.map(item => ({ ...item, icon_color: p.primary, title_color: p.heading, description_color: p.text, title_size: 16, description_size: 14 })) } : {}),
+    ...(section.type === 'info-badges' || section.type === 'icon-benefits' ? { icon_color: p.white } : {}),
+    ...(section.badges ? { badges: section.badges.map(badge => ({ ...badge, icon_color: p.white, title_color: p.heading, subtitle_color: p.text })) } : {}),
+    ...(section.benefit_items ? { benefit_items: section.benefit_items.map(item => ({ ...item, icon_color: p.white, title_color: p.heading, description_color: p.text, title_size: 16, description_size: 14 })) } : {}),
     ...(section.benefits_style ? { benefits_style: { ...section.benefits_style, finish: section.benefits_style.finish ?? 'luminous', title_color: p.heading, description_color: p.text, title_size: 16, description_size: 14, heading_weight: '600' as const } } : {}),
   }));
   const nc = h.new_checkout ?? {};
@@ -137,6 +137,9 @@ export function applyWineStorePalette<T extends VisualStore>(store: T): T {
 }
 
 export function winePaletteVars(store: VisualStore): CSSProperties {
+  const brand = store.header?.premium?.background || p.header;
+  const whiteIcons = store.home?.sections?.some(section => (section.type === 'icon-benefits' || section.type === 'info-badges') && section.icon_color?.toLowerCase() === p.white);
+  const iconSurface = whiteIcons ? brand : p.gold;
   return {
     '--primary': store.checkout?.primary_color || p.primary, '--primary-foreground': p.white,
     '--primary-soft': p.soft, '--background': p.page, '--surface': p.page, '--card': p.card, '--card-foreground': p.heading,
@@ -145,9 +148,9 @@ export function winePaletteVars(store: VisualStore): CSSProperties {
     '--popover': p.card, '--popover-foreground': p.text, '--secondary': p.cream, '--secondary-foreground': p.secondaryText,
     '--radius': '0.375rem', '--font-sans': '"Poppins", ui-sans-serif, system-ui, sans-serif',
     '--sn-ink': p.heading, '--sn-soft': p.muted, '--sn-panel': p.soft, '--sn-line': p.border, '--sn-ink-foreground': p.white,
-    '--sn-price': store.checkout?.primary_color || p.primary,
-    '--footer': p.footer, '--footer-foreground': p.white, '--brand-action': p.primary,
-    '--collection-indicator-active-default': p.primary, '--florita-icon': p.primary, '--florita-icon-surface': p.gold,
+    '--sn-price': p.heading,
+    '--footer': brand, '--footer-foreground': p.white, '--brand-action': brand,
+    '--collection-indicator-active-default': brand, '--florita-icon': whiteIcons ? p.white : p.primary, '--florita-icon-surface': iconSurface,
     '--florita-heading-size': `${store.home?.typography?.heading?.size ?? 20}px`,
     '--custom-finish-shadow': p.hover, '--custom-finish-dark': p.header,
   } as CSSProperties;

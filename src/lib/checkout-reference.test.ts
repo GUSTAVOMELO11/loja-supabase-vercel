@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { prepareReferenceCheckout } from './checkout-reference';
 import { newCheckoutSchema, ncTypography, resolveNewCheckout, updateCheckoutStyle, type NewCheckoutConfig } from './new-checkout';
 
-const storeId = 'eda7fb2e-72c7-483c-93a0-8bb7ecf9c4f8';
+const storeId = '55c8c869-b2dd-4320-b9c7-89640f5ff8e1';
 describe('approved checkout reference', () => {
   const saved: NewCheckoutConfig = {
     style: { accent: '#440125', shared: { radius: 12, typography: { title: { size: 22, weight: 800 } } } },
