@@ -3,6 +3,7 @@ import {editorDraftKey,mergeVisualSnapshot,protectPublishedBranding,restoreEdito
 import {createDefaultFooter} from './store-footer';
 import {EDITOR_PAGES,findEditorPage} from './theme-editor-registry';
 import {CHECKOUT_PATH} from './checkout-route';
+import {createHomeSection} from './home-sections';
 describe('Editor isolation rules',()=>{
  it('no longer offers the three old checkout models in the editor',()=>{expect(EDITOR_PAGES.some(p=>/^checkout-/.test(p.id))).toBe(false);expect(findEditorPage('checkout-v2').id).toBe('home');expect(EDITOR_PAGES.filter(p=>p.category==='Compra').map(p=>p.id)).toEqual(['cart','new-checkout','pix','confirmed']);});
  it('every buy button sends customers to checkout V1',()=>{expect(CHECKOUT_PATH).toBe('/checkout-v1');expect(findEditorPage('new-checkout').path).toBe('/checkout-v1');});
@@ -49,6 +50,18 @@ describe('imported branding and old browser drafts',()=>{
   expect(next.home).toMatchObject({palette_version:current.home.palette_version,collection_list:{icon_background:'#e60024',icon_color:'#ffffff',finish:'luminous',spacing:125,title:'Meu título'}});
   expect(next.checkout).toEqual(published.checkout);
   const later={home:{...next.home,collection_list:{...next.home.collection_list,icon_background:'#123456',icon_color:'#eeeeee',finish:'standard' as const}}};
+  expect(protectPublishedBranding(current,later)).toBe(later);
+ });
+ it('retains imported home card/icon colors while preserving content, layout and later manual choices',()=>{
+  const card={...createHomeSection('featured-collection'),id:'cards',card_style:{title_color:'#111111',price_color:'#111111',button_color:'#15803d',button_text:'#ffffff',button_style:'solid' as const}};
+  const benefits={...createHomeSection('icon-benefits'),id:'benefits',icon_color:'#430011',benefit_items:[{id:'help',icon:'truck',title:'Entrega',description:'Acompanhe',enabled:true,icon_color:'#430011'}]};
+  const current={...published,home:{...published.home,branding_revision:'home-paint-v2',sections:[card,benefits]}};
+  const snapshot={home:{branding_revision:'imported-v1',sections:[{...benefits,title:'Meu título',benefit_items:[{...benefits.benefit_items[0]!,description:'Minha descrição',icon_color:'#9b2c2c'}]},{...card,enabled:false,card_style:{button_color:'#9b2c2c',button_radius:18}}]}};
+  const next=mergeVisualSnapshot(current,snapshot);
+  expect(next.home.sections[0]).toMatchObject({title:'Meu título',icon_color:'#430011',benefit_items:[{description:'Minha descrição',icon_color:'#430011'}]});
+  expect(next.home.sections[1]).toMatchObject({enabled:false,card_style:{...card.card_style,button_radius:18}});
+  expect(next.checkout).toEqual(published.checkout);
+  const later={home:{...next.home,sections:[{...card,card_style:{button_color:'#123456'}}]}};
   expect(protectPublishedBranding(current,later)).toBe(later);
  });
 });

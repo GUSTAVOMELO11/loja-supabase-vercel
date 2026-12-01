@@ -15,6 +15,20 @@ export function protectPublishedBranding(published: PublishedBranding, snapshot:
  if(published.home?.palette_version)home.palette_version=published.home.palette_version;
  if(published.home?.footer)home.footer=published.home.footer;else delete home.footer;
  if(published.home?.collection_list)home.collection_list={...published.home.collection_list,...snapshot.home?.collection_list,icon_background:published.home.collection_list.icon_background,icon_color:published.home.collection_list.icon_color,finish:published.home.collection_list.finish};
+ if(published.home?.sections&&snapshot.home?.sections)home.sections=snapshot.home.sections.map(section=>{
+  const live=published.home!.sections!.find(item=>item.id===section.id&&item.type===section.type);
+  if(!live)return section;
+  if(section.type==='featured-collection'&&live.card_style){
+   const keys=['title_color','price_color','button_color','button_text','button_style'] as const;
+   const colors=Object.fromEntries(keys.filter(key=>key in live.card_style!).map(key=>[key,live.card_style![key]]));
+   return {...section,card_style:{...section.card_style,...colors}};
+  }
+  if(section.type==='icon-benefits'&&live.icon_color)return {...section,icon_color:live.icon_color,...(section.benefit_items?{benefit_items:section.benefit_items.map(item=>{
+   const current=live.benefit_items?.find(value=>value.id===item.id);
+   return current?.icon_color?{...item,icon_color:current.icon_color}:item;
+  })}:{})};
+  return section;
+ });
  return {...snapshot,...identity,...(published.header?{header:published.header as HeaderSettings}:{}),home};
 }
 export type EditorDraft = { version: 1; snapshot: ThemeSnapshot; pageId: string; productSlug: string; savedAt: string };
