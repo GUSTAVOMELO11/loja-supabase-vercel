@@ -2,11 +2,12 @@ import { useEffect, useRef } from "react";
 import { CHECKOUT_PATH } from "@/lib/checkout-route";
 import type { CSSProperties } from "react";
 import { useNavigate } from "@tanstack/react-router";
+import { toast } from 'sonner';
 
 import { CircleCheck, Minus, Plus, ShoppingBag, Trash2, X } from "lucide-react";
 
 import { brl } from "@/lib/format";
-import { writeDraft, useCheckoutDraft } from "@/lib/checkout-store";
+import { readDraft, writeDraft, useCheckoutDraft } from "@/lib/checkout-store";
 import {
   cartAvailableQuantity,
   cartLine,
@@ -17,7 +18,7 @@ import {
 import { removeCartItem, updateCartQuantity } from "@/lib/side-cart";
 import { trackInitiateCheckout } from "@/lib/meta-pixel";
 import { useCartCatalog } from "@/lib/use-cart-catalog";
-import { cartItemKey, withCartItems } from "@/lib/cart-items";
+import { cartItemKey, draftCartItems, withCartItems } from "@/lib/cart-items";
 import { cartPixDiscountCents } from "@/lib/cart-pricing";
 import { variantPricing } from "@/lib/product-types";
 import { selectionComplete } from "@/lib/cart-drawer";
@@ -35,14 +36,12 @@ export function SideCart({
   config,
   open,
   onClose,
-  knownProduct,
   preview,
 }: {
   store: StoreSettings;
   config: CartDrawerConfig | undefined;
   open: boolean;
   onClose: () => void;
-  knownProduct?: Product | undefined;
   preview?: PreviewItem | undefined;
 }) {
   const look = resolveCartLook(config);
@@ -90,6 +89,18 @@ export function SideCart({
     if (!preview && draft && !draft.store_id && valid)
       writeDraft(withCartItems({ ...draft, store_id: store.id }, items));
   }, [draft?.store_id, valid, preview, store.id]); // eslint-disable-line react-hooks/exhaustive-deps
+  const clearUnavailable = () => {
+    if (preview || !open || !draft || draft.store_id !== store.id || !catalog.loaded || catalog.error || catalog.loading) return;
+    const saved = readDraft();
+    if (!saved || saved.store_id !== store.id) return;
+    const checked = new Set(items.map(item => item.slug));
+    const current = draftCartItems(saved);
+    const available = current.filter(item => !checked.has(item.slug) || catalog.products.some(product => product.slug === item.slug));
+    if (available.length === current.length) return;
+    writeDraft(withCartItems(saved, available));
+    toast('Itens removidos do catálogo foram retirados do carrinho.');
+  };
+  const hasDeletedItems = !preview && draft?.store_id === store.id && catalog.loaded && !catalog.error && !catalog.loading && lines.some(line => !line.product);
   const checkoutPath = CHECKOUT_PATH;
   const closeRef = useRef<HTMLButtonElement | null>(null);
   const panelRef = useRef<HTMLElement | null>(null);
@@ -255,6 +266,10 @@ export function SideCart({
                   </button>
                 </p>
               )}
+              {hasDeletedItems && <div role="note" className="rounded-lg border p-3 text-sm" style={{ color: "var(--cart-text)", borderColor: "var(--cart-border)" }}>
+                <p>Há produtos que não estão mais disponíveis no catálogo. Remova esses itens para continuar.</p>
+                <button type="button" className="mt-2 font-semibold underline" onClick={clearUnavailable}>Remover itens indisponíveis</button>
+              </div>}
               {lines.map(({ item, key, view, valid: available, subtotalCents: itemCents }) => (
                 <article
                   key={key}

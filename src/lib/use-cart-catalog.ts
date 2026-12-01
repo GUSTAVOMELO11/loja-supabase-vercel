@@ -19,6 +19,7 @@ export function useCartCatalog(storeId: string, draft: CheckoutDraft | null, ena
     products: query.data ?? [],
     loading: enabled && slugs.length > 0 && query.isPending,
     error: query.isError,
+    loaded: query.isSuccess,
     refetch: query.refetch,
   };
 }

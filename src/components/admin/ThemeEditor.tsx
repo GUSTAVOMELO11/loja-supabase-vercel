@@ -9,7 +9,7 @@ import { HomeMarqueeProperties } from '@/components/admin/HomeMarqueeProperties'
 import { HomeBannerLayoutProperties } from '@/components/admin/HomeBannerLayoutProperties';
 import { CartDrawerProperties } from '@/components/admin/CartDrawerProperties';
 import { NewCheckoutProperties } from '@/components/admin/NewCheckoutProperties';
-import { HeaderModelPicker } from '@/components/admin/HeaderModelPicker';
+import { HeaderModelPreview } from '@/components/admin/HeaderModelPreview';
 import { FaviconField } from '@/components/admin/FaviconField';
 import { CollectionListAppearance } from '@/components/admin/CollectionListAppearance';
 import { resolveCollectionList } from '@/lib/collection-list';
@@ -256,7 +256,6 @@ function SectionPanel({
   setHome: (patch: Partial<HomeSettings>) => void;
   uploadImage: (apply: (url: string) => void, file?: File, favicon?: boolean) => Promise<void>;
 }) {
-  const headerModel = draft.header?.model ?? "default";
   const premium = draft.header?.premium ?? {};
   const premiumConfig = premiumHeaderConfig(draft.header, draft.id);
   const setPremium = (patch: Record<string, unknown>) => setHeader({ premium: { ...premium, ...patch } });
@@ -264,9 +263,9 @@ function SectionPanel({
     <div className="space-y-4">
       {section === "header" && (
         <>
-          <PanelTitle title="Cabeçalho" hint="Nome, logo e modelo do cabeçalho da loja." />
+          <PanelTitle title="Cabeçalho" hint="Nome, logo e aparência do cabeçalho da loja." />
 
-          <HeaderModelPicker store={draft} onSelect={(model) => setHeader({ model })} />
+          <HeaderModelPreview store={draft} />
 
           <TickerProperties value={draft.header?.ticker} change={(ticker) => setHeader({ ticker })} />
 
@@ -293,74 +292,9 @@ function SectionPanel({
 
           <FaviconField key={draft.id} url={draft.favicon_url} storeName={draft.name} onUpload={file => uploadImage(url => set("favicon_url", url), file, true)} onRemove={() => set("favicon_url", null)} />
 
-          {headerModel === "default" && (
-            <>
-              <Field label="Descrição curta" value={draft.tagline ?? ""} onChange={(v) => set("tagline", v || null)} />
-              <ImageField label="Avatar (círculo ao lado do nome)" url={draft.avatar_url} onUpload={(f) => void uploadImage((url) => set("avatar_url", url), f)} onRemove={() => set("avatar_url", null)} />
-            </>
-          )}
-
-          {headerModel === "ourplace" && (
-            <>
-              <p className="rounded-lg bg-surface px-3 py-2 text-[11px] font-semibold text-muted-foreground">Barra superior de anúncio</p>
-              <Toggle
-                label={draft.header?.announcement_enabled !== false ? "Barra de anúncio: ativada" : "Barra de anúncio: desativada"}
-                checked={draft.header?.announcement_enabled !== false}
-                onChange={(v) => setHeader({ announcement_enabled: v })}
-              />
-              <div className="space-y-2">
-                <span className="block text-[11px] font-semibold text-muted-foreground">Mensagens promocionais (giram com as setas)</span>
-                {(draft.header?.announcements?.length ? draft.header.announcements : ["Frete grátis para todo o Brasil"]).map((message, index) => (
-                  <div key={index} className="flex items-center gap-2">
-                    <input
-                      value={message}
-                      onChange={(e) => {
-                        const list = [...(draft.header?.announcements?.length ? draft.header.announcements : ["Frete grátis para todo o Brasil"])];
-                        list[index] = e.target.value;
-                        setHeader({ announcements: list });
-                      }}
-                      className="w-full rounded-lg border border-input bg-card px-3 py-2 text-[12.5px] outline-none focus:border-primary"
-                    />
-                    <Button
-                      type="button"
-                      size="sm"
-                      variant="ghost"
-                      onClick={() => {
-                        const list = (draft.header?.announcements ?? []).filter((_, i) => i !== index);
-                        setHeader({ announcements: list });
-                      }}
-                    >
-                      Remover
-                    </Button>
-                  </div>
-                ))}
-                {(draft.header?.announcements?.length ?? 1) < 10 && (
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant="outline"
-                    onClick={() => setHeader({ announcements: [...(draft.header?.announcements?.length ? draft.header.announcements : ["Frete grátis para todo o Brasil"]), ""] })}
-                  >
-                    + Adicionar mensagem
-                  </Button>
-                )}
-              </div>
-              <ColorField label="Cor de fundo da barra superior" value={draft.header?.topbar_bg || "#34312e"} onChange={(v) => setHeader({ topbar_bg: v })} />
-              <ColorField label="Cor do texto da barra superior" value={draft.header?.topbar_text_color || "#ffffff"} onChange={(v) => setHeader({ topbar_text_color: v })} />
-              <NumberField label="Altura da barra superior (px)" min={24} max={80} value={draft.header?.topbar_height ?? 40} onChange={(v) => setHeader({ topbar_height: v })} />
-
-              <p className="rounded-lg bg-surface px-3 py-2 text-[11px] font-semibold text-muted-foreground">Cabeçalho principal</p>
-              <ColorField label="Cor de fundo do cabeçalho" value={draft.header?.header_bg || "#faf9f6"} onChange={(v) => setHeader({ header_bg: v })} />
-              <ColorField label="Cor dos ícones" value={draft.header?.icon_color || "#34312e"} onChange={(v) => setHeader({ icon_color: v })} />
-              <NumberField label="Altura do cabeçalho (px)" min={44} max={120} value={draft.header?.header_height ?? 54} onChange={(v) => setHeader({ header_height: v })} />
-              <Toggle label="Exibir ícone de busca" checked={draft.header?.show_search !== false} onChange={(v) => setHeader({ show_search: v })} />
-              <Toggle label="Exibir ícone da sacola" checked={draft.header?.show_cart !== false} onChange={(v) => setHeader({ show_cart: v })} />
-              <Toggle label="Exibir menu hambúrguer" checked={draft.header?.show_menu !== false} onChange={(v) => setHeader({ show_menu: v })} />
-            </>
-          )}
-          {headerModel === "premium" && <>
+          {<>
             <div className="space-y-2"><span className="text-[11px] font-semibold">Acabamento do cabeçalho</span>
-              <Select value={premiumConfig.surface} onValueChange={v => setPremium({ surface: v })}><SelectTrigger aria-label="Acabamento do cabeçalho"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="luminous">Brilho dos ícones da home</SelectItem><SelectItem value="glass">Vidro translúcido</SelectItem><SelectItem value="classic">Clássico</SelectItem></SelectContent></Select>
+              <Select value={premiumConfig.surface} onValueChange={v => setPremium({ surface: v })}><SelectTrigger aria-label="Acabamento do cabeçalho"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="luminous">Brilho dos ícones da home</SelectItem><SelectItem value="glass">Vidro translúcido</SelectItem><SelectItem value="classic">Cor sólida</SelectItem></SelectContent></Select>
               <p className="text-[11px] text-muted-foreground">O brilho da home usa fundo creme e o mesmo reflexo animado dos ícones. Os acabamentos de brilho e vidro têm busca fina com botão alongado, ocupando toda a largura da página.</p>
             </div>
             <ColorField label={premiumConfig.surface === 'luminous' ? 'Cor de destaque do fundo' : 'Cor de fundo do cabeçalho'} value={premium.background || "#652541"} onChange={v => setPremium({ background: v })} />

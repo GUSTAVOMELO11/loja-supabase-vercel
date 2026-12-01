@@ -8,7 +8,6 @@ import { StoreTypography } from "@/components/sn/StoreTypography";
 import { Crown, Flag, Gift, Heart, Minus, Plus, ShieldCheck, Sparkles, Star, Tag, Truck, Zap } from "lucide-react";
 import { useCallback, useEffect, useState, type CSSProperties } from "react";
 
-import { BuySheet } from "@/components/product/BuySheet";
 import { StoreFooter } from "@/components/store/StoreFooter";
 import { brl } from "@/lib/format";
 import { trackViewContent, useMetaPageView } from "@/lib/meta-pixel";
@@ -33,13 +32,13 @@ import { locatorPosition, locatorSpacing } from "@/lib/product-locator";
 import { ServiceLocatorSection } from "./ServiceLocatorSection";
 import { NearTitleRating, ProductReviewsShowcase } from "./ProductReviewsShowcase";
 import { hideForCustomReviews, nearTitleVisible, resolveReviewsLook } from "@/lib/product-reviews";
-import { cartDrawerClean, openSideCart } from "@/lib/cart-drawer";
+import { openSideCart } from "@/lib/cart-drawer";
 import { addToCartDirect } from "@/lib/side-cart";
 import { SideCartHost } from "./SideCartHost";
 import { StickyPurchaseBar } from './StickyPurchaseBar';
 import { resolveStickyPurchase } from '@/lib/sticky-purchase';
 import { findCombo, variantImage, variantPricing } from '@/lib/product-types';
-import { directProductCheckoutEnabled, initiateProductCheckout } from '@/lib/product-checkout';
+import { initiateProductCheckout } from '@/lib/product-checkout';
 
 type Props = { product: Product; store: StoreSettings; editorPreview?: boolean | undefined; variantDevice?: 'mobile' | 'desktop' | undefined };
 
@@ -49,7 +48,6 @@ export function SnProductPage(props: Props) {
 
 function ProductPageContent({ product, store: inputStore, editorPreview = false, variantDevice }: Props) {
   const store = applyStorePalette(inputStore);
-  const [sheet, setSheet] = useState<{ open: boolean; mode: "buy" | "cart" }>({ open: false, mode: "buy" });
   const [qty, setQty] = useState(1);
   const [expanded, setExpanded] = useState(false);
   const [showSticky, setShowSticky] = useState(false);
@@ -61,18 +59,18 @@ function ProductPageContent({ product, store: inputStore, editorPreview = false,
   const vision = purchaseOn && purchaseModel(purchaseCfg) === "vision" ? resolveVision(purchaseCfg) : null;
   const purchase = purchaseOn ? resolveActivePurchase(purchaseCfg) : null;
   const purchaseOuter = purchaseOn ? purchaseOuterSpacing(purchaseCfg) : null;
-  const [sheetSelection, setSheetSelection] = useState<Record<string, string> | undefined>(undefined);
   const [pageSelection, setPageSelection] = useState<Record<string, string>>({});
   const [galleryImage, setGalleryImage] = useState<{ url: string }>();
   const [purchaseNotice, setPurchaseNotice] = useState<string | null>(null);
   // Defaults still select the purchasable variant; only an explicit choice moves the gallery.
   const showVariantImage = (selection: Record<string, string>) => {
+    setPurchaseNotice(null);
     const hasImage = findCombo(product, selection)?.image || product.variants.some(g => g.options.some(o => o.value === selection[g.name] && o.image));
     const url = hasImage ? variantImage(product, selection) : undefined;
     if (url) setGalleryImage({ url });
   };
   const sticky = resolveStickyPurchase(purchaseCfg?.sticky_bar, purchaseCfg);
-  const stickyPricing = vision || purchaseCfg?.variants ? variantPricing(product, pageSelection) : product;
+  const stickyPricing = product.variants.length ? variantPricing(product, pageSelection) : product;
   const titleDivider = resolveTitleDivider(store.home?.product_title);
   const titleOffset = resolveTitleOffset(store.home?.product_title);
   const offM = splitTitleOffset(titleOffset.mobile), offD = splitTitleOffset(titleOffset.desktop);
@@ -126,30 +124,29 @@ function ProductPageContent({ product, store: inputStore, editorPreview = false,
 
   const onSale = product.previous_price > product.price;
   const summary = product.subtitle || "";
+  const reportUnavailable = (selection: Record<string, string>) => {
+    const missing = product.variants.some(g => !selection[g.name]);
+    setPurchaseNotice(missing ? "Selecione as opções do produto para continuar." : "Não foi possível continuar com essa quantidade ou combinação. Confira a disponibilidade no carrinho.");
+  };
+  useEffect(() => {
+    if (!purchaseNotice) return;
+    const target = document.querySelector<HTMLElement>('[data-product-variants], [data-vision-variants]') ?? ctaElement;
+    target?.scrollIntoView?.({ behavior: 'smooth', block: 'center' });
+  }, [purchaseNotice, ctaElement]);
   const buy = (selection = pageSelection) => {
     if (editorPreview) return;
-    // Stores still using the original purchase section retain their legitimate option picker.
-    if (!purchaseCfg || !directProductCheckoutEnabled(store)) {
-      if (vision || purchaseCfg?.variants) setSheetSelection(selection);
-      setSheet({ open: true, mode: "buy" });
-      return;
-    }
-    const started = initiateProductCheckout(product, store, qty, selection, () => {
+    if (initiateProductCheckout(product, store, qty, selection, () => {
       void navigate({ to: checkoutPath }).catch(() => window.location.assign(checkoutPath));
-    });
-    if (started) return;
-    setPurchaseNotice(product.variants.some(g => !selection[g.name]) ? "Selecione as opções do produto para continuar." : "Essa combinação está indisponível. Escolha outra opção.");
-    const target = document.querySelector('[data-product-variants], [data-vision-variants]') ?? ctaElement;
-    target?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    })) return;
+    reportUnavailable(selection);
   };
-  // Carrinho Lateral Clean (escolhido no Editor Visual): mesmo rascunho do checkout; ausente = carrinho atual.
-  const cleanCart = cartDrawerClean(store.home?.cart_drawer) && !editorPreview;
-  const addToCart = (sel?: Record<string, string>) => {
-    if (cleanCart && addToCartDirect(product, store, qty, sel ?? {})) return;
-    setSheetSelection(sel);
-    setSheet({ open: true, mode: "cart" });
+  const addToCart = (selection = pageSelection) => {
+    if (editorPreview) return;
+    if (addToCartDirect(product, store, qty, selection)) return;
+    reportUnavailable(selection);
   };
-  const openCart = () => (cleanCart ? openSideCart() : setSheet({ open: true, mode: "cart" }));
+  const openCart = () => { if (!editorPreview) openSideCart(); };
+  const inlineVariantConfig = purchaseNotice ? { ...purchaseCfg?.variants, show: true } : purchaseCfg?.variants;
 
   return (
     <div className="product-with-sticky min-h-screen bg-card font-sn-body text-sn-ink" data-store-typography="" data-store-palette={store.home?.palette_version} style={storePaletteVars(store)}>
@@ -194,7 +191,7 @@ function ProductPageContent({ product, store: inputStore, editorPreview = false,
             </>
           )}
 
-          {!vision && purchaseCfg?.variants && <ProductVariants product={product} selection={pageSelection} onChoose={(group, value) => { const next = { ...pageSelection, [group]: value }; setPageSelection(next); showVariantImage(next); }} config={purchaseCfg.variants} device={variantDevice} />}
+          {!vision && product.variants.length > 0 && <ProductVariants product={product} selection={pageSelection} onChoose={(group, value) => { const next = { ...pageSelection, [group]: value }; setPageSelection(next); showVariantImage(next); }} config={inlineVariantConfig} device={variantDevice} />}
           {purchaseOn && infoAt("quantity")}{purchaseOn && locatorAt("quantity")}
           {purchaseOn ? (
             <div style={{ marginTop: purchaseOuter?.marginTop, marginBottom: purchaseOuter?.marginBottom }}>
@@ -206,6 +203,7 @@ function ProductPageContent({ product, store: inputStore, editorPreview = false,
                   qty={qty}
                   setQty={setQty}
                   variantDevice={variantDevice}
+                  revealVariants={!!purchaseNotice && (purchaseCfg?.variants ? purchaseCfg.variants.show === false : vision.variants_show === false)}
                   onSelectionChange={setPageSelection}
                   onVariantChoose={showVariantImage}
                   onBuy={buy}
@@ -213,13 +211,13 @@ function ProductPageContent({ product, store: inputStore, editorPreview = false,
                   ctaRef={setCta}
                 />
               ) : <ProductPurchaseBlock
-                product={purchaseCfg?.variants ? { ...product, ...variantPricing(product, pageSelection) } : product}
+                product={product.variants.length ? { ...product, ...variantPricing(product, pageSelection) } : product}
                 store={store}
                 config={purchaseCfg}
                 qty={qty}
                 setQty={setQty}
                 onBuy={() => buy()}
-                onCart={() => addToCart(purchaseCfg?.variants ? pageSelection : undefined)}
+                onCart={() => addToCart()}
                 ctaRef={setCta}
               />}
             </div>
@@ -302,10 +300,9 @@ function ProductPageContent({ product, store: inputStore, editorPreview = false,
       <div className="mt-12"><StoreFooter store={store} /></div>
 
       <StickyPurchaseBar config={sticky} price={stickyPricing.price} previous={stickyPricing.previous_price}
-        visible={showSticky || editorPreview} onBuy={() => buy()} onCart={() => addToCart(vision || purchaseCfg?.variants ? pageSelection : undefined)} />
+        visible={showSticky || editorPreview} onBuy={() => buy()} onCart={() => addToCart()} />
 
-      <BuySheet product={product} store={store} open={sheet.open} mode={sheet.mode} initialQuantity={qty} initialSelection={vision || purchaseCfg?.variants ? sheetSelection : undefined} onClose={() => setSheet((s) => ({ ...s, open: false }))} />
-      {cleanCart && <SideCartHost store={store} config={store.home?.cart_drawer} knownProduct={product} />}
+      {!editorPreview && <SideCartHost store={store} config={store.home?.cart_drawer} />}
     </div>
   );
 }

@@ -10,12 +10,7 @@ import { cartItemKey, draftCartItems, withCartItems, MAX_CART_LINES } from "./ca
 import { trackInitiateCheckout } from "./meta-pixel";
 import { variantPricing, type Product, type StoreSettings } from "./product-types";
 
-/** This correction is limited to Praxis; other stores retain their current purchase interface. */
-export function directProductCheckoutEnabled(store: Pick<StoreSettings, "id">): boolean {
-  return store.id === "eda7fb2e-72c7-483c-93a0-8bb7ecf9c4f8";
-}
-
-/** Shared confirmation from BuySheet; the current page can call it without rendering the picker. */
+/** Persists the validated selection from the product page before checkout. */
 export function persistProductSelection(
   product: Product,
   quantity: number,

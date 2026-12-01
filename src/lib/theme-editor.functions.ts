@@ -31,7 +31,7 @@ import { productLocatorSchema } from '@/lib/product-locator';
 import { keepStoreExternal, productReviewsSchema } from '@/lib/product-reviews';
 import { applyReviewPurchaseChecks, keepStoreProductPages, productPagesSchema, reviewPurchaseOrderIds, type ReviewOrder } from '@/lib/product-custom-page';
 const headerSchema = z.object({
- model:z.enum(['default','ourplace','premium']).optional(), premium:premiumHeaderSchema.optional(), ticker:tickerSchema.optional(), announcement_enabled:z.boolean().optional(), announcements:z.array(z.string().max(500)).max(10).optional(),
+ model:z.literal('premium').catch('premium').optional(), premium:premiumHeaderSchema.optional(), ticker:tickerSchema.optional(), announcement_enabled:z.boolean().optional(), announcements:z.array(z.string().max(500)).max(10).optional(),
  topbar_bg:z.string().regex(/^#[0-9a-f]{6}$/i).optional(), topbar_text_color:z.string().regex(/^#[0-9a-f]{6}$/i).optional(), header_bg:z.string().regex(/^#[0-9a-f]{6}$/i).optional(), icon_color:z.string().regex(/^#[0-9a-f]{6}$/i).optional(),
  topbar_height:z.number().min(24).max(80).optional(),header_height:z.number().min(44).max(120).optional(),logo_size:z.number().min(16).max(80).optional(),show_search:z.boolean().optional(),show_cart:z.boolean().optional(),show_menu:z.boolean().optional(),
  logo_width_mobile:z.number().int().min(60).max(170).optional(),logo_width_desktop:z.number().int().min(80).max(300).optional(),

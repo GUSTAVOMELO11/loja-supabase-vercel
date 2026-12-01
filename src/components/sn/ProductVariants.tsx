@@ -10,7 +10,7 @@ import { responsiveImage } from '@/lib/media-url';
 function OptionImage({ option, size, look, onError }: { option: VariantOption; size: number; look: VariantGroupLook; onError: () => void }) {
   return <img {...(option.image ? responsiveImage(option.image, `auto, ${size}px`) : {})} alt="" loading="lazy" onError={onError} style={{ width: size, maxWidth: '100%', height: look.image_ratio === 'portrait' ? size * 1.25 : look.image_ratio === 'landscape' ? size * .75 : size, objectFit: look.image_fit ?? 'cover', borderRadius: look.image_radius ?? 4, flexShrink: 0 }} />;
 }
-export function ProductVariants({ product, selection, onChoose, config, legacy, device }: { product: Product; selection: Record<string, string>; onChoose: (group: string, value: string) => void; config?: ProductVariantsLook; legacy?: ResolvedVision; device?: 'mobile' | 'desktop' | undefined }) {
+export function ProductVariants({ product, selection, onChoose, config, legacy, device }: { product: Product; selection: Record<string, string>; onChoose: (group: string, value: string) => void; config?: ProductVariantsLook | undefined; legacy?: ResolvedVision; device?: 'mobile' | 'desktop' | undefined }) {
   const [desktop, setDesktop] = useState(false);
   const [failed, setFailed] = useState<Record<string, string>>({});
   useEffect(() => { const m = window.matchMedia('(min-width: 1024px)'); const update = () => setDesktop(m.matches); update(); m.addEventListener('change', update); return () => m.removeEventListener('change', update); }, []);

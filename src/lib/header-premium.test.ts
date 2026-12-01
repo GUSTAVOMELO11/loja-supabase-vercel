@@ -25,8 +25,8 @@ describe("third header configuration", () => {
       icon_color: "#34312e",
       show_search: false,
     };
-    expect(premiumHeaderConfig(previous).show_search).toBe(true);
-    expect(premiumHeaderConfig(previous).background).toBe("var(--header-premium-background)");
+    expect(premiumHeaderConfig(previous as unknown as Parameters<typeof premiumHeaderConfig>[0]).show_search).toBe(true);
+    expect(premiumHeaderConfig(previous as unknown as Parameters<typeof premiumHeaderConfig>[0]).background).toBe("var(--header-premium-background)");
     expect(previous).toEqual({
       model: "ourplace",
       header_bg: "#faf9f6",

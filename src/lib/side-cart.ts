@@ -17,7 +17,7 @@ import { cartItemKey, draftCartItems, MAX_CART_LINES, withCartItems } from "./ca
 
 /**
  * Adiciona direto quando a escolha da página já está completa e vendável, e abre o painel.
- * Retorna false quando ainda falta escolher algo — aí a janela de opções existente assume.
+ * Retorna false quando a página precisa pedir opções ou explicar a indisponibilidade.
  */
 export function addToCartDirect(
   product: Product,

@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { directProductCheckoutEnabled, initiateProductCheckout, persistProductSelection } from './product-checkout';
+import { initiateProductCheckout, persistProductSelection } from './product-checkout';
 import { emptyDraft, readDraft, writeDraft } from './checkout-store';
 import { variantPricing, type Product, type StoreSettings } from './product-types';
 import { trackInitiateCheckout } from './meta-pixel';
@@ -32,10 +32,6 @@ describe('Confirmação compartilhada de compra', () => {
     shipping.default_id = null;
     persistProductSelection(plain, 1, {}, store);
     expect(readDraft()?.shipping_id).toBe('');
-  });
-  it('limita a mudança de interface à Praxis, sem ativar em outras lojas', () => {
-    expect(directProductCheckoutEnabled({ id: 'eda7fb2e-72c7-483c-93a0-8bb7ecf9c4f8' })).toBe(true);
-    expect(directProductCheckoutEnabled({ id: 'outra-loja' })).toBe(false);
   });
   it('preserva cor, voltagem, quantidade e resolução real de preço e SKU', () => {
     const navigate = vi.fn();

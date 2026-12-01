@@ -4,7 +4,6 @@ import { parseRatingInput } from "@/lib/product-types";
 import { CouponPromoFields } from "@/components/admin/CouponPromoFields";
 import { EconomyBannerFields } from "@/components/admin/EconomyBannerFields";
 import { ExitOfferFields } from "@/components/admin/ExitOfferFields";
-import { SheetBadgesFields } from "@/components/admin/SheetBadgesFields";
 import { Field, Group, Order, btnCls, inputCls, move, num } from "@/components/admin/product-form-shared";
 import type { Detail } from "@/components/admin/catalog/product-editor-types";
 
@@ -203,7 +202,6 @@ export function ProductAdvancedSections({
           onChange={(e) => set("display", { ...(d.display ?? {}), badge2_text: e.target.value })}
           className={inputCls}
         />
-        <SheetBadgesFields display={d.display ?? {}} pageBadge1={d.display?.badge1_show === false ? "" : (d.display?.badge1_text ?? d.offer?.badge ?? "")} pageBadge2={d.display?.badge2_show === false ? "" : (d.display?.badge2_text ?? d.offer?.highlight ?? "")} onChange={(v) => set("display", v)} inputCls={inputCls} />
 
         <label className="flex items-center gap-2 text-[13px] font-semibold">
           <input

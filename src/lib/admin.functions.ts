@@ -341,7 +341,7 @@ const storeInput = z.object({
   }),
   header: z
     .object({
-      model: z.enum(["default", "ourplace"]).optional(),
+      model: z.literal('premium').catch('premium').optional(),
       announcement_enabled: z.boolean().optional(),
       announcements: z.array(z.string().trim().max(160)).max(10).optional(),
       topbar_bg: z.string().trim().max(20).optional(),
@@ -741,9 +741,6 @@ const displaySchema = z
     badge1_text: optStr(60),
     badge2_show: z.boolean().optional(),
     badge2_text: optStr(60),
-    sheet_badges_mode: z.enum(["inherit", "custom"]).optional(),
-    sheet_badge1_text: optStr(60),
-    sheet_badge2_text: optStr(60),
     wa_seal_show: z.boolean().optional(),
     wa_seal_text: optStr(60),
     wa_seal_clickable: z.boolean().optional(),

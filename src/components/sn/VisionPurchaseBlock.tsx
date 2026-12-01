@@ -17,6 +17,7 @@ import { PixIcon } from "./PixIcon";
 import { ProductPaymentOptions } from './ProductPaymentOptions';
 
 type Props = {
+  revealVariants?: boolean;
   variantDevice?: 'mobile' | 'desktop' | undefined;
   product: Product;
   store: StoreSettings;
@@ -42,9 +43,9 @@ function firstSelection(product: Product): Record<string, string> {
 
 /**
  * Modelo "Tema Vision" da seção Compra e pagamento. Só apresentação: preços, Pix, parcelas, variantes e
- * estoque vêm do produto e das regras da loja; carrinho e checkout continuam no BuySheet existente.
+ * estoque vêm do produto e das regras da loja; carrinho e checkout usam as ações da página.
  */
-export function VisionPurchaseBlock({ product, store, config, qty, setQty, onBuy, onCart, ctaRef, onSelectionChange, onVariantChoose, variantDevice }: Props) {
+export function VisionPurchaseBlock({ product, store, config, qty, setQty, onBuy, onCart, ctaRef, onSelectionChange, onVariantChoose, variantDevice, revealVariants = false }: Props) {
   const c = resolveVision(config);
   const [selection, setSelection] = useState<Record<string, string>>(() => firstSelection(product));
   useEffect(() => { onSelectionChange?.(selection); }, [selection, onSelectionChange]);
@@ -229,7 +230,7 @@ export function VisionPurchaseBlock({ product, store, config, qty, setQty, onBuy
         );
       })()}
 
-      {config.variants ? <ProductVariants product={product} selection={selection} onChoose={choose} config={config.variants} legacy={c} device={variantDevice} /> : (c.variants_show && groups.map((group) => {
+      {config.variants || revealVariants ? <ProductVariants product={product} selection={selection} onChoose={choose} config={revealVariants ? { ...config.variants, show: true } : config.variants} legacy={c} device={variantDevice} /> : (c.variants_show && groups.map((group) => {
         const chosen = group.options.find((o) => o.value === selection[group.name]);
         return (
           <div key={group.name} data-vision-variants data-editor-section="variants" className="w-full">

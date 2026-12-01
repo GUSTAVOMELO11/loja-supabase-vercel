@@ -192,10 +192,6 @@ export type ProductDisplay = {
   badge1_text?: string | null;
   badge2_show?: boolean;
   badge2_text?: string | null;
-  /** Selos do pop-up de compra: herdar da página (padrão) ou textos próprios. */
-  sheet_badges_mode?: "inherit" | "custom";
-  sheet_badge1_text?: string | null;
-  sheet_badge2_text?: string | null;
   /** Selo WhatsApp — verde, opcionalmente clicável (wa.me), por produto. */
   wa_seal_show?: boolean;
   wa_seal_text?: string | null;
@@ -349,8 +345,8 @@ export type CheckoutSettings = {
 
 /** Configurações visuais do cabeçalho da loja (Editor Visual > Cabeçalho). */
 export type HeaderSettings = {
-  /** Modelo ativo: "default" (atual) ou "ourplace" (barra de anúncio + logo central). */
-  model?: "default" | "ourplace" | "premium";
+  /** Único cabeçalho da loja: Moderno. */
+  model?: "premium";
   /** Independent visual settings for the third header; legacy models stay untouched. */
   premium?: import("./header-premium").PremiumHeaderSettings;
   /** Barra de Avisos Animada acima do cabeçalho. Ausente/desligada = cabeçalho como antes. */
@@ -660,19 +656,6 @@ export function variantPricing(
   };
 }
 
-/** Menor e maior preço entre as combinações vendáveis — base do "A partir de". */
-export function variantPriceRange(
-  product: Pick<Product, "price" | "variant_combos">,
-): { min: number; max: number; multiple: boolean } {
-  const prices = (product.variant_combos ?? [])
-    .filter((c) => c.active !== false && (c.stock == null || Number(c.stock) > 0))
-    .map((c) => (c.price != null && c.price > 0 ? Number(c.price) : Number(product.price)));
-  if (!prices.length) return { min: Number(product.price), max: Number(product.price), multiple: false };
-  const min = Math.min(...prices);
-  const max = Math.max(...prices);
-  return { min, max, multiple: max > min };
-}
-
 /**
  * Uma opção é escolhível quando existe alguma combinação vendável que a use,
  * respeitando o que já foi escolhido nos outros grupos.
@@ -789,18 +772,6 @@ export function promoBadges(product: MetricsProduct): {
     wa,
   };
 }
-
-/** Selos do pop-up de compra: herda os da página ou usa textos próprios (vazio oculta). */
-export function sheetBadges(product: MetricsProduct): { badge1: string | null; badge2: string | null } {
-  const d = product.display ?? {};
-  if (d.sheet_badges_mode !== "custom") {
-    const { badge1, badge2 } = promoBadges(product);
-    return { badge1, badge2 };
-  }
-  return { badge1: (d.sheet_badge1_text ?? "").trim() || null, badge2: (d.sheet_badge2_text ?? "").trim() || null };
-}
-
-
 
 /** Recuperação de PIX pendente, por loja (fica dentro de store_settings.checkout). */
 export type PixRecoverySettings = {

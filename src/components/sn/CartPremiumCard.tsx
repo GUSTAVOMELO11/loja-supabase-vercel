@@ -4,15 +4,15 @@ import { Loader2, ShoppingCart } from 'lucide-react';
 import { brl } from '@/lib/format';
 import { DEFAULT_CARD_BUTTON, type CardButton } from '@/lib/home-sections';
 import type { HomeProduct } from './SnHome';
-import { useCardCartSheet } from './useCardCartSheet';
+import { useProductCardCart } from './useProductCardCart';
 import { responsiveImage } from '@/lib/media-url';
 
 /**
- * Modelo 3 — Carrinho Premium. O botão reutiliza a janela de opções da página do produto
- * (modo carrinho): voltagem/variantes, estoque e o carrinho existente seguem as regras atuais.
+ * Modelo 3 — Carrinho Premium. Adiciona direto ao carrinho lateral; escolhas
+ * obrigatórias são feitas na página do próprio produto.
  */
 export function CartPremiumCard({ product, button, preview = false, imageSizes }: { product: HomeProduct; button?: CardButton | undefined; preview?: boolean | undefined; imageSizes?: string | undefined }) {
-  const { open: addToCart, loading, node } = useCardCartSheet(product.slug, preview);
+  const { addToCart, loading } = useProductCardCart(product.slug, preview);
   const image = product.media?.find(m => m.type === 'image')?.url;
   const [priceInt, priceCents] = brl(product.price).replace(/^R\$\s?/, '').split(',');
   const label = button?.label?.trim() || DEFAULT_CARD_BUTTON.label;
@@ -42,6 +42,5 @@ export function CartPremiumCard({ product, button, preview = false, imageSizes }
       {loading ? <Loader2 className="cart-premium-card__icon animate-spin" aria-hidden /> : <ShoppingCart className="cart-premium-card__icon" aria-hidden />}
       <span>{label}</span>
     </button></div>
-    {node}
   </div>;
 }

@@ -20,7 +20,7 @@ type Props = {
   ctaRef: Ref<HTMLDivElement>;
 };
 
-/** Bloco "Compra e pagamento": só apresentação; carrinho e checkout continuam no BuySheet existente. */
+/** Bloco "Compra e pagamento": só apresentação; carrinho e checkout usam as ações da página. */
 export function ProductPurchaseBlock({ product, store, config, qty, setQty, onBuy, onCart, ctaRef }: Props) {
   const c = resolvePurchase(config);
   const pay = useMemo(() => withPaymentConditions(resolvePaymentMethods(store.checkout?.payment_methods), store.home, product.sections), [store.checkout?.payment_methods, store.home, product.sections]);

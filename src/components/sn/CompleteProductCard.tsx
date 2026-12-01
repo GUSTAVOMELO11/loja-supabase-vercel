@@ -7,7 +7,7 @@ import { CARD_SHADOWS, cardPricing, resolveCompleteCard } from '@/lib/product-ca
 import { shownRating, shownReviews, type StoreSettings } from '@/lib/product-types';
 import type { HomeProduct } from './SnHome';
 import { PixIcon } from './PixIcon';
-import { useCardCartSheet } from './useCardCartSheet';
+import { useProductCardCart } from './useProductCardCart';
 import { responsiveImage } from '@/lib/media-url';
 
 function Stars({ value }: { value: number }) {
@@ -28,7 +28,7 @@ export function CompleteProductCard({ product, store, style, compare = true, dis
   product: HomeProduct; store?: StoreSettings | undefined; style?: CompleteCardStyle | undefined; compare?: boolean | undefined; discount?: boolean | undefined; preview?: boolean | undefined; imageSizes?: string | undefined;
 }) {
   const c = resolveCompleteCard(style);
-  const { open, loading, node } = useCardCartSheet(product.slug, preview);
+  const { addToCart, loading } = useProductCardCart(product.slug, preview);
   const image = product.media?.find(m => m.type === 'image')?.url;
   const { off, compare: old, pixCents } = cardPricing(product, store);
   const metrics = { rating: product.rating ?? 0, reviews_count: product.reviews_count ?? 0, display: product.display ?? {}, reviews: [] };
@@ -68,11 +68,10 @@ export function CompleteProductCard({ product, store, style, compare = true, dis
       </div>
     </Link>
     {c.button_show && <div className="complete-card__action mt-auto">
-      <button type="button" className="complete-card__button" onClick={open} aria-busy={loading} aria-label={`${c.button_label}: ${product.title}`}>
+      <button type="button" className="complete-card__button" onClick={addToCart} aria-busy={loading} aria-label={`${c.button_label}: ${product.title}`}>
         {loading ? <Loader2 className="size-[1.25em] shrink-0 animate-spin" aria-hidden /> : <ShoppingCart className="size-[1.25em] shrink-0" aria-hidden />}
         <span className="truncate">{c.button_label}</span>
       </button>
     </div>}
-    {node}
   </div>;
 }

@@ -37,11 +37,17 @@ describe('one default payment dialog in every purchase model', () => {
     expect(screen.queryByRole('button', { name: 'Opções de pagamento' })).not.toBeInTheDocument();
   });
 
-  it('Vision retains variant selection, its real payment price and the cart selection', async () => {
+  it.each([false, true])('Vision retains variant/cart selection when inline choices were hidden: %s', async hidden => {
     const onCart = vi.fn();
     const variantProduct = { ...product, variants: [{ name: 'Cor', label: 'Cor', options: [{ value: 'branco', label: 'Branco' }, { value: 'preto', label: 'Preto' }] }], variant_combos: [{ key: 'branco', price: 126, stock: 5 }, { key: 'preto', price: 140, stock: 5 }] };
-    render(<VisionPurchaseBlock product={variantProduct} store={store} config={{ cart_show: true }} qty={1} setQty={vi.fn()} onBuy={vi.fn()} onCart={onCart} ctaRef={null} />);
-    fireEvent.click(screen.getByRole('button', { name: 'Preto' }));
+    const props = { product: variantProduct, store, config: { vision: { cart_show: true, variants_show: !hidden } }, qty: 1, setQty: vi.fn(), onBuy: vi.fn(), onCart, ctaRef: null };
+    const view = render(<VisionPurchaseBlock {...props} />);
+    if (hidden) {
+      expect(screen.queryByRole('button', { name: 'Preto' })).not.toBeInTheDocument();
+      view.rerender(<VisionPurchaseBlock {...props} revealVariants />);
+    }
+    fireEvent.click(screen.getByRole('button', { name: hidden ? 'Cor: Preto' : 'Preto' }));
+    if (hidden) view.rerender(<VisionPurchaseBlock {...props} />);
     fireEvent.click(screen.getByRole('button', { name: 'Opções de pagamento' }));
     const dialog = await screen.findByRole('dialog', { name: 'FORMAS DE PAGAMENTO' });
     expect(within(dialog).getAllByRole('listitem')[0]).toHaveTextContent('140,00');

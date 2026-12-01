@@ -117,7 +117,9 @@ export const getStoreSettings = createServerFn({ method: "GET" })
       storeId = (o?.store_id as string | null) ?? null;
     }
     if (!storeId && data.productSlug) {
-      const { data: p } = await db.from("products").select("id, store_id").eq("slug", data.productSlug).eq("active", true).maybeSingle();
+      const { data: p, error: productError } = await db.from("products").select("id, store_id").eq("slug", data.productSlug).eq("active", true).maybeSingle();
+      if (productError) throw new Error('Não foi possível carregar o produto agora. Tente novamente.');
+      if (!p?.store_id) return null;
       storeId = (p?.store_id as string | null) ?? null;
       productId = p?.id;
     }
@@ -125,7 +127,8 @@ export const getStoreSettings = createServerFn({ method: "GET" })
     if (storeId) query = query.eq("id", storeId);
     else if (data.slug) query = query.eq("slug", data.slug);
     else query = query.eq("id", ROOT_STOREFRONT_ID);
-    const { data: row } = await query.limit(1).maybeSingle();
+    const { data: row, error: storeError } = await query.limit(1).maybeSingle();
+    if (storeError) throw new Error('Não foi possível carregar a loja agora. Tente novamente.');
     if (!row && data.slug) return null;
     const resolved = publicStorePayload(publicProductContent({ ...EMPTY_STORE, ...(row ?? {}) } as StoreSettings), { storefrontOnly: data.storefrontOnly, productId });
     if (data.checkoutOnly) return checkoutStoreSettings(resolved);
@@ -142,12 +145,13 @@ export const getStoreSettings = createServerFn({ method: "GET" })
 export const getProductBySlug = createServerFn({ method: "GET" })
   .inputValidator((data: { slug: string }) => z.object({ slug: z.string().min(1) }).parse(data))
   .handler(async ({ data }) => {
-    const { data: row } = await publicClient()
+    const { data: row, error } = await publicClient()
       .from("products")
       .select(PRODUCT_COLUMNS)
       .eq("slug", data.slug)
       .eq("active", true)
       .maybeSingle();
+    if (error) throw new Error('Não foi possível carregar o produto agora. Tente novamente.');
     return row ? trimReviews(normalize(row as Record<string, unknown>)) : null;
   });
 

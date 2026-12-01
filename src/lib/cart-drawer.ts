@@ -97,7 +97,7 @@ export function resolveCartLook(cfg: CartDrawerConfig | undefined): CartDrawerLo
   return out;
 }
 
-/** Mesmo limite da janela de opções: estoque da escolha, no máximo 20. */
+/** Limite da compra: estoque da escolha, no máximo 20. */
 export function cartMaxQuantity(product: Pick<Product, 'price' | 'previous_price' | 'stock' | 'variants' | 'variant_combos'>, variant: Record<string, string>): number {
   return Math.max(1, Math.min(variantPricing(product, variant).stock || 1, 20));
 }
