@@ -97,6 +97,7 @@ export function applyRoseStorePalette<T extends VisualStore>(store: T): T {
     header: { ...nc.header, bg: p.header, visual_finish: nc.header?.visual_finish ?? 'glass', security_icon_color: p.cream, security_text_color: p.cream },
     coupon: { ...nc.coupon, title_color: p.heading, button_bg: p.primary },
     payment: { ...nc.payment, radio_color: p.primary, radio_fill: p.primary },
+    footer: { ...nc.footer, bg: p.header, text_color: p.card, accent: p.hover },
     style: { ...nc.style, shared: { ...nc.style?.shared, primary: p.primary, accent: p.primary,
       button_bg: p.primary, button_text: p.card, page_bg: p.page, card_bg: p.card, border: p.border,
       field_bg: p.card, field_border: p.border, text: p.text, heading_color: p.heading, muted: p.muted, label_color: p.heading,

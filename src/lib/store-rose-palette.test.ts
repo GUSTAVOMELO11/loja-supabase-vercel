@@ -43,7 +43,9 @@ describe('Florita rose appearance', () => {
     for (const key of ['id', 'name', 'slug', 'logo_url'] as const) expect(next[key]).toEqual(before[key]);
     expect(next.checkout.payment_methods).toEqual(before.checkout.payment_methods);
     for (const key of ['banners', 'collections', 'section_order', 'section_visibility', 'shipping', 'discounts'] as const) expect(next.home?.[key]).toEqual(before.home?.[key]);
-    for (const key of ['pix', 'notice', 'footer'] as const) expect(next.home?.new_checkout?.[key]).toEqual(before.home?.new_checkout?.[key]);
+    for (const key of ['pix', 'notice'] as const) expect(next.home?.new_checkout?.[key]).toEqual(before.home?.new_checkout?.[key]);
+    expect(next.home?.new_checkout?.footer?.policies).toEqual(before.home?.new_checkout?.footer?.policies);
+    expect(next.home?.new_checkout?.footer).toMatchObject({ bg: ROSE_PALETTE.header, text_color: '#ffffff', accent: ROSE_PALETTE.hover });
     expect(next.home?.new_checkout?.payment).toMatchObject(before.home!.new_checkout!.payment!);
     expect(next.header?.drawer?.tab1_links).toEqual(before.header?.drawer?.tab1_links);
     expect(next.header?.premium).toMatchObject({ show_account: false, row_height: 56 });
