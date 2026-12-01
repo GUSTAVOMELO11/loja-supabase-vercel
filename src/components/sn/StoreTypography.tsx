@@ -1,5 +1,5 @@
 import './store-desktop.css';
-import { typographyCss, typographyFontsHref, findFontOption, type StoreTypography as Typography } from '@/lib/store-fonts';
+import { TYPOGRAPHY_ROLES, typographyCss, typographyFontsHref, findFontOption, type StoreTypography as Typography } from '@/lib/store-fonts';
 import { desktopTypography, desktopTypographyVariables } from '@/lib/store-desktop-typography';
 import type { NewCheckoutConfig } from '@/lib/new-checkout';
 
@@ -7,7 +7,8 @@ import type { NewCheckoutConfig } from '@/lib/new-checkout';
 export function StoreTypography({ typography, checkout }: { typography: Typography | undefined; checkout?: NewCheckoutConfig | undefined }) {
   const defaults = desktopTypography(checkout);
   const custom = typography?.source === 'custom';
-  const href = typographyFontsHref(custom ? typography : undefined, Object.values(defaults).flatMap(role => findFontOption(role.font).family ?? []));
+  const inheritsFonts = !custom || TYPOGRAPHY_ROLES.some(role => !findFontOption(typography?.[role]?.font).family);
+  const href = typographyFontsHref(custom ? typography : undefined, inheritsFonts ? Object.values(defaults).flatMap(role => findFontOption(role.font).family ?? []) : []);
   return <>
     {href && <link rel="stylesheet" href={href} />}
     {/* CSS gerado somente a partir da biblioteca validada (sem texto livre). */}
