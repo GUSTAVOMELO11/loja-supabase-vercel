@@ -6,6 +6,7 @@ import { applySolarStorePalette, SOLAR_PALETTE, SOLAR_PALETTE_VERSION } from './
 import { prepareHomeLuminousFinish } from './home-luminous-finish';
 import { prepareCollectionCardFinish } from './product-card';
 import { prepareBronzeStoreHeader } from './header-bronze';
+import { applyRoseStorePalette, FLORITA_STORE_ID, ROSE_PALETTE_VERSION, rosePaletteVars } from './store-rose-palette';
 
 const LEGACY_PALETTE_VERSION = 'black-red-v1' as const;
 export const STORE_PALETTE_VERSION = SOLAR_PALETTE_VERSION;
@@ -77,6 +78,7 @@ function applyLegacyStorePalette<T extends VisualStore>(store: T): T {
 }
 
 export function applyStorePalette<T extends VisualStore>(store: T): T {
+  if (store.id === FLORITA_STORE_ID) return applyRoseStorePalette(store);
   if (store.id !== STORE_ID) return store;
   if (store.home?.palette_version === SOLAR_PALETTE_VERSION) {
     const cart = prepareCleanCart(store.home.cart_drawer, store.id);
@@ -86,6 +88,7 @@ export function applyStorePalette<T extends VisualStore>(store: T): T {
 }
 
 export function storePaletteVars(store: VisualStore): CSSProperties | undefined {
+  if (store.id === FLORITA_STORE_ID && store.home?.palette_version === ROSE_PALETTE_VERSION) return rosePaletteVars(store);
   if (store.home?.palette_version === SOLAR_PALETTE_VERSION) {
     const p = SOLAR_PALETTE, primary = store.checkout?.primary_color || p.primary;
     return { '--primary': primary, '--primary-foreground': p.card, '--background': p.page, '--card': p.card,

@@ -197,5 +197,5 @@ export function typographyFontsHref(roles: TypographyRoles | undefined, extraFam
 
 /** These pages already request exactly the fonts selected by their store. */
 export function hasStoreTypography(routeIds: readonly string[]): boolean {
-  return routeIds.some(id => ['/', '/colecao/$collectionSlug', '/produto/$slug', '/pagina-de-produto'].includes(id));
+  return routeIds.some(id => ['/', '/colecao/$collectionSlug', '/loja/$slug', '/loja/$slug/colecao/$collectionSlug', '/produto/$slug', '/pagina-de-produto'].includes(id));
 }

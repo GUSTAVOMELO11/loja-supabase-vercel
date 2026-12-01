@@ -24,6 +24,8 @@ describe('public storefront payload', () => {
     expect(hasStoreTypography(['__root__','/'])).toBe(true);
     expect(hasStoreTypography(['__root__','/produto/$slug'])).toBe(true);
     expect(hasStoreTypography(['__root__','/colecao/$collectionSlug'])).toBe(true);
+    expect(hasStoreTypography(['__root__','/loja/$slug'])).toBe(true);
+    expect(hasStoreTypography(['__root__','/loja/$slug/colecao/$collectionSlug'])).toBe(true);
     expect(hasStoreTypography(['__root__','/_authenticated/admin'])).toBe(false);
     expect(hasStoreTypography(['__root__','/politica-de-entrega'])).toBe(false);
   });

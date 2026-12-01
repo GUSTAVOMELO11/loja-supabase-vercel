@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Package, ShieldCheck, Truck } from "lucide-react";
 import { getStoreSettings } from "@/lib/store.functions";
 import { requestTrackingCode, verifyTrackingCode } from "@/lib/tracking.functions";
+import { storePaletteVars } from "@/lib/store-palette";
 
 import type { TrackingPageSettings } from "@/lib/product-types";
 import { pageAppearance } from '@/components/store/StorePageContent';
@@ -94,7 +95,7 @@ function TrackingPage() {
     }
   };
 
-  if (store.id === 'eda7fb2e-72c7-483c-93a0-8bb7ecf9c4f8') return <div data-store-typography>
+  if (store.id === 'eda7fb2e-72c7-483c-93a0-8bb7ecf9c4f8') return <div data-store-typography data-store-palette={store.home?.palette_version} style={storePaletteVars(store)}>
     <StoreTypography typography={store.home?.typography} checkout={store.home?.new_checkout}/>
     <OrderTrackingPage store={store} config={cfg} step={step} identifier={identifier} code={code} busy={busy} message={message} result={result}
       onIdentifierChange={setIdentifier} onCodeChange={setCode} onIdentify={e => void submitIdentifier(e)} onVerify={e => void submitCode(e)}
@@ -104,7 +105,7 @@ function TrackingPage() {
   </div>;
 
   return (
-    <div className="min-h-screen bg-surface font-sn-body text-foreground" data-store-typography>
+    <div className="min-h-screen bg-surface font-sn-body text-foreground" data-store-typography data-store-palette={store.home?.palette_version} style={storePaletteVars(store)}>
       <StoreTypography typography={store.home?.typography} checkout={store.home?.new_checkout}/>
       {page?.managed?<SnHeader store={store}/>:<TrackingPageHeader store={store}/>}
       <main className="mx-auto w-full max-w-[520px] px-4 py-8">
