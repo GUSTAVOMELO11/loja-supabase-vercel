@@ -24,4 +24,16 @@ describe("sanitizeHtml", () => {
   it("preserva alinhamento válido", () => {
     expect(sanitizeHtml('<p align="center">t</p>')).toBe('<p align="center">t</p>');
   });
+  it('preserva espaços e entidades do editor em salvamentos e renderizações repetidos', () => {
+    const html = '<p>Antes&nbsp; &amp; depois</p><p><br></p><p>&lt;script&gt;</p>';
+    expect(sanitizeHtml(sanitizeHtml(html))).toBe(html);
+    expect(sanitizeHtml('<p>A & B</p>')).toBe('<p>A &amp; B</p>');
+  });
+  it('preserva o carregamento adiado do vídeo sem permitir scripts ou novos hosts de iframe', () => {
+    const html = '<iframe src="https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ" loading="lazy" onload="alert(1)"></iframe><video src="https://example.com/video.mp4" controls playsinline preload="none"></video>';
+    expect(sanitizeHtml(html)).toContain('loading="lazy"');
+    expect(sanitizeHtml(html)).toContain('preload="none"');
+    expect(sanitizeHtml(html)).not.toContain('onload');
+    expect(sanitizeHtml('<iframe src="https://example.com/evil" loading="lazy"></iframe>')).not.toContain('src=');
+  });
 });

@@ -57,7 +57,7 @@ export function ProductDetailsEditor({ page, value, onChange, onPageChange, sele
   </div> : null;
 
   return <div role="group" aria-label="Editor de Detalhes do produto" data-product-details-editor="">
-    <RichTextEditor value={value} onChange={onChange} onUploadImage={upload} beforeContent={blocks} editorLabel="Texto existente de Detalhes do produto" />
+    <RichTextEditor value={value} onChange={onChange} onUploadImage={upload} onUploadVideo={upload} beforeContent={blocks} editorLabel="Texto existente de Detalhes do produto" />
     {bridge && <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-[11px] text-muted-foreground">
       <span>As seções ficam no rascunho. Publique para atualizar a loja.</span>
       <Button type="button" size="sm" disabled={!bridge.dirty || bridge.publishing} onClick={bridge.onPublish}>{bridge.publishing ? 'Publicando…' : 'Publicar alterações'}</Button>

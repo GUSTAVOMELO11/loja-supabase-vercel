@@ -13,7 +13,7 @@ const ALLOWED_TAGS = new Set([
 const ALLOWED_ATTRS: Record<string, Set<string>> = {
   a: new Set(["href", "target", "rel"]),
   img: new Set(["src", "alt", "title", "width", "height"]),
-  iframe: new Set(["src", "width", "height", "allow", "allowfullscreen", "frameborder", "title"]),
+  iframe: new Set(["src", "width", "height", "allow", "allowfullscreen", "frameborder", "title", "loading"]),
   video: new Set(["src", "poster", "controls", "muted", "loop", "playsinline", "preload"]),
   source: new Set(["src", "type"]),
   div: new Set(["align"]),
@@ -38,7 +38,7 @@ function safeUrl(value: string, { embed = false }: { embed?: boolean } = {}): st
 }
 
 function escapeText(s: string): string {
-  return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  return s.replace(/&(?!(?:amp|lt|gt|quot|apos|nbsp|#\d+|#x[0-9a-f]+);)/gi, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 }
 
 /** Remove tudo que não está na lista de permissões. Mantém o texto interno de tags desconhecidas. */

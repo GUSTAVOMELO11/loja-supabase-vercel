@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { AlignCenter, AlignJustify, AlignLeft, AlignRight, Bold, Code, Image as ImageIcon, Italic, Link as LinkIcon, List, ListOrdered, Underline, Video } from "lucide-react";
 import { toast } from "sonner";
+import { RichTextVideoDialog } from './RichTextVideoDialog';
 
 const btn = "grid size-8 place-items-center rounded-md text-muted-foreground transition-colors hover:bg-surface hover:text-foreground";
 
@@ -12,6 +13,7 @@ export function RichTextEditor({
   value,
   onChange,
   onUploadImage,
+  onUploadVideo,
   beforeContent,
   editorLabel = "Descrição do produto",
 }: {
@@ -20,22 +22,57 @@ export function RichTextEditor({
   value: string;
   onChange: (html: string) => void;
   onUploadImage?: (file: File, apply: (url: string) => void) => Promise<void>;
+  onUploadVideo?: (file: File, apply: (url: string) => void) => Promise<void>;
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const [htmlMode, setHtmlMode] = useState(false);
   const [htmlDraft, setHtmlDraft] = useState(value);
   const lastEmitted = useRef(value);
+  const initialized = useRef<HTMLDivElement | null>(null);
+  const savedSelection = useRef<Range | null>(null);
+  const pendingVideo = useRef<string | null>(null);
+  const [videoOpen, setVideoOpen] = useState(false);
 
   // Só reescreve o conteúdo quando o valor veio de fora (troca de produto), nunca durante a digitação.
-  useEffect(() => {
-    if (value !== lastEmitted.current) {
-      if (ref.current) ref.current.innerHTML = value;
-      lastEmitted.current = value;
+  useLayoutEffect(() => {
+    const editor = ref.current;
+    if (editor && (editor !== initialized.current || value !== lastEmitted.current)) {
+      editor.innerHTML = value;
+      initialized.current = editor;
+      savedSelection.current = null;
     }
+    lastEmitted.current = value;
+  }, [value, htmlMode]);
+  useEffect(() => {
     setHtmlDraft(value);
   }, [value]);
 
+  function rememberSelection() {
+    const selection = window.getSelection();
+    const editor = ref.current;
+    if (selection?.rangeCount && editor?.contains(selection.anchorNode) && editor.contains(selection.focusNode)) {
+      savedSelection.current = selection.getRangeAt(0).cloneRange();
+    }
+  }
+
+  function restoreSelection() {
+    const editor = ref.current;
+    if (!editor) return;
+    editor.focus({ preventScroll: true });
+    const selection = window.getSelection();
+    if (!selection) return;
+    let range = savedSelection.current;
+    if (!range || !editor.contains(range.startContainer) || !editor.contains(range.endContainer)) {
+      range = document.createRange();
+      range.selectNodeContents(editor);
+      range.collapse(false);
+    }
+    selection.removeAllRanges();
+    selection.addRange(range);
+  }
+
   function emit() {
+    rememberSelection();
     const html = ref.current?.innerHTML ?? "";
     if (html === lastEmitted.current) return;
     lastEmitted.current = html;
@@ -43,7 +80,8 @@ export function RichTextEditor({
   }
 
   function exec(command: string, arg?: string) {
-    ref.current?.focus();
+    if (!ref.current) return;
+    restoreSelection();
     document.execCommand(command, false, arg);
     emit();
   }
@@ -62,19 +100,16 @@ export function RichTextEditor({
     exec("insertImage", url);
   }
 
-  function addVideo() {
-    const url = window.prompt("Link de incorporação do vídeo (YouTube/Vimeo, formato embed)");
-    if (!url) return;
-    if (!/^https?:\/\/(www\.)?(youtube(-nocookie)?\.com|player\.vimeo\.com|vimeo\.com)\//.test(url)) {
-      toast.error("Use um link de incorporação do YouTube ou Vimeo.");
-      return;
-    }
-    exec("insertHTML", `<iframe src="${url}" width="560" height="315" allowfullscreen frameborder="0" title="Vídeo"></iframe><p><br></p>`);
+  function finishVideoDialog() {
+    const html = pendingVideo.current;
+    pendingVideo.current = null;
+    if (html) exec('insertHTML', html);
+    else restoreSelection();
   }
 
   return (
     <div data-rich-text-editor="" className="overflow-hidden rounded-lg border border-input bg-card">
-      <div className="flex flex-wrap items-center gap-0.5 border-b border-border bg-surface/60 px-2 py-1.5">
+      <div className="flex flex-wrap items-center gap-0.5 border-b border-border bg-surface/60 px-2 py-1.5" onPointerDownCapture={rememberSelection}>
         <select
           aria-label="Estilo do parágrafo"
           className="h-8 rounded-md border border-input bg-card px-2 text-[12px]"
@@ -116,7 +151,7 @@ export function RichTextEditor({
             />
           </label>
         )}
-        <button type="button" className={btn} title="Incorporar vídeo" aria-label="Incorporar vídeo" onClick={addVideo}><Video size={15} /></button>
+        <button type="button" className={btn} title="Inserir vídeo" aria-label="Inserir vídeo" disabled={htmlMode} onClick={() => { rememberSelection(); setVideoOpen(true); }}><Video size={15} /></button>
         <span className="mx-1 h-5 w-px bg-border" />
         <button
           type="button"
@@ -156,13 +191,16 @@ export function RichTextEditor({
           aria-label={editorLabel}
           onInput={emit}
           onBlur={emit}
-          className="prose-sm min-h-40 w-full bg-card p-3 text-[13px] leading-relaxed outline-none [&_h2]:mb-2 [&_h2]:text-[17px] [&_h2]:font-bold [&_h3]:mb-1.5 [&_h3]:text-[15px] [&_h3]:font-bold [&_img]:my-2 [&_img]:max-w-full [&_img]:rounded-lg [&_iframe]:my-2 [&_iframe]:w-full [&_iframe]:max-w-[560px] [&_iframe]:rounded-lg [&_li]:ml-5 [&_p]:mb-2 [&_ul]:list-disc [&_ol]:list-decimal [&_a]:text-primary [&_a]:underline"
-          dangerouslySetInnerHTML={{ __html: value }}
+          onSelect={rememberSelection}
+          onKeyUp={rememberSelection}
+          onPointerUp={rememberSelection}
+          className="prose-sm min-h-40 w-full bg-card p-3 text-[13px] leading-relaxed outline-none [&_h2]:mb-2 [&_h2]:text-[17px] [&_h2]:font-bold [&_h3]:mb-1.5 [&_h3]:text-[15px] [&_h3]:font-bold [&_img]:my-2 [&_img]:max-w-full [&_img]:rounded-lg [&_iframe]:my-2 [&_iframe]:w-full [&_iframe]:max-w-[560px] [&_iframe]:rounded-lg [&_video]:my-2 [&_video]:w-full [&_video]:max-w-[560px] [&_video]:rounded-lg [&_li]:ml-5 [&_p]:mb-2 [&_ul]:list-disc [&_ol]:list-decimal [&_a]:text-primary [&_a]:underline"
         />
       )}
       <p className="border-t border-border bg-surface/60 px-3 py-1.5 text-[10.5px] text-muted-foreground">
         {beforeContent ? "O texto é verificado ao salvar. As seções acima são editadas pelos seus próprios controles." : "O texto é verificado por segurança ao salvar e aparece na página do produto."}
       </p>
+      {videoOpen && <RichTextVideoDialog upload={onUploadVideo} onClose={() => setVideoOpen(false)} onClosed={finishVideoDialog} onInsert={html => { pendingVideo.current = html; setVideoOpen(false); }} />}
     </div>
   );
 }
