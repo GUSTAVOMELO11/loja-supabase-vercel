@@ -2,7 +2,7 @@
 import { useEffect } from "react";
 import { useLocation } from "@tanstack/react-router";
 
-import { getStoreUtmifyScripts } from "./utmify.functions";
+import { getStoreUtmifyScripts } from "./public-tracking.functions";
 
 export const TRACKING_KEYS = ["src", "sck", "utm_source", "utm_campaign", "utm_medium", "utm_content", "utm_term"] as const;
 export type TrackingParams = Partial<Record<(typeof TRACKING_KEYS)[number], string>>;

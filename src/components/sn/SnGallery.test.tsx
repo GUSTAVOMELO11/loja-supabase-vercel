@@ -12,6 +12,19 @@ beforeEach(()=>{
 afterEach(()=>{cleanup();vi.restoreAllMocks();if(previousScroll)Object.defineProperty(HTMLElement.prototype,'scrollTo',previousScroll);else Reflect.deleteProperty(HTMLElement.prototype,'scrollTo');});
 
 describe('product gallery image requests',()=>{
+  it('uses thumbnails by default with no retired pagination controls',()=>{
+    const {container}=render(<SnGallery media={media} title="Produto"/>);
+    expect(container.querySelector('[data-gallery-model="thumbs"]')).toBeInTheDocument();
+    expect(screen.getByRole('button',{name:'Ver imagem 1'})).toHaveAttribute('aria-current','true');
+    expect(screen.queryByRole('button',{name:'Ir para 1'})).not.toBeInTheDocument();
+    expect(screen.queryByRole('button',{name:/^Anterior$/})).not.toBeInTheDocument();
+  });
+  it('hides arrows and the thumbnail strip for a single image',()=>{
+    const {container}=render(<SnGallery media={[media[0]!]} title="Produto"/>);
+    expect(container.querySelector('[data-gallery-model="thumbs"]')).toBeInTheDocument();
+    expect(container.querySelector('[data-gallery-thumbs]')).toBeNull();
+    expect(screen.queryByRole('button',{name:'Próxima imagem'})).not.toBeInTheDocument();
+  });
   it('starts with the first catalog image and preserves manual navigation on ordinary rerenders',()=>{
     const {rerender}=render(<SnGallery media={media} title="Produto" thumbs={thumbs}/>);
     expect(screen.getByRole('button',{name:'Ver imagem 1'})).toHaveAttribute('aria-current','true');

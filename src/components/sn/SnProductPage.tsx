@@ -23,7 +23,7 @@ import { withPaymentConditions } from '@/lib/store-discounts';
 import { VisionPurchaseBlock } from "./VisionPurchaseBlock";
 import { purchaseModel, purchaseModelActive, purchaseOuterSpacing, resolveActivePurchase, resolveVision } from "@/lib/product-purchase";
 import { resolveTitleDivider, resolveTitleOffset, splitTitleOffset } from "@/lib/product-title";
-import { GALLERY_THUMB_ACCENT, effectiveGalleryCard, galleryCardStyle, galleryLayout } from "@/lib/product-gallery";
+import { GALLERY_THUMB_ACCENT, resolveGalleryCard, galleryCardStyle } from "@/lib/product-gallery";
 import { ProductInfoSection } from "./ProductInfoSection";
 import { infoPosition, productInfoActive, purchaseIconStyle, type InfoAnchor } from "@/lib/product-info";
 import { ProductCustomSections } from "./ProductCustomSections";
@@ -76,8 +76,8 @@ function ProductPageContent({ product, store: inputStore, editorPreview = false,
   const offM = splitTitleOffset(titleOffset.mobile), offD = splitTitleOffset(titleOffset.desktop);
   const offsetVars = titleOffset.custom ? ({ "--pt-m": `${offM.pt}px`, "--pt-d": `${offD.pt}px`, "--mt-m": `${offM.mt}px`, "--mt-d": `${offD.mt}px` } as CSSProperties) : undefined;
   const galleryCfg = store.home?.product_gallery;
-  const galleryCard = galleryCardStyle(effectiveGalleryCard(galleryCfg));
-  const galleryThumbs = galleryLayout(galleryCfg) === "thumbs";
+  const galleryLook = resolveGalleryCard(galleryCfg);
+  const galleryCard = galleryCardStyle(galleryLook);
   const infoCfg = store.home?.product_info;
   const infoOn = productInfoActive(infoCfg);
   // Página Personalizada: só acrescenta conteúdo exclusivo deste produto (modelo padrão intacto).
@@ -155,7 +155,7 @@ function ProductPageContent({ product, store: inputStore, editorPreview = false,
 
       <main className="store-product-main mx-auto max-w-[1200px] pt-2 lg:grid lg:grid-cols-[1.2fr_1fr] lg:gap-12 lg:px-6 lg:pt-6">
         <div>
-          <div data-editor-section="gallery" className={galleryCard ? "px-4 lg:px-0" : undefined}><SnGallery media={product.media} imageSelection={galleryImage} title={product.name} card={galleryCard} thumbs={galleryThumbs ? { accent: galleryCfg?.thumb_accent ?? GALLERY_THUMB_ACCENT, border: effectiveGalleryCard(galleryCfg).border_color } : null} badge={resolveGalleryBadge(pickGalleryBadge(galleryCfg?.badge, galleryCfg?.product_badges, product.id, product.sections?.gallery_badge))} /></div>
+          <div data-editor-section="gallery" className="px-4 lg:px-0"><SnGallery media={product.media} imageSelection={galleryImage} title={product.name} card={galleryCard} thumbs={{ accent: galleryCfg?.thumb_accent ?? GALLERY_THUMB_ACCENT, border: galleryLook.border_color }} badge={resolveGalleryBadge(pickGalleryBadge(galleryCfg?.badge, galleryCfg?.product_badges, product.id, product.sections?.gallery_badge))} /></div>
         </div>
 
         <section className={`px-4 lg:px-0 ${titleOffset.custom ? "product-title-offset" : "pt-6 lg:pt-14"}`} style={offsetVars}>

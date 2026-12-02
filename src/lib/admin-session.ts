@@ -1,5 +1,4 @@
 import type { Factor, User } from '@supabase/supabase-js';
-import { supabase } from '@/integrations/supabase/client';
 
 export type AdminSession =
   | { kind: 'signed_out' }
@@ -10,6 +9,7 @@ export type AdminSession =
 
 /** This is a UI gate; every admin RPC separately enforces aal2 on the server. */
 export async function readAdminSession(): Promise<AdminSession> {
+  const { supabase } = await import('@/integrations/supabase/client');
   const { data: { user }, error } = await supabase.auth.getUser();
   if (error || !user) return { kind: 'signed_out' };
   const role = await supabase.rpc('has_role', { _user_id: user.id, _role: 'admin' });

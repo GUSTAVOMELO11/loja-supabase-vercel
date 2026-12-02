@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 
 import { requireAdminAuth } from "@/lib/admin-auth-middleware";
+export { getStoreUtmifyScripts } from "./public-tracking.functions";
 
 async function assertAdmin(context: { supabase: any; userId: string }) {
   const { data, error } = await context.supabase.rpc("has_role", { _user_id: context.userId, _role: "admin" });
@@ -45,21 +46,6 @@ export function pixelIdFrom(code: string): string | null {
   const m = code.match(/pixelId\s*=\s*["']([A-Za-z0-9_\-]{4,80})["']/);
   return m ? m[1]! : decodeUtmifyPayload(code)?.pixelId ?? null;
 }
-
-/** Configuração pública: apenas os endereços dos scripts oficiais. */
-export const getStoreUtmifyScripts = createServerFn({ method: "GET" })
-  .inputValidator((data: unknown) => z.object({ store_id: z.string().uuid() }).parse(data))
-  .handler(async ({ data }) => {
-    const { loadUtmifySettings } = await import("./utmify.server");
-    const row = await loadUtmifySettings(data.store_id, false);
-    if (!row) return null;
-    return {
-      utm_script_src: row.utm_script_enabled ? row.utm_script_src : null,
-      pixel_script_src: row.pixel_enabled ? row.pixel_script_src : null,
-      pixel_id: row.pixel_enabled ? row.pixel_id : null,
-      extra_pixels: (row.extra_pixels ?? []).filter((x) => x.enabled && x.pixel_id && x.script_src).map((x) => ({ pixel_id: x.pixel_id, script_src: x.script_src })),
-    };
-  });
 
 async function storeProducts(storeId: string): Promise<{ id: string; name: string }[]> {
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");

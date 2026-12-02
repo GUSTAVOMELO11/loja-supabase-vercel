@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import { useUtmifyScripts } from "./utm-tracking";
 
 const config = vi.hoisted(() => vi.fn());
-vi.mock("./utmify.functions", () => ({ getStoreUtmifyScripts: config }));
+vi.mock("./public-tracking.functions", () => ({ getStoreUtmifyScripts: config }));
 vi.mock("@tanstack/react-router", () => ({ useLocation: ({ select }: any) => select({ href: window.location.href }) }));
 
 function Hooks({ storeId }: { storeId: string }) { useUtmifyScripts(storeId); useUtmifyScripts(storeId); return null; }

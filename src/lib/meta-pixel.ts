@@ -6,7 +6,7 @@ import { orderProductLines } from './order-extras';
  */
 import { useEffect } from "react";
 
-import { getStorePixel } from "./meta.functions";
+import { getStorePixel } from "./public-tracking.functions";
 
 type PixelConfig = { pixel_id: string; track_pending: boolean } | null;
 type Fbq = ((...args: unknown[]) => void) & { callMethod?: (...a: unknown[]) => void; queue: unknown[]; loaded?: boolean; version?: string; push?: unknown };

@@ -6,14 +6,14 @@ import { imageSrcSet, sizedImage } from "@/lib/media-url";
 import type { Media } from "@/lib/product-types";
 import type { GalleryBadge as Badge } from "@/lib/gallery-badge";
 import { GalleryBadge } from "./GalleryBadge";
+import { GALLERY_CARD_DEFAULTS, GALLERY_THUMB_ACCENT, galleryCardStyle } from "@/lib/product-gallery";
 
 type Thumbs = { accent: string; border: string };
 
 /**
- * Carrossel de fotos e vídeos com deslize. Modelo clássico: paginação em pílula.
- * Modelo com miniaturas (opcional): setas sobre a foto, contador e faixa horizontal de miniaturas.
+ * Galeria de fotos e vídeos com deslize, setas, contador e miniaturas.
  */
-export function SnGallery({ media: sourceMedia, imageSelection, title, card = null, thumbs = null, badge = null }: { media: Media[]; imageSelection?: { url: string } | undefined; title: string; card?: CSSProperties | null; thumbs?: Thumbs | null; badge?: Badge | null }) {
+export function SnGallery({ media: sourceMedia, imageSelection, title, card = galleryCardStyle(GALLERY_CARD_DEFAULTS), thumbs = { accent: GALLERY_THUMB_ACCENT, border: GALLERY_CARD_DEFAULTS.border_color }, badge = null }: { media: Media[]; imageSelection?: { url: string } | undefined; title: string; card?: CSSProperties | null; thumbs?: Thumbs; badge?: Badge | null }) {
   const activeImage = imageSelection?.url;
   const rail = useRef<HTMLDivElement>(null);
   const strip = useRef<HTMLDivElement>(null);
@@ -86,7 +86,6 @@ export function SnGallery({ media: sourceMedia, imageSelection, title, card = nu
 
   const badgeEl = badge ? <GalleryBadge badge={badge} /> : null;
 
-  if (thumbs) {
     const arrow = "absolute top-1/2 z-10 grid size-10 -translate-y-1/2 place-items-center rounded-full border border-sn-line bg-card text-sn-ink shadow-md transition-opacity hover:opacity-90 disabled:opacity-35 lg:size-11";
     return (
       <div data-gallery-model="thumbs">
@@ -139,34 +138,4 @@ export function SnGallery({ media: sourceMedia, imageSelection, title, card = nu
         )}
       </div>
     );
-  }
-
-  return (
-    <div>
-      {card ? <div data-gallery-card="" className="relative overflow-hidden p-1 lg:p-2" style={card}>{railEl}{badgeEl}</div> : badgeEl ? <div className="relative">{railEl}{badgeEl}</div> : railEl}
-      {many && (
-        <div className="mt-3 flex justify-center">
-          <div className="flex items-center gap-4 rounded-full border border-sn-line px-4 py-1.5">
-            <button type="button" aria-label="Anterior" onClick={() => goTo(index - 1)} className="text-sn-ink disabled:opacity-30" disabled={index === 0}>
-              <ChevronLeft size={20} />
-            </button>
-            <div className="flex items-center gap-1.5">
-              {media.map((_, i) => (
-                <button
-                  key={i}
-                  type="button"
-                  aria-label={`Ir para ${i + 1}`}
-                  onClick={() => goTo(i)}
-                  className={`rounded-full bg-sn-ink transition-all ${i === index ? "size-3" : "size-1 opacity-50"}`}
-                />
-              ))}
-            </div>
-            <button type="button" aria-label="Próximo" onClick={() => goTo(index + 1)} className="text-sn-ink disabled:opacity-30" disabled={index === media.length - 1}>
-              <ChevronRight size={20} />
-            </button>
-          </div>
-        </div>
-      )}
-    </div>
-  );
 }
