@@ -12,8 +12,8 @@ describe('Compact product information cards', () => {
     expect(cards.style.getPropertyValue('--info-card-border-width')).toBe('0px');
     expect(cards.style.getPropertyValue('--info-card-radius')).toBe('18px');
     expect(cards.style.getPropertyValue('--info-card-icon-size')).toBe('38px');
-    expect(cards.dataset.glow).toBe('false');
-    expect(cards.dataset.shadow).toBe('false');
+    expect(cards.dataset['glow']).toBe('false');
+    expect(cards.dataset['shadow']).toBe('false');
     expect(cards.querySelectorAll('[data-benefit-icon="3d"]')).toHaveLength(2);
     const ids = Array.from(cards.querySelectorAll('defs [id]'), el => el.id);
     expect(new Set(ids).size).toBe(ids.length);
