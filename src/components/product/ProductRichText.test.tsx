@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from 'vitest';
-import { act, cleanup, render } from '@testing-library/react';
+import { act, cleanup, fireEvent, render } from '@testing-library/react';
 import { ProductRichText } from './ProductRichText';
 
 afterEach(() => { cleanup(); vi.restoreAllMocks(); vi.unstubAllGlobals(); });
@@ -13,6 +13,7 @@ it('starts only visible videos muted, pauses offscreen and leaves offscreen file
   const { container, unmount } = render(<ProductRichText html='<p>Texto</p><video src="/video.mp4" controls preload="none"></video>' />);
   const video = container.querySelector('video')!;
   expect(observe).toHaveBeenCalledWith(video); expect(play).not.toHaveBeenCalled(); expect(video.preload).toBe('none');
+  expect(video.controls).toBe(false); expect(video.loop).toBe(true); expect(video.tabIndex).toBe(0);
   act(() => callback!([{ target: video, isIntersecting: true, intersectionRatio: .8 } as unknown as IntersectionObserverEntry], {} as IntersectionObserver));
   expect(play).toHaveBeenCalledOnce(); expect(video.muted).toBe(true); expect(video.playsInline).toBe(true);
   act(() => callback!([{ target: video, isIntersecting: false, intersectionRatio: 0 } as unknown as IntersectionObserverEntry], {} as IntersectionObserver));
@@ -41,4 +42,31 @@ it('keeps the observed video when its parent renders again with the same saved H
   expect(updatedVideo).not.toBe(video);
   expect(updatedVideo.muted).toBe(true);
   expect(observe).toHaveBeenLastCalledWith(updatedVideo);
+});
+it('keeps a cover, allows pausing by pointer/keyboard, and respects the manual pause', () => {
+  let callback: IntersectionObserverCallback;
+  vi.stubGlobal('IntersectionObserver', class { constructor(fn: IntersectionObserverCallback) { callback = fn; } observe() {} disconnect() {} });
+  const play = vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue();
+  const pause = vi.spyOn(HTMLMediaElement.prototype, 'pause').mockImplementation(() => {});
+  vi.spyOn(document, 'hidden', 'get').mockReturnValue(false);
+  const { container } = render(<ProductRichText html='<video src="/video.mp4" poster="/cover.webp" controls preload="none"></video>' />);
+  const video = container.querySelector('video')!;
+  expect(video).toHaveAttribute('poster', '/cover.webp');
+  const paused = vi.spyOn(video, 'paused', 'get').mockReturnValue(false);
+  fireEvent.click(video); expect(pause).toHaveBeenCalledOnce();
+  act(() => callback!([{ target: video, isIntersecting: true, intersectionRatio: .8 } as unknown as IntersectionObserverEntry], {} as IntersectionObserver));
+  expect(play).not.toHaveBeenCalled();
+  paused.mockReturnValue(true); fireEvent.keyDown(video, { key: 'Enter' }); expect(play).toHaveBeenCalledOnce();
+});
+it('restores usable native controls if the browser blocks playback', async () => {
+  let callback: IntersectionObserverCallback;
+  vi.stubGlobal('IntersectionObserver', class { constructor(fn: IntersectionObserverCallback) { callback = fn; } observe() {} disconnect() {} });
+  const play = vi.spyOn(HTMLMediaElement.prototype, 'play').mockRejectedValue(new DOMException('Blocked', 'NotAllowedError'));
+  vi.spyOn(HTMLMediaElement.prototype, 'pause').mockImplementation(() => {});
+  vi.spyOn(document, 'hidden', 'get').mockReturnValue(false);
+  const { container } = render(<ProductRichText html='<video src="/video.mp4" controls preload="none"></video>' />);
+  const video = container.querySelector('video')!;
+  await act(async () => callback!([{ target: video, isIntersecting: true, intersectionRatio: .8 } as unknown as IntersectionObserverEntry], {} as IntersectionObserver));
+  expect(video.controls).toBe(true); expect(video).not.toHaveAttribute('role');
+  fireEvent.click(video); expect(play).toHaveBeenCalledOnce();
 });
