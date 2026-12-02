@@ -31,7 +31,7 @@
 }
 [data-store-palette="florita-wine-cream-v1"] .luminous-home-icon { stroke: currentColor; filter: none; }
 .nc-checkout[data-store-palette="florita-wine-cream-v1"] .nc-footer :is(.nc-footer-block, .nc-footer-seal) {
-  background: color-mix(in srgb, var(--nc-footer-bg) 88%, #000000);
+  background: var(--nc-footer-bg);
   border-color: color-mix(in srgb, var(--nc-footer-text) 35%, transparent);
 }
 .nc-checkout[data-store-palette="florita-wine-cream-v1"] .nc-footer :is(.nc-footer-row > svg, .nc-footer-seal svg, .nc-footer-policy svg) { color: var(--nc-footer-text); }
