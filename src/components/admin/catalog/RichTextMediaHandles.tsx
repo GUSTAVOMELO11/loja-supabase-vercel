@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef, useState, type PointerEvent } from 'react';
+import { Trash2 } from 'lucide-react';
 
-export function RichTextMediaHandles({ media, frame, layoutKey, onChange }: { media: HTMLElement; frame: HTMLElement; layoutKey: string; onChange: () => void }) {
+export function RichTextMediaHandles({ media, frame, layoutKey, onChange, onRemove }: { media: HTMLElement; frame: HTMLElement; layoutKey: string; onChange: () => void; onRemove: () => void }) {
   const [box, setBox] = useState({ left: 0, top: 0, width: 0, height: 0 });
   const drag = useRef<{ x: number; width: number; direction: number } | null>(null);
   function measure() {
@@ -25,6 +26,9 @@ export function RichTextMediaHandles({ media, frame, layoutKey, onChange }: { me
     event.preventDefault(); resize(drag.current.width + (event.clientX - drag.current.x) * drag.current.direction);
   }
   return <div aria-label="Tamanho da mídia selecionada" className="pointer-events-none absolute z-20 border border-primary" style={box}>
+    <button type="button" aria-label={media.tagName === 'IMG' ? 'Excluir imagem' : 'Excluir vídeo'}
+      className="pointer-events-auto absolute right-2 top-2 inline-flex h-8 items-center gap-1 rounded-md border border-border bg-white px-2 text-[12px] text-destructive shadow-sm"
+      onPointerDown={event => event.preventDefault()} onClick={onRemove}><Trash2 size={14} />Excluir</button>
     {(['superior esquerdo', 'superior direito', 'inferior esquerdo', 'inferior direito'] as const).map((corner, index) => <button
       key={corner} type="button" aria-label={`Redimensionar pelo canto ${corner}`} title="Arraste para ajustar o tamanho"
       className="pointer-events-auto absolute size-3 rounded-sm border border-primary bg-white"

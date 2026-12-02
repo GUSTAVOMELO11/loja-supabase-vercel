@@ -154,6 +154,16 @@ export function RichTextEditor({
     else restoreSelection();
   }
 
+  function removeSelectedMedia() {
+    if (!selectedMedia || !ref.current?.contains(selectedMedia)) return;
+    const range = document.createRange(); range.selectNode(selectedMedia);
+    savedSelection.current = range;
+    restoreSelection();
+    document.execCommand('delete', false);
+    setSelectedMedia(null);
+    emit();
+  }
+
   return (
     <div ref={frame} data-rich-text-editor="" className="relative overflow-hidden rounded-lg border border-input bg-card">
       <div className="flex flex-wrap items-center gap-0.5 border-b border-border bg-surface/60 px-2 py-1.5" onPointerDownCapture={rememberSelection}>
@@ -259,7 +269,7 @@ export function RichTextEditor({
       <p className="border-t border-border bg-surface/60 px-3 py-1.5 text-[10.5px] text-muted-foreground">
         {beforeContent ? "O texto é verificado ao salvar. As seções acima são editadas pelos seus próprios controles." : "O texto é verificado por segurança ao salvar e aparece na página do produto."}
       </p>
-      {!htmlMode && selectedMedia && frame.current && ref.current?.contains(selectedMedia) && <RichTextMediaHandles media={selectedMedia} frame={frame.current} layoutKey={value} onChange={emit} />}
+      {!htmlMode && selectedMedia && frame.current && ref.current?.contains(selectedMedia) && <RichTextMediaHandles media={selectedMedia} frame={frame.current} layoutKey={value} onChange={emit} onRemove={removeSelectedMedia} />}
       {videoOpen && <RichTextVideoDialog upload={onUploadVideo} onClose={() => setVideoOpen(false)} onClosed={finishVideoDialog} onInsert={html => { pendingVideo.current = html; setVideoOpen(false); }} />}
     </div>
   );

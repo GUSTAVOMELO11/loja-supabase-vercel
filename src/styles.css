@@ -15,6 +15,7 @@ h3[data-rich-heading="true"] { --rich-heading-size: 1.25rem; }
 :is(img,video,iframe)[data-rich-align="right"] { margin-left: auto; margin-right: 0; }
 :is([data-rich-text-content],[data-rich-text-editor]) [align="center"] :is(img,video,iframe):not([data-rich-align]) { margin-inline: auto; }
 :is([data-rich-text-content],[data-rich-text-editor]) [align="right"] :is(img,video,iframe):not([data-rich-align]) { margin-left: auto; margin-right: 0; }
+:is([data-rich-text-content],[data-rich-text-editor]) video { aspect-ratio: 16 / 9; height: auto; object-fit: contain; }
 :is([data-rich-text-editor] [contenteditable="true"], [data-product-description], [data-rich-text-content]) :is(h1,h2,h3)[data-rich-heading="true"] {
   font-size: var(--rich-heading-size);
   font-weight: 700;

@@ -19,7 +19,7 @@ function select(node: Node, start: number, end = start) {
   selection.addRange(range);
 }
 
-afterEach(() => { cleanup(); vi.restoreAllMocks(); window.getSelection()?.removeAllRanges(); });
+afterEach(() => { cleanup(); vi.restoreAllMocks(); vi.unstubAllGlobals(); window.getSelection()?.removeAllRanges(); });
 
 describe('product rich text editing', () => {
   it('keeps the native caret and text nodes when the parent echoes a typed space', () => {
@@ -146,5 +146,24 @@ describe('product rich text editing', () => {
     rerender(<RichTextEditor value="<p>Outro produto</p>" onChange={changed} />);
     expect(screen.getByRole('textbox', { name: 'Descrição do produto' }).innerHTML).toBe('<p>Outro produto</p>');
     expect(changed).not.toHaveBeenCalled();
+  });
+  it.each(['img', 'video', 'iframe'])('deletes only the selected %s and retains surrounding content', tag => {
+    vi.stubGlobal('ResizeObserver', class { observe() {} disconnect() {} });
+    const media = `<${tag} src="/fixture">${tag === 'img' ? '' : `</${tag}>`}`;
+    const changed = vi.fn();
+    render(<RichTextEditor value={`<p>Antes</p>${media}<p>Depois</p><img src="/keep.webp">`} onChange={changed} beforeContent={<div>Seção preservada</div>} />);
+    const editor = screen.getByRole('textbox', { name: 'Descrição do produto' });
+    fireEvent.pointerDown(editor.querySelector(tag)!);
+    const previous = document.execCommand;
+    document.execCommand = vi.fn(() => { window.getSelection()!.getRangeAt(0).deleteContents(); return true; });
+    try {
+      fireEvent.click(screen.getByRole('button', { name: tag === 'img' ? 'Excluir imagem' : 'Excluir vídeo' }));
+      expect(document.execCommand).toHaveBeenCalledWith('delete', false);
+      expect(editor.textContent).toBe('AntesDepois');
+      expect(editor.querySelector('img')).toHaveAttribute('src', '/keep.webp');
+      expect(changed).toHaveBeenLastCalledWith('<p>Antes</p><p>Depois</p><img src="/keep.webp">');
+      expect(screen.getByText('Seção preservada')).toBeInTheDocument();
+      expect(screen.queryByRole('button', { name: /Excluir (imagem|vídeo)/ })).toBeNull();
+    } finally { document.execCommand = previous; }
   });
 });

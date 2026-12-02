@@ -111,6 +111,8 @@ export function sanitizeHtml(input: string): string {
         } else if (name === "style") {
           const safe = value.split(';').map(part => part.trim().toLowerCase()).filter(part => {
             const match = /^width\s*:\s*(\d+(?:\.\d+)?)px$/.exec(part);
+            const ratio = tag === 'video' && /^aspect-ratio\s*:\s*(\d+)\s*\/\s*(\d+)$/.exec(part);
+            if (ratio) return [ratio[1], ratio[2]].every(n => Number(n) >= 1 && Number(n) <= 16384);
             return match ? Number(match[1]) >= 1 && Number(match[1]) <= 4096 : /^(max-width\s*:\s*100%|height\s*:\s*auto)$/.test(part);
           });
           if (safe.length) attrs.push(`style="${safe.join('; ')};"`);

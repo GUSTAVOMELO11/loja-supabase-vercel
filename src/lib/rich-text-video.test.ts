@@ -26,6 +26,12 @@ describe('videos inserted into product text', () => {
     expect(sanitizeHtml(html)).toBe(html);
     expect(richTextVideoHtml('https://example.com/video.webm?token=a&b=c')).toContain('token=a&amp;b=c');
   });
+  it('saves the actual video ratio independently of its resizable width', () => {
+    const html = richTextVideoHtml('https://example.com/video.mp4', { width: 480, height: 848 })!;
+    expect(html).toContain('style="aspect-ratio: 480 / 848;"');
+    expect(sanitizeHtml(html)).toBe(html);
+    expect(richTextVideoHtml('https://example.com/video.mp4', { width: 480, height: 0 })).not.toContain('style=');
+  });
   it.each(['mp4', 'webm', 'mov'])('accepts the exact internal %s URL returned by finalizeMediaUpload', extension => {
     const url = `/api/public/media/uploads/12345678-1234-4234-8234-123456789abc.${extension}`;
     const html = richTextVideoHtml(url)!;

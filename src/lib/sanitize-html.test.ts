@@ -40,6 +40,12 @@ describe("sanitizeHtml", () => {
     expect(sanitizeHtml('<h2 align="center" data-rich-heading="true">Título</h2>')).toBe('<h2 align="center" data-rich-heading="true">Título</h2>');
     expect(sanitizeHtml('<img src="/photo.webp" style="width:999999px;max-width:100%" data-rich-align="bad">')).toBe('<img src="/photo.webp" style="max-width:100%;">');
   });
+  it('retains only bounded numeric video ratios through repeated saves', () => {
+    const html = '<video src="/video.mp4" style="aspect-ratio: 480 / 848; width: 320px; max-width: 100%; height: auto;"></video>';
+    expect(sanitizeHtml(sanitizeHtml(html))).toBe(html);
+    expect(sanitizeHtml('<video style="aspect-ratio: 16 / 0; aspect-ratio: 999999 / 1; aspect-ratio: var(--ratio);"></video>')).toBe('<video></video>');
+    expect(sanitizeHtml('<img src="/photo.webp" style="aspect-ratio: 1 / 1">')).not.toContain('style');
+  });
   it('preserva espaços e entidades do editor em salvamentos e renderizações repetidos', () => {
     const html = '<p>Antes&nbsp; &amp; depois</p><p><br></p><p>&lt;script&gt;</p>';
     expect(sanitizeHtml(sanitizeHtml(html))).toBe(html);
