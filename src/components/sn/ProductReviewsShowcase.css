@@ -4,12 +4,12 @@
 .reference-reviews .reference-reviews-average { margin: 0 0 6px; font-family: inherit; font-size: 56px; line-height: 1; font-weight: 700; letter-spacing: -.03em; color: var(--reviews-heading); }
 .reference-reviews .reference-reviews-count { margin: 12px 0 0; font-size: 15px; line-height: 1.4; color: var(--reviews-text); }
 .reference-review-distribution { display: grid; gap: 10px; width: 100%; margin: 22px 0 0; }
-.reference-reviews button.reference-review-bar { display: grid; grid-template-columns: 14px 14px minmax(0, 1fr) 24px; gap: 8px; align-items: center; border: 0; padding: 0; background: transparent; font: inherit; font-size: 13px; line-height: 1.2; color: var(--reviews-text); text-align: left; cursor: pointer; }
+section.reference-reviews button.reference-review-bar { display: grid; grid-template-columns: 14px 14px minmax(0, 1fr) 24px; gap: 8px; align-items: center; border: 0; padding: 0; background: transparent; font: inherit; font-size: 13px; line-height: 1.2; color: var(--reviews-text); text-align: left; cursor: pointer; }
 .reference-review-bar > svg { color: var(--reviews-stars); }
 .reference-review-track { display: block; height: 8px; overflow: hidden; background: var(--reviews-bar-track); }
 .reference-review-track > span { display: block; height: 100%; background: var(--reviews-bar-fill); }
 .reference-reviews-actions { display: flex; flex-direction: column; align-items: center; gap: 12px; margin: 30px 0; }
-.reference-reviews button.reference-review-write, .reference-reviews button.reference-review-more { border: 0; border-radius: 9px; background: var(--reviews-button); color: var(--reviews-button-text); font-family: inherit; font-size: 12px; font-weight: 600; min-height: 38px; padding: 10px 18px; cursor: pointer; }
+section.reference-reviews button.reference-review-write, section.reference-reviews button.reference-review-more { border: 0; border-radius: 9px; background: var(--reviews-button); color: var(--reviews-button-text); font-family: inherit; font-size: 12px; font-weight: 600; min-height: 38px; padding: 10px 18px; cursor: pointer; }
 .reference-review-write { min-width: 172px; }
 .reference-reviews-actions > select { width: 172px; height: 34px; border: 0; border-radius: 9px; padding: 5px 26px 5px 30px; background: var(--reviews-filter); color: var(--reviews-filter-text); font-family: inherit; font-size: 13px; cursor: pointer; }
 .reference-reviews-columns { display: grid; align-items: start; gap: 6px; }
@@ -32,7 +32,7 @@
 .reference-review-verified { flex: none; color: var(--reviews-verified); }.reference-review-verified path:last-child { stroke: #fff; }
 .reference-reviews .reference-review-text { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; margin: 0; font-size: 13px; line-height: 1.6; font-weight: 400; color: var(--reviews-text); white-space: pre-line; overflow-wrap: anywhere; }
 .reference-review-text[data-expanded="true"] { display: block; overflow: visible; }
-.reference-reviews button.reference-review-expand { margin: 7px 0 0; padding: 0; border: 0; background: transparent; color: var(--reviews-text); font-family: inherit; font-size: 13px; line-height: 1.4; font-weight: 400; cursor: pointer; }
+section.reference-reviews button.reference-review-expand { margin: 7px 0 0; padding: 0; border: 0; background: transparent; color: var(--reviews-text); font-family: inherit; font-size: 13px; line-height: 1.4; font-weight: 400; cursor: pointer; }
 .reference-reviews .reference-reviews-status, .reference-reviews .reference-reviews-external { margin: 20px auto; color: var(--reviews-text); text-align: center; font-size: 13px; }
 .reference-reviews-status button { text-decoration: underline; }
 .reference-review-more { display: block; margin: 28px auto 0; min-height: 40px; }
