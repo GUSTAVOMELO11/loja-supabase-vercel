@@ -11,6 +11,7 @@ import { CartDrawerProperties } from '@/components/admin/CartDrawerProperties';
 import { NewCheckoutProperties } from '@/components/admin/NewCheckoutProperties';
 import { HeaderModelPreview } from '@/components/admin/HeaderModelPreview';
 import { FaviconField } from '@/components/admin/FaviconField';
+import { useStoreFavicon } from '@/lib/store-favicon';
 import { CollectionListAppearance } from '@/components/admin/CollectionListAppearance';
 import { resolveCollectionList } from '@/lib/collection-list';
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -92,6 +93,7 @@ export function ThemeEditor({ storeId, onStoreChange, initialPage, onPageChange 
  const {data:overview,refetch:refetchOverview}=useQuery({queryKey:["admin-overview",storeId],queryFn:()=>overviewFn({data:{store_id:storeId}})});
  const {data:storeData,isLoading}=useQuery({queryKey:["admin-store",selectedStoreId],enabled:!!selectedStoreId,queryFn:()=>{if(!selectedStoreId)throw new Error("Selecione uma loja.");return storeFn({data:{id:selectedStoreId}});}});
  const [draft,setDraft]=useState<StoreDraft|null>(null),[published,setPublished]=useState<StoreDraft|null>(null);
+ useStoreFavicon(draft ? draft.favicon_url : (storeData?.store as StoreDraft | undefined)?.favicon_url);
  const [pageId,setPageId]=useState("home"),[productSlug,setProductSlug]=useState("");
  const [sectionId,setSectionId]=useState("header"),[device,setDevice]=useState<Device>("desktop");
  const [publishing,setPublishing]=useState(false),[themeSettings,setThemeSettings]=useState(false);
