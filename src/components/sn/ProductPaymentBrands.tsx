@@ -26,7 +26,7 @@ export function ProductPaymentBrands({ pay, visible = true, accent = '#dc5700' }
   if (!visible || (!pay.pix.enabled && !cards.length)) return null;
 
   return <section className="product-payment-brands" aria-label="Formas de pagamento" data-product-payment-brands style={{ '--payment-brands-accent': color } as CSSProperties}>
-    <div className="product-payment-brands-heading"><span className="product-payment-brands-emblem" aria-hidden><BenefitIcon id="credit-card" style="3d" color={color} size={26} compact badgeBg="#ffffff" /></span><span>Formas de pagamento</span></div>
+    <div className="product-payment-brands-heading"><span className="product-payment-brands-emblem" aria-hidden><BenefitIcon id="credit-card" style="3d" color={color} size={18} compact badgeBg="#ffffff" /></span><span>Formas de pagamento</span></div>
     <div className="product-payment-brands-list" data-many={cards.length + Number(pay.pix.enabled) > 7}>
       {pay.pix.enabled && <span className="product-payment-brand product-payment-brand-pix" role="img" aria-label="Pix" title="Pix">
         <svg viewBox="0 0 64 32" aria-hidden focusable="false">

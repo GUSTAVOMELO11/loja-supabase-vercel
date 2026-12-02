@@ -5,7 +5,7 @@ export const FLORITA_STORE_ID = '55c8c869-b2dd-4320-b9c7-89640f5ff8e1';
 export const WINE_PALETTE_VERSION = 'florita-wine-cream-v1' as const;
 export const WINE_PALETTE = {
   header: '#9b2c2c', headerEnd: '#7f1d1d', primary: '#9b2c2c', hover: '#7f1d1d',
-  gold: '#fef3c7', cream: '#fdf2d6', page: '#faf7f5', card: '#faf7f5', white: '#ffffff',
+  gold: '#fef3c7', cream: '#fdf2d6', page: '#fdfdfd', card: '#fdfdfd', white: '#ffffff',
   soft: '#f0ebe8', heading: '#1a1a1a', text: '#1a1a1a', muted: '#57534e',
   border: '#f5e8d2', footer: '#9b2c2c', secondaryText: '#805500',
 } as const;
@@ -145,6 +145,7 @@ export function winePaletteVars(store: VisualStore): CSSProperties {
   return {
     '--primary': store.checkout?.primary_color || p.primary, '--primary-foreground': p.white,
     '--primary-soft': p.soft, '--background': p.page, '--surface': p.page, '--card': p.card, '--card-foreground': p.heading,
+    '--tracking-page-background': p.page,
     '--foreground': p.text, '--muted': p.soft, '--muted-foreground': p.muted, '--border': p.border, '--input': p.border,
     '--ring': p.primary, '--accent': p.gold, '--accent-foreground': p.hover,
     '--popover': p.card, '--popover-foreground': p.text, '--secondary': p.cream, '--secondary-foreground': p.secondaryText,

@@ -1,10 +1,10 @@
 .order-tracking-page {
   --tracking-brown: #512507;
   --tracking-orange: #ed6900;
-  --tracking-cream: #fdf8f1;
+  --tracking-cream: var(--tracking-page-background, #fdf8f1);
   --tracking-muted: #81766e;
   color: var(--tracking-brown);
-  background: radial-gradient(ellipse at 0 35%, #f7e6d7 0, transparent 48%), radial-gradient(ellipse at 100% 60%, #f9e9dc 0, transparent 50%), var(--tracking-cream);
+  background: var(--tracking-page-background, radial-gradient(ellipse at 0 35%, #f7e6d7 0, transparent 48%), radial-gradient(ellipse at 100% 60%, #f9e9dc 0, transparent 50%), var(--tracking-cream));
   min-height: 100svh;
   display: flex;
   flex-direction: column;

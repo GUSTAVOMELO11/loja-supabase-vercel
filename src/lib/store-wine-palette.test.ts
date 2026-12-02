@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 vi.mock('../assets/fonts/poppins/poppins.css?url', () => ({ default: '/assets/poppins-test.css' }));
 import { applyStorePalette, storePaletteVars } from './store-palette';
+import { checkoutTheme } from './checkout-theme';
 import { applyWineStorePalette, FLORITA_STORE_ID, WINE_PALETTE, WINE_PALETTE_VERSION } from './store-wine-palette';
 import { resolveActivePurchase, purchaseModelActive } from './product-purchase';
 import { newCheckoutSchema, resolveNewCheckout } from './new-checkout';
@@ -46,8 +47,9 @@ describe('Florita wine and cream appearance', () => {
     const next = applyStorePalette(store);
     expect(next.home?.palette_version).toBe(WINE_PALETTE_VERSION);
     expect(next.header?.premium?.background).toBe('#9b2c2c');
-    expect(next.home?.product_pages?.['product']?.sections[0]?.style).toMatchObject({ accent_color: '#9b2c2c', bg: '#faf7f5', text_color: '#57534e' });
-    expect(storePaletteVars(next)).toMatchObject({ '--background': '#faf7f5', '--primary': '#9b2c2c', '--border': '#f5e8d2', '--accent': '#fef3c7' });
+    expect(next.home?.product_pages?.['product']?.sections[0]?.style).toMatchObject({ accent_color: '#9b2c2c', bg: '#fdfdfd', text_color: '#57534e' });
+    expect(storePaletteVars(next)).toMatchObject({ '--background': '#fdfdfd', '--card': '#fdfdfd', '--tracking-page-background': '#fdfdfd', '--primary': '#9b2c2c', '--border': '#f5e8d2', '--accent': '#fef3c7' });
+    expect(checkoutTheme(next)).toMatchObject({ '--surface': '#fdfdfd', '--primary': '#9b2c2c' });
     expect(applyStorePalette(next)).toBe(next);
   });
   it('preserves the live catalog, branding, ordering, content and transactional preferences', () => {
@@ -110,6 +112,7 @@ describe('Florita wine and cream appearance', () => {
     const other = { ...fixture(), id: 'another-store' };
     expect(applyStorePalette(other)).toBe(other);
     expect(storePaletteVars(other)).toBeUndefined();
+    expect(checkoutTheme(other)).toEqual({ '--primary': '#000000' });
     const rootStore = { ...fixture(), id: 'eda7fb2e-72c7-483c-93a0-8bb7ecf9c4f8' };
     expect(applyWineStorePalette(rootStore)).toBe(rootStore);
   });

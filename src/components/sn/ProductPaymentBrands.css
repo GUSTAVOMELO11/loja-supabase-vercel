@@ -27,7 +27,7 @@
   line-height: 1.3;
   text-transform: uppercase;
 }
-.product-payment-brands-emblem { display: grid; flex: none; place-items: center; width: 28px; height: 28px; }
+.product-payment-brands-emblem { display: grid; flex: none; place-items: center; width: 20px; height: 20px; }
 .product-payment-brands-list { display: flex; flex-wrap: nowrap; align-items: center; justify-content: center; gap: 6px; padding: 8px 6px; }
 .product-payment-brands-list[data-many="true"] { flex-wrap: wrap; }
 .product-payment-brand {
