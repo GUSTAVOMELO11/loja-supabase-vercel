@@ -158,7 +158,7 @@ function ProductPageContent({ product, store: inputStore, editorPreview = false,
           <div data-editor-section="gallery" className="px-4 lg:px-0"><SnGallery media={product.media} imageSelection={galleryImage} title={product.name} card={galleryCard} thumbs={{ accent: galleryCfg?.thumb_accent ?? GALLERY_THUMB_ACCENT, border: galleryLook.border_color }} /></div>
         </div>
 
-        <section className={`px-4 lg:px-0 ${titleOffset.custom ? "product-title-offset" : "pt-6 lg:pt-14"}`} style={offsetVars}>
+        <section className={`px-4 lg:row-span-2 lg:px-0 ${titleOffset.custom ? "product-title-offset" : "pt-6 lg:pt-14"}`} style={offsetVars}>
           {infoAt("gallery")}{locatorAt("gallery")}
           <ProductBadges catalog={product.catalog} />
 
@@ -264,7 +264,7 @@ function ProductPageContent({ product, store: inputStore, editorPreview = false,
           )}
           {infoAt("benefits")}{locatorAt("benefits")}
         </section>
-        <section className="px-4 lg:col-span-2 lg:px-0">
+        <section className="px-4 lg:col-start-1 lg:px-0">
           {customAt("before_description")}
           <div data-editor-section="description" className="store-product-description mt-6">
             <ProductDetails product={product} sections={sectionsAt(customPage, "description_start")} area={customPage} preview={editorPreview} assistance={assistance} />

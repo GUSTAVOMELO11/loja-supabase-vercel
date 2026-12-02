@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import { ChevronDown } from 'lucide-react';
 import { Block } from '@/components/product/DescriptionBlocks';
-import { sanitizeHtml } from '@/lib/sanitize-html';
+import { ProductRichText } from '@/components/product/ProductRichText';
 import type { Product } from '@/lib/product-types';
 import type { CustomSection, ProductCustomPage } from '@/lib/product-custom-page';
 import { ProductCustomSections } from './ProductCustomSections';
@@ -34,10 +34,10 @@ export function ProductDetails({ product, sections = [], area = null, preview = 
       <ProductAccordion title="Detalhes do produto" defaultOpen>
         <ProductCustomSections sections={sections} area={area} preview={preview} assistance={assistance} />
         {html ? (
-          <div
+          <ProductRichText
             data-product-description=""
             className="store-product-prose space-y-3 [&_h2]:mt-4 [&_h2]:text-[18px] [&_h2]:font-bold [&_h2]:text-sn-ink [&_h3]:mt-3 [&_h3]:text-[16px] [&_h3]:font-bold [&_h3]:text-sn-ink [&_img]:my-2 [&_img]:max-w-full [&_img]:rounded-lg [&_iframe]:my-2 [&_iframe]:w-full [&_iframe]:rounded-lg [&_li]:ml-5 [&_ol]:list-decimal [&_ul]:list-disc [&_a]:underline [&_video]:w-full [&_video]:rounded-lg"
-            dangerouslySetInnerHTML={{ __html: sanitizeHtml(html) }}
+            html={html}
           />
         ) : product.description?.length > 0 ? (
           <div data-product-description="" className="store-product-prose space-y-3">{product.description.map((b, i) => <Block key={i} block={b} />)}</div>

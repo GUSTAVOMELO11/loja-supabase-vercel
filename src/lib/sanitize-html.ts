@@ -11,13 +11,14 @@ const ALLOWED_TAGS = new Set([
 ]);
 
 const ALLOWED_ATTRS: Record<string, Set<string>> = {
-  h1: new Set(["data-rich-heading"]),
-  h2: new Set(["data-rich-heading"]),
-  h3: new Set(["data-rich-heading"]),
+  h1: new Set(["data-rich-heading", "align"]),
+  h2: new Set(["data-rich-heading", "align"]),
+  h3: new Set(["data-rich-heading", "align"]),
+  h4: new Set(["align"]), h5: new Set(["align"]), h6: new Set(["align"]), blockquote: new Set(["align"]),
   a: new Set(["href", "target", "rel"]),
-  img: new Set(["src", "alt", "title", "width", "height"]),
-  iframe: new Set(["src", "width", "height", "allow", "allowfullscreen", "frameborder", "title", "loading"]),
-  video: new Set(["src", "poster", "controls", "muted", "loop", "playsinline", "preload"]),
+  img: new Set(["src", "alt", "title", "width", "height", "style", "data-rich-align"]),
+  iframe: new Set(["src", "width", "height", "allow", "allowfullscreen", "frameborder", "title", "loading", "style", "data-rich-align"]),
+  video: new Set(["src", "poster", "controls", "muted", "loop", "playsinline", "preload", "width", "style", "data-rich-align"]),
   source: new Set(["src", "type"]),
   div: new Set(["align"]),
   p: new Set(["align"]),
@@ -107,6 +108,14 @@ export function sanitizeHtml(input: string): string {
           const ok = safeUrl(value, { embed: tag === "iframe" });
           if (!ok) continue;
           attrs.push(`${name}="${ok.replace(/"/g, "&quot;")}"`);
+        } else if (name === "style") {
+          const safe = value.split(';').map(part => part.trim().toLowerCase()).filter(part => {
+            const match = /^width\s*:\s*(\d+(?:\.\d+)?)px$/.exec(part);
+            return match ? Number(match[1]) >= 1 && Number(match[1]) <= 4096 : /^(max-width\s*:\s*100%|height\s*:\s*auto)$/.test(part);
+          });
+          if (safe.length) attrs.push(`style="${safe.join('; ')};"`);
+        } else if (name === "data-rich-align") {
+          if (["left", "center", "right"].includes(value)) attrs.push(`data-rich-align="${value}"`);
         } else if (name === "data-rich-heading") {
           if (value === "true") attrs.push('data-rich-heading="true"');
         } else if (name === "align") {

@@ -72,6 +72,17 @@ describe('product rich text editing', () => {
       expect(selected).toBe('Texto');
     } finally { document.execCommand = previous; }
   });
+  it('persists native text alignment on headings rather than losing it during sanitization', () => {
+    render(<Harness />);
+    const editor = screen.getByRole('textbox', { name: 'Descrição do produto' });
+    const heading = editor.querySelector('h3')!;
+    editor.focus(); select(heading.firstChild!, 0, 8);
+    const button = screen.getByRole('button', { name: 'Centralizar' }); fireEvent.pointerDown(button);
+    const previous = document.execCommand;
+    document.execCommand = vi.fn(() => { heading.style.textAlign = 'center'; return true; });
+    try { fireEvent.click(button); expect(heading).toHaveAttribute('align', 'center'); expect(heading.style.textAlign).toBe(''); }
+    finally { document.execCommand = previous; }
+  });
   it.each([['h1', 'Título 1'], ['h2', 'Título 2'], ['h3', 'Título 3']])('formats a selected later paragraph as %s while preserving its text and neighbors', (tag, label) => {
     render(<Harness />);
     const editor = screen.getByRole('textbox', { name: 'Descrição do produto' });

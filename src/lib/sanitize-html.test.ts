@@ -30,6 +30,16 @@ describe("sanitizeHtml", () => {
   it("preserva alinhamento válido", () => {
     expect(sanitizeHtml('<p align="center">t</p>')).toBe('<p align="center">t</p>');
   });
+  it('preserves resized and centered media while discarding arbitrary CSS', () => {
+    const html = '<video src="/api/public/media/uploads/video.mp4" style="width: 320px; max-width: 100%; height: auto; position: fixed; background: url(https://evil.test/x)" data-rich-align="center" controls></video>';
+    const safe = sanitizeHtml(html);
+    expect(safe).toContain('style="width: 320px; max-width: 100%; height: auto;"');
+    expect(safe).toContain('data-rich-align="center"');
+    expect(safe).not.toMatch(/position|background|evil/);
+    expect(sanitizeHtml(safe)).toBe(safe);
+    expect(sanitizeHtml('<h2 align="center" data-rich-heading="true">Título</h2>')).toBe('<h2 align="center" data-rich-heading="true">Título</h2>');
+    expect(sanitizeHtml('<img src="/photo.webp" style="width:999999px;max-width:100%" data-rich-align="bad">')).toBe('<img src="/photo.webp" style="max-width:100%;">');
+  });
   it('preserva espaços e entidades do editor em salvamentos e renderizações repetidos', () => {
     const html = '<p>Antes&nbsp; &amp; depois</p><p><br></p><p>&lt;script&gt;</p>';
     expect(sanitizeHtml(sanitizeHtml(html))).toBe(html);
