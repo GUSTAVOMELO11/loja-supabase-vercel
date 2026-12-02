@@ -22,7 +22,8 @@ import {
 import { toast } from "sonner";
 
 import { brl, moneyInput, parseMoney } from "@/lib/format";
-import { bulkUpdateProducts, createBlankProduct, deleteProduct, duplicateProduct } from "@/lib/admin.functions";
+import { bulkUpdateProducts, createBlankProduct, deleteProduct, duplicateProduct, importCatalogProducts } from "@/lib/admin.functions";
+import { parseProductCsv, PRODUCT_CSV_MAX_BYTES, type ProductCsvRow } from "@/lib/catalog-csv";
 import { downloadText } from "@/lib/reviews-csv";
 import { catalogStatus, STATUS_LABEL, type CatalogStatus, type ProductCatalog } from "@/lib/product-catalog";
 import type { Media } from "@/lib/product-types";
@@ -61,6 +62,7 @@ export function CatalogManager({
   const create = useServerFn(createBlankProduct);
   const remove = useServerFn(deleteProduct);
   const bulk = useServerFn(bulkUpdateProducts);
+  const importProducts = useServerFn(importCatalogProducts);
 
   const [tab, setTab] = useState<Tab>("all");
   const [search, setSearch] = useState("");
@@ -353,22 +355,17 @@ export function CatalogManager({
         />
       )}
       {showImport && <ImportDialog busy={busy} onClose={() => setShowImport(false)} onImport={async (rows) => {
-        let ok = 0;
-        let fail = 0;
         setBusy(true);
-        for (const row of rows) {
-          try {
-            const r = await create({ data: { name: row.name, price: row.price, stock: row.stock, store_id: storeId } });
-            if (r.ok) ok += 1;
-            else fail += 1;
-          } catch {
-            fail += 1;
-          }
+        try {
+          const result = await importProducts({ data: { store_id: storeId, rows: rows.map(row => row.values) } });
+          toast.success(`${result.created} produto(s) importado(s) como rascunho.${result.skipped ? ` ${result.skipped} já cadastrado(s), sem alterações.` : ""}`);
+          setShowImport(false);
+          await onChanged();
+        } catch (error) {
+          toast.error(error instanceof Error ? error.message : "Não foi possível importar os produtos.");
+        } finally {
+          setBusy(false);
         }
-        setBusy(false);
-        setShowImport(false);
-        toast.success(`${ok} produto(s) importado(s) como rascunho.${fail ? ` ${fail} falharam.` : ""}`);
-        await onChanged();
       }} />}
     </div>
   );
@@ -444,33 +441,25 @@ function NewProductDialog({
   );
 }
 
-function ImportDialog({ busy, onClose, onImport }: { busy: boolean; onClose: () => void; onImport: (rows: Array<{ name: string; price: number; stock: number }>) => Promise<void> }) {
-  const [rows, setRows] = useState<Array<{ name: string; price: number; stock: number }> | null>(null);
-  const [errors, setErrors] = useState(0);
+function ImportDialog({ busy, onClose, onImport }: { busy: boolean; onClose: () => void; onImport: (rows: ProductCsvRow[]) => Promise<void> }) {
+  const [rows, setRows] = useState<ProductCsvRow[] | null>(null);
+  const [errors, setErrors] = useState<string[]>([]);
 
   async function pick(file?: File) {
-    if (!file) return;
-    if (file.size > 2 * 1024 * 1024) {
+    if (!file || busy) return;
+    setRows(null);
+    setErrors([]);
+    if (file.size > PRODUCT_CSV_MAX_BYTES) {
       toast.error("CSV maior que 2 MB.");
       return;
     }
-    const text = await file.text();
-    const lines = text.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
-    const parsed: Array<{ name: string; price: number; stock: number }> = [];
-    let bad = 0;
-    for (const [i, line] of lines.entries()) {
-      if (i === 0 && /nome/i.test(line)) continue;
-      const [name, price, stock] = line.split(/[;\t,]/).map((x) => x.trim().replace(/^"|"$/g, ""));
-      const p = parseMoney(price ?? "");
-      const s = Math.round(parseMoney(stock ?? "0"));
-      if (!name || name.length < 2 || !(p > 0)) {
-        bad += 1;
-        continue;
-      }
-      parsed.push({ name, price: p, stock: Number.isFinite(s) && s >= 0 ? s : 0 });
+    try {
+      const parsed = parseProductCsv(await file.text());
+      setRows(parsed.rows);
+      setErrors(parsed.errors);
+    } catch {
+      toast.error("Não foi possível ler o arquivo CSV.");
     }
-    setRows(parsed);
-    setErrors(bad);
   }
 
   return (
@@ -481,7 +470,7 @@ function ImportDialog({ busy, onClose, onImport }: { busy: boolean; onClose: () 
           <button type="button" onClick={onClose} aria-label="Fechar"><X size={18} /></button>
         </div>
         <p className="text-[12px] text-muted-foreground">
-          Uma linha por produto, no formato <b>nome;preço;estoque</b>. Os produtos entram como <b>rascunho</b> (fora da loja) para você completar as informações.
+          Use as colunas <b>nome;preco;estoque</b>. Também aceitamos imagens, descrições e variações do CSV completo, incluindo textos com quebras de linha entre aspas. Até 200 produtos por lote, sempre como <b>rascunho</b> (fora da loja). Produtos já cadastrados não são alterados.
         </p>
         <div className="flex flex-wrap gap-2">
           <button type="button" onClick={() => downloadText("modelo-produtos.csv", "nome;preco;estoque\nExemplo de produto;99,90;50")} className="inline-flex items-center gap-1.5 rounded-lg border border-border px-3 py-2 text-[12px] font-bold">
@@ -489,14 +478,15 @@ function ImportDialog({ busy, onClose, onImport }: { busy: boolean; onClose: () 
           </button>
           <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-border px-3 py-2 text-[12px] font-bold">
             <FileUp size={13} /> Selecionar CSV
-            <input type="file" hidden accept=".csv,text/csv" onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; void pick(f); }} />
+            <input type="file" hidden disabled={busy} accept=".csv,text/csv" onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; void pick(f); }} />
           </label>
         </div>
         {rows && (
           <div className="space-y-2 rounded-lg bg-surface p-3 text-[12.5px]">
             <p>
-              <b>{rows.length}</b> produto(s) identificado(s){errors ? <> · <span className="text-destructive">{errors} linha(s) com erro ignorada(s)</span></> : null}
+              <b>{rows.length}</b> produto(s) identificado(s){errors.length ? <> · <span className="text-destructive">{errors.length} erro(s) para corrigir</span></> : null}
             </p>
+            {errors.length > 0 && <ul role="alert" className="max-h-24 overflow-y-auto text-destructive">{errors.slice(0, 5).map(error => <li key={error}>{error}</li>)}{errors.length > 5 && <li>… e mais {errors.length - 5}</li>}</ul>}
             <ul className="max-h-40 space-y-1 overflow-y-auto text-[11.5px] text-muted-foreground">
               {rows.slice(0, 20).map((r, i) => (
                 <li key={i} className="truncate">• {r.name} — {brl(r.price)}</li>
@@ -505,7 +495,7 @@ function ImportDialog({ busy, onClose, onImport }: { busy: boolean; onClose: () 
             </ul>
             <button
               type="button"
-              disabled={busy || rows.length === 0}
+              disabled={busy || rows.length === 0 || errors.length > 0}
               onClick={() => void onImport(rows)}
               className="inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-[12.5px] font-extrabold text-primary-foreground disabled:opacity-60"
             >

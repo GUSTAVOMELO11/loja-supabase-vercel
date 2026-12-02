@@ -787,7 +787,7 @@ const catalogSchema = z.looseObject({
   description_html: z.string().max(200_000).nullish(),
 });
 
-const detailsInput = z.object({
+export const detailsInput = z.object({
   store_id: z.string().uuid().optional(),
   id: z.string().uuid(),
   name: z.string().trim().min(2).max(160),
@@ -951,6 +951,20 @@ export const createBlankProduct = createServerFn({ method: "POST" })
       .single();
     if (error || !created) return { ok: false as const, error: "Não foi possível criar o produto." };
     return { ok: true as const, id: created.id as string, slug: created.slug as string };
+  });
+
+/** Full CSV imports stay in the authenticated admin bundle and always create drafts. */
+export const importCatalogProducts = createServerFn({ method: "POST" })
+  .middleware([requireAdminAuth])
+  .inputValidator((input: unknown) => z.object({
+    store_id: z.string().uuid(),
+    rows: z.array(z.record(z.string().max(80), z.string().max(200_000))).min(1).max(200),
+  }).refine(data => JSON.stringify(data.rows).length <= 3 * 1024 * 1024, "Lote maior que 3 MB.").parse(input))
+  .handler(async ({ data, context }) => {
+    await assertAdmin(context as never);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { importCatalogRows } = await import("@/lib/catalog-import.server");
+    return importCatalogRows(supabaseAdmin, data.store_id, data.rows, row => friendlyParse(detailsInput, row), process.env["SUPABASE_URL"]!);
   });
 
 /** Ajuste em massa: aplica mudança de preço (%) e/ou estoque/ativação a vários produtos de uma vez. */

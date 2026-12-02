@@ -12,34 +12,8 @@ export const CSV_TEMPLATE =
   'Juliana M.,29/09/2026,5,"Produto excelente, chegou rápido.",sim,https://site.com/avatar.jpg,https://site.com/foto1.jpg,https://site.com/foto2.jpg,,,,https://site.com/video.mp4,,,,,\n' +
   'Patricia L.,30/09/2026,"4,9","Gostei muito do produto. Recomendo!",true,,avaliacao_02_1.jpg,,,,,,,,,,\n';
 
-/** Parser CSV (RFC 4180): aspas, vírgulas, aspas duplas e quebras de linha dentro de aspas. Aceita ; como separador. */
-export function parseCsv(text: string): string[][] {
-  const src = text.replace(/^\uFEFF/, "");
-  const firstLine = src.split(/\r?\n/, 1)[0] ?? "";
-  const sep = (firstLine.match(/;/g)?.length ?? 0) > (firstLine.match(/,/g)?.length ?? 0) ? ";" : ",";
-  const rows: string[][] = [];
-  let row: string[] = [];
-  let cell = "";
-  let q = false;
-  for (let i = 0; i < src.length; i++) {
-    const c = src[i]!;
-    if (q) {
-      if (c === '"') {
-        if (src[i + 1] === '"') { cell += '"'; i++; } else q = false;
-      } else cell += c;
-    } else if (c === '"') q = true;
-    else if (c === sep) { row.push(cell); cell = ""; }
-    else if (c === "\n" || c === "\r") {
-      if (c === "\r" && src[i + 1] === "\n") i++;
-      row.push(cell); cell = "";
-      if (row.some((v) => v.trim())) rows.push(row);
-      row = [];
-    } else cell += c;
-  }
-  row.push(cell);
-  if (row.some((v) => v.trim())) rows.push(row);
-  return rows;
-}
+import { parseCsv } from "./csv";
+export { parseCsv } from "./csv";
 
 export type ImageRef = { kind: "url" | "file"; value: string };
 export type CsvRow = {
