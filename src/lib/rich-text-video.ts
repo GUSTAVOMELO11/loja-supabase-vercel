@@ -1,7 +1,12 @@
 /** HTML supported by the existing product description renderer and sanitizer. */
 export function richTextVideoHtml(input: string): string | null {
+  const value = input.trim();
+  // finalizeMediaUpload returns a same-origin media path, not an absolute URL.
+  if (/^\/api\/public\/media\/uploads\/[a-f0-9-]+\.(mp4|webm|mov)$/i.test(value)) {
+    return fileVideoHtml(value);
+  }
   let url: URL;
-  try { url = new URL(input.trim()); } catch { return null; }
+  try { url = new URL(value); } catch { return null; }
   if (url.protocol !== 'https:' || url.username || url.password) return null;
   const host = url.hostname.toLowerCase();
   const parts = url.pathname.split('/').filter(Boolean);
@@ -17,9 +22,13 @@ export function richTextVideoHtml(input: string): string | null {
     const hash = url.searchParams.get('h') ?? (parts[0] === 'video' ? undefined : parts[1]);
     if (hash && /^[a-z0-9]+$/i.test(hash)) embed += `?h=${hash}`;
   } else if (/\.(mp4|webm|mov)$/i.test(url.pathname)) {
-    return `<video src="${escapeAttribute(url.href)}" controls playsinline preload="none"></video><p><br></p>`;
+    return fileVideoHtml(url.href);
   } else return null;
   return `<iframe src="${embed}" width="560" height="315" loading="lazy" allow="fullscreen; picture-in-picture; encrypted-media" allowfullscreen title="Vídeo do produto"></iframe><p><br></p>`;
+}
+
+function fileVideoHtml(src: string) {
+  return `<video src="${escapeAttribute(src)}" controls playsinline preload="none"></video><p><br></p>`;
 }
 
 function escapeAttribute(value: string) {

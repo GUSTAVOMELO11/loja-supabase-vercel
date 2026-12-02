@@ -22,12 +22,12 @@ describe('product video dialog', () => {
   });
   it('uses the existing upload callback for a selected file and inserts its returned URL', async () => {
     const insert = vi.fn();
-    const upload = vi.fn(async (_file: File, apply: (url: string) => void) => { apply('https://example.com/upload.mp4'); });
+    const upload = vi.fn(async (_file: File, apply: (url: string) => void) => { apply('/api/public/media/uploads/12345678-1234-4234-8234-123456789abc.mp4'); });
     render(<RichTextVideoDialog upload={upload} onClose={vi.fn()} onClosed={vi.fn()} onInsert={insert} />);
     const file = new File(['video fixture'], 'costura.mp4', { type: 'video/mp4' });
     const input = screen.getByLabelText(/Enviar vídeo do dispositivo/);
     fireEvent.change(input, { target: { files: [file] } });
-    await waitFor(() => expect(insert).toHaveBeenCalledWith(expect.stringContaining('<video src="https://example.com/upload.mp4"')));
+    await waitFor(() => expect(insert).toHaveBeenCalledWith(expect.stringContaining('<video src="/api/public/media/uploads/12345678-1234-4234-8234-123456789abc.mp4"')));
     expect(upload).toHaveBeenCalledWith(file, expect.any(Function));
   });
 });
