@@ -1,5 +1,4 @@
 import { HexColorInput } from '@/components/admin/HexColorInput';
-import { GalleryBadgeProperties } from '@/components/admin/GalleryBadgeProperties';
 import { Slider } from '@/components/ui/slider';
 import type { HomeSettings } from '@/lib/product-types';
 import { GALLERY_THUMB_ACCENT, resolveGalleryCard, type GalleryCard } from '@/lib/product-gallery';
@@ -18,7 +17,7 @@ function Color({label, value, onChange}: {label: string; value: string; onChange
 }
 
 /** Painel "Galeria de imagens e vídeos": fotos vêm do cadastro; aqui só o card visual. */
-export function ProductGalleryProperties({home, setHome, product}: {home: HomeSettings; setHome: (patch: Partial<HomeSettings>) => void; product?: {id: string; name: string} | undefined}) {
+export function ProductGalleryProperties({home, setHome}: {home: HomeSettings; setHome: (patch: Partial<HomeSettings>) => void}) {
   const raw = home.product_gallery;
   const c = resolveGalleryCard(raw);
   const set = (patch: Partial<GalleryCard>) => setHome({product_gallery: {...(raw ?? {}), layout: 'thumbs', card: {...(raw?.card ?? {}), ...patch}}});
@@ -39,6 +38,5 @@ export function ProductGalleryProperties({home, setHome, product}: {home: HomeSe
         <Num label="Espessura da borda" value={c.border_width} min={0} max={6} onChange={v => set({border_width: v})}/>
         <Num label="Arredondamento dos cantos" value={c.radius} min={0} max={40} onChange={v => set({radius: v})}/>
     </section>
-    <GalleryBadgeProperties home={home} setHome={setHome} product={product}/>
   </div>;
 }

@@ -113,8 +113,6 @@ export type CreatorVideo = {
 };
 
 export type ProductSections = {
-  /** Selo Promocional da Galeria próprio deste produto (prioridade sobre o padrão da Página de produto). */
-  gallery_badge?: import('./gallery-badge').GalleryBadgeConfig | undefined;
   videos_subtitle?: string;
   videos_title?: string;
   videos_count?: string;

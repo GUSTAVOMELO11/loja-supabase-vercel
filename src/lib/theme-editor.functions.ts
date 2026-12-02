@@ -1,6 +1,5 @@
 import { removeRetiredProductSections } from './llp20-product-page';
 import { prepareStoreAssistance } from './service-assistance';
-import { keepStoreProductBadges } from './gallery-badge';
 import { createServerFn } from '@tanstack/react-start';
 import { cleanCollectionProducts } from '@/lib/collection-product-references';
 import { z } from 'zod';
@@ -110,13 +109,6 @@ export const publishEditorTheme=createServerFn({method:'POST'}).middleware([requ
   // Oferta adicional do Novo Checkout: só um produto desta loja.
   const {data:owned}=await supabaseAdmin.from('products').select('id').eq('store_id',data.store_id).eq('id',offerId).maybeSingle();
   if(!owned)throw new Error('O produto da oferta adicional não pertence a esta loja.');
- }
- const badgeIds=Object.keys(data.snapshot.home?.product_gallery?.product_badges??{});
- if(data.snapshot.home?.product_gallery?.product_badges&&badgeIds.length){
-  // Selo Promocional por produto: só produtos desta loja.
-  const {data:owned,error:badgeError}=await supabaseAdmin.from('products').select('id').eq('store_id',data.store_id).in('id',badgeIds);
-  if(badgeError)throw new Error('Não foi possível verificar os selos dos produtos.');
-  data.snapshot.home.product_gallery.product_badges=keepStoreProductBadges(data.snapshot.home.product_gallery.product_badges,(owned??[]).map(p=>p.id));
  }
  const pageIds=Object.keys(data.snapshot.home?.product_pages??{});
  if(data.snapshot.home?.product_pages&&pageIds.length){

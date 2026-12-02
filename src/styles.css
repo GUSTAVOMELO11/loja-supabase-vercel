@@ -1133,23 +1133,6 @@
   .product-title-offset .product-title-mt { margin-top: var(--mt-d, 16px); }
 }
 
-/* Selo Promocional da Galeria: camada fixa no canto inferior esquerdo do card. */
-.gallery-badge { position: absolute; z-index: 9; pointer-events: none; display: inline-flex; align-items: center; justify-content: center; white-space: nowrap; max-width: calc(100% - 24px); overflow: hidden; line-height: 1;
-  left: var(--gb-l-m); bottom: var(--gb-b-m); font-size: var(--gb-fs-m); height: var(--gb-h-m); width: var(--gb-w-m); text-transform: uppercase; }
-.gallery-badge-icon { display: inline-grid; place-items: center; flex-shrink: 0; }
-.gallery-badge-icon svg { width: var(--gb-is-m); height: var(--gb-is-m); }
-.gallery-badge-text { overflow: hidden; text-overflow: ellipsis; }
-.gallery-badge-icon.gb-pulse { animation: gb-pulse var(--gb-pd, 1.8s) ease-in-out infinite; will-change: transform; }
-@keyframes gb-pulse { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(var(--gb-ps, 1.12)); opacity: var(--gb-po, .85); box-shadow: 0 0 8px var(--gb-pg, transparent); } }
-@media (prefers-reduced-motion: reduce) { .gallery-badge-icon.gb-pulse { animation: none; } }
-.gallery-badge.gb-hide-m { display: none; }
-@media (min-width: 1024px) {
-  .gallery-badge { left: var(--gb-l-d); bottom: var(--gb-b-d); font-size: var(--gb-fs-d); height: var(--gb-h-d); width: var(--gb-w-d); }
-  .gallery-badge-icon svg { width: var(--gb-is-d); height: var(--gb-is-d); }
-  .gallery-badge.gb-hide-m { display: inline-flex; }
-  .gallery-badge.gb-hide-d { display: none; }
-}
-
 /* Shared administrative artwork; storefront and checkout never inherit it. */
 .admin-premium .admin-platform-mark { display: grid; place-items: center; flex-shrink: 0; width: 38px; height: 38px; padding: 3px; border: 1px solid #34151a; border-radius: 10px; background: #050505; }
 .admin-premium .admin-platform-mark img { display: block; width: 100%; height: 100%; object-fit: contain; }

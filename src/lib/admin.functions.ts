@@ -3,7 +3,6 @@ import { applyStorePalette } from './store-palette';
 import { prepareStoreInfoBadges } from './info-badges';
 import { prepareStoreAssistance } from './service-assistance';
 import { productBadgeSchema } from "@/lib/product-catalog";
-import { galleryBadgeSchema } from "@/lib/gallery-badge";
 import { assertStoreProducts, requireStoreId, storeScopeInput } from "@/lib/admin-store-scope";
 import { removeCollectionProduct } from "@/lib/collection-product-references";
 import { sanitizeCouponPromo } from "@/lib/coupon-promo";
@@ -627,7 +626,6 @@ const sectionsSchema = z
     }).partial().optional(),
     coupon_promo: z.unknown().optional().transform((v) => (v === undefined ? undefined : sanitizeCouponPromo(v))),
     economy_banner: economyBannerSchema,
-    gallery_badge: galleryBadgeSchema.nullish().transform((v) => v ?? undefined),
   })
   .extend(videosTitleSchema.shape)
   .nullish()

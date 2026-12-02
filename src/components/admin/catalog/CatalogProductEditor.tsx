@@ -1,7 +1,4 @@
 import { ProductBadgeChip, ProductBadges, PRODUCT_BADGE_ICON_LABELS } from "@/components/sn/ProductBadges";
-import { GalleryBadgeFields } from "@/components/admin/GalleryBadgeProperties";
-import { GalleryBadge } from "@/components/sn/GalleryBadge";
-import { resolveGalleryBadge } from "@/lib/gallery-badge";
 import { HexColorInput } from '@/components/admin/HexColorInput';
 import * as React from "react";
 import { useEffect, useState } from "react";
@@ -501,15 +498,6 @@ export function CatalogProductEditor({
             )}
           </Card>
 
-          <Card id="cpe-gallery-badge" title="Selo Promocional da Galeria" hint="Selo exclusivo deste produto, no canto inferior esquerdo da foto. Tem prioridade sobre o selo geral da Página de produto.">
-            <div className="space-y-4">
-              <div className="relative h-24 overflow-hidden rounded-lg border border-border bg-muted" aria-label="Pré-visualização do selo">
-                {(() => { const b = resolveGalleryBadge(d.sections.gallery_badge ?? undefined); return b ? <GalleryBadge badge={b} /> : <p className="grid h-full place-items-center text-xs text-muted-foreground">Selo desligado ou sem texto</p>; })()}
-              </div>
-              <GalleryBadgeFields raw={d.sections.gallery_badge ?? {}} onChange={(next) => set("sections", { ...d.sections, gallery_badge: next })} />
-              {d.sections.gallery_badge && <button type="button" className="rounded-md border border-border px-3 py-1.5 text-xs hover:bg-secondary" onClick={() => { const { gallery_badge: _g, ...rest } = d.sections; set("sections", rest); }}>Usar o selo geral da loja</button>}
-            </div>
-          </Card>
           <Card title="Vídeo do produto" hint="1 vídeo por produto. Aparece como bolinha em loop sobre a imagem, quando ativado no modelo da página.">
             {video.url ? (
               <div className="space-y-3">

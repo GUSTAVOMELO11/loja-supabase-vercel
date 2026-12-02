@@ -14,7 +14,6 @@ import { trackViewContent, useMetaPageView } from "@/lib/meta-pixel";
 import { ProductBadges } from "./ProductBadges";
 import type { Product, StoreSettings } from "@/lib/product-types";
 import { SnGallery } from "./SnGallery";
-import { pickGalleryBadge, resolveGalleryBadge } from "@/lib/gallery-badge";
 import { SnHeader } from "./SnHeader";
 import { ProductPurchaseBlock } from "./ProductPurchaseBlock";
 import { ProductPaymentOptions } from './ProductPaymentOptions';
@@ -156,7 +155,7 @@ function ProductPageContent({ product, store: inputStore, editorPreview = false,
 
       <main className="store-product-main mx-auto max-w-[1200px] pt-2 lg:grid lg:grid-cols-[1.2fr_1fr] lg:gap-12 lg:px-6 lg:pt-6">
         <div>
-          <div data-editor-section="gallery" className="px-4 lg:px-0"><SnGallery media={product.media} imageSelection={galleryImage} title={product.name} card={galleryCard} thumbs={{ accent: galleryCfg?.thumb_accent ?? GALLERY_THUMB_ACCENT, border: galleryLook.border_color }} badge={resolveGalleryBadge(pickGalleryBadge(galleryCfg?.badge, galleryCfg?.product_badges, product.id, product.sections?.gallery_badge))} /></div>
+          <div data-editor-section="gallery" className="px-4 lg:px-0"><SnGallery media={product.media} imageSelection={galleryImage} title={product.name} card={galleryCard} thumbs={{ accent: galleryCfg?.thumb_accent ?? GALLERY_THUMB_ACCENT, border: galleryLook.border_color }} /></div>
         </div>
 
         <section className={`px-4 lg:px-0 ${titleOffset.custom ? "product-title-offset" : "pt-6 lg:pt-14"}`} style={offsetVars}>

@@ -3,7 +3,6 @@
  * A galeria com miniaturas é o único modelo. Arquivo seguro para navegador e servidor.
  */
 import { z } from 'zod';
-import { galleryBadgeSchema, productBadgesSchema } from './gallery-badge';
 
 const hex = z.string().regex(/^#[0-9a-f]{6}$/i);
 const int = (min: number, max: number) => z.number().int().min(min).max(max);
@@ -20,9 +19,6 @@ export const productGallerySchema = z.object({
   /** Saved retired model values normalize to the sole supported presentation. */
   layout: z.literal('thumbs').catch('thumbs').optional(),
   thumb_accent: hex.optional(),
-  /** Selo Promocional (todos os produtos) e selos próprios por produto. */
-  badge: galleryBadgeSchema.optional(),
-  product_badges: productBadgesSchema.optional(),
 });
 
 export type ProductGalleryConfig = z.infer<typeof productGallerySchema>;

@@ -26,9 +26,11 @@ describe('card da Galeria de imagens', () => {
   });
 
   it('modelo com miniaturas sempre usa o card com os mesmos controles', () => {
-    const old = productGallerySchema.parse({ layout: 'classic', card: { enabled: false, radius: 20 } });
+    const old = productGallerySchema.parse({ layout: 'classic', card: { enabled: false, radius: 20 }, badge: { enabled: true, text: 'Antigo' }, product_badges: { old: { text: 'Antigo' } } });
     expect(galleryCardStyle(resolveGalleryCard(old)).borderRadius).toBe(20);
     expect(old.card).not.toHaveProperty('enabled');
+    expect(old).not.toHaveProperty('badge');
+    expect(old).not.toHaveProperty('product_badges');
   });
 
   it('rejeita valores fora dos limites', () => {

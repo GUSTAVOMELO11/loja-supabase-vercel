@@ -4,8 +4,6 @@ import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react"
 import { GalleryVideo } from "@/components/product/GalleryVideo";
 import { imageSrcSet, sizedImage } from "@/lib/media-url";
 import type { Media } from "@/lib/product-types";
-import type { GalleryBadge as Badge } from "@/lib/gallery-badge";
-import { GalleryBadge } from "./GalleryBadge";
 import { GALLERY_CARD_DEFAULTS, GALLERY_THUMB_ACCENT, galleryCardStyle } from "@/lib/product-gallery";
 
 type Thumbs = { accent: string; border: string };
@@ -13,7 +11,7 @@ type Thumbs = { accent: string; border: string };
 /**
  * Galeria de fotos e vídeos com deslize, setas, contador e miniaturas.
  */
-export function SnGallery({ media: sourceMedia, imageSelection, title, card = galleryCardStyle(GALLERY_CARD_DEFAULTS), thumbs = { accent: GALLERY_THUMB_ACCENT, border: GALLERY_CARD_DEFAULTS.border_color }, badge = null }: { media: Media[]; imageSelection?: { url: string } | undefined; title: string; card?: CSSProperties | null; thumbs?: Thumbs; badge?: Badge | null }) {
+export function SnGallery({ media: sourceMedia, imageSelection, title, card = galleryCardStyle(GALLERY_CARD_DEFAULTS), thumbs = { accent: GALLERY_THUMB_ACCENT, border: GALLERY_CARD_DEFAULTS.border_color } }: { media: Media[]; imageSelection?: { url: string } | undefined; title: string; card?: CSSProperties | null; thumbs?: Thumbs }) {
   const activeImage = imageSelection?.url;
   const rail = useRef<HTMLDivElement>(null);
   const strip = useRef<HTMLDivElement>(null);
@@ -84,14 +82,11 @@ export function SnGallery({ media: sourceMedia, imageSelection, title, card = ga
       </div>
   );
 
-  const badgeEl = badge ? <GalleryBadge badge={badge} /> : null;
-
     const arrow = "absolute top-1/2 z-10 grid size-10 -translate-y-1/2 place-items-center rounded-full border border-sn-line bg-card text-sn-ink shadow-md transition-opacity hover:opacity-90 disabled:opacity-35 lg:size-11";
     return (
       <div data-gallery-model="thumbs">
         <div data-gallery-card="" className="relative overflow-hidden p-1 lg:p-2" style={card ?? undefined}>
           {railEl}
-          {badgeEl}
           {many && (
             <>
               <span data-gallery-counter className="absolute right-3 top-3 z-10 rounded-full bg-sn-ink/55 px-2.5 py-1 text-[12px] font-semibold leading-none text-card lg:right-4 lg:top-4" aria-live="polite">

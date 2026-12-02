@@ -33,8 +33,9 @@
   min-width: 0;
   height: 28px;
   padding: 2px;
-  border: 0;
-  background: transparent;
+  border: 1px solid #e5e7eb;
+  border-radius: 3px;
+  background: #fff;
   overflow: hidden;
 }
 .product-payment-brand > svg:not(.shrink-0), .product-payment-brand > img { display: block; width: 100%; height: 100%; object-fit: contain; }
