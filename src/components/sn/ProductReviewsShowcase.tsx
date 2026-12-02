@@ -184,10 +184,10 @@ export function ProductReviewsShowcase({ product, config, preview = false, store
         <button type="button" className="reference-review-write" onClick={() => setWriting(true)}>Escrever uma avaliação</button>
         <select aria-label="Filtrar avaliações" value={filter} onChange={e => setFilter(e.target.value as ReviewFilter)}><option value="all">Todas</option><option value="media">Com fotos e vídeos</option>{[5, 4, 3, 2, 1].map(n => <option key={n} value={n}>{n} {n === 1 ? 'estrela' : 'estrelas'}</option>)}</select>
       </div>
-      {!error && (loading || !current) && <p className="reference-reviews-status" role="status">Carregando avaliações…</p>}
-      {error && <p className="reference-reviews-status" role="alert">{error} <button type="button" onClick={() => filter !== 'all' && !current ? setRetry(n => n + 1) : void loadMore()}>Tentar novamente</button></p>}
+      {!error && !cards.length && (loading || !current) && <p className="reference-reviews-status" role="status">Carregando avaliações…</p>}
       {cards.length > 0 && <div className="reference-reviews-columns" style={{ gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` }}>{reviewColumns(cards, columns).map((lane, column) => <div key={column} className="reference-reviews-lane">{lane.map((review, index) => <ReviewCard key={`${product.id}-${column}-${review.name}-${index}`} review={review} onOpen={(items, start) => { if (!preview) setViewer({ items, index: start }); }} />)}</div>)}</div>}
       {!loading && current && !cards.length && !error && <p className="reference-reviews-status">{total ? 'Nenhuma avaliação neste filtro.' : 'Este produto ainda não tem avaliações. Seja o primeiro a avaliar.'}</p>}
+      {error && <p className="reference-reviews-status" role="alert">{error} <button type="button" onClick={() => filter !== 'all' && !current ? setRetry(n => n + 1) : void loadMore()}>Tentar novamente</button></p>}
       {current && shown < filteredTotal && <button type="button" className="reference-review-more" disabled={loading} onClick={() => void loadMore()}>{loading ? 'Carregando…' : 'Ver mais avaliações'}</button>}
     </div>
     {viewer && typeof document !== 'undefined' && createPortal(<MediaViewer items={viewer.items} start={viewer.index} onClose={closeViewer} background={colors.viewer} />, document.body)}
