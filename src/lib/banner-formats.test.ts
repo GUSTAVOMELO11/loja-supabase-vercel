@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { BANNER_FORMATS, bannersForDevice, matchesBannerFormat, resolveBannerImages } from "./banner-formats";
+import { BANNER_FORMATS, bannerConnectionOrigin, bannersForDevice, matchesBannerFormat, resolveBannerImages } from "./banner-formats";
 
 describe("Mobile banner recommendations", () => {
   it("uses the requested 353 by 461 reference", () => {
@@ -21,6 +21,12 @@ describe("Mobile banner recommendations", () => {
 });
 
 describe("Independent desktop and mobile banners", () => {
+  it('connects only to the common initial image origin, without signed query strings', () => {
+    expect(bannerConnectionOrigin([{ image: 'https://images.example/desktop.webp?token=public-image', mobile_image: 'https://images.example/mobile.webp?token=public-image' }])).toBe('https://images.example');
+    expect(bannerConnectionOrigin([{ image: 'https://desktop.example/a.webp', mobile_image: 'https://mobile.example/b.webp' }])).toBeUndefined();
+    expect(bannerConnectionOrigin([{ image: '/local.webp' }])).toBeUndefined();
+    expect(bannerConnectionOrigin([])).toBeUndefined();
+  });
   it("rotates only slides with an image for the selected device, preserving order", () => {
     const desktop = { image: 'desktop.jpg' }, mobile = { image: '', mobile_image: 'mobile.jpg' }, both = { image: 'both.jpg', mobile_image: 'both-mobile.jpg' };
     expect(bannersForDevice([desktop, mobile, both], 'mobile')).toEqual([mobile, both]);

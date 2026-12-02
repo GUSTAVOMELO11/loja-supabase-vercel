@@ -27,3 +27,18 @@ export function resolveBannerImages(banner: HomeBanner) {
 export function bannersForDevice(banners: HomeBanner[], device: 'mobile' | 'desktop'): HomeBanner[] {
   return banners.filter(banner => !!resolveBannerImages(banner)[device]);
 }
+
+/** Hint only a shared HTTPS origin of the initial visible device images.
+ * Different/local device origins stay on their normal loading path. */
+export function bannerConnectionOrigin(banners: HomeBanner[]): string | undefined {
+  const urls = (['mobile', 'desktop'] as const).map(device => {
+    const first = bannersForDevice(banners, device)[0];
+    return first ? resolveBannerImages(first)[device] : '';
+  }).filter(Boolean);
+  if (!urls.length) return undefined;
+  try {
+    const parsed = urls.map(url => new URL(url));
+    const origins = new Set(parsed.map(url => url.origin));
+    return parsed.every(url => url.protocol === 'https:') && origins.size === 1 ? parsed[0]!.origin : undefined;
+  } catch { return undefined; }
+}

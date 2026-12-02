@@ -10,7 +10,7 @@ import { useEffect, useState } from "react";
 
 import { StoreFooter } from "@/components/store/StoreFooter";
 import type { HomeBanner, HomeSettings, Product, StoreSettings } from "@/lib/product-types";
-import { BANNER_FORMATS, bannersForDevice, resolveBannerImages } from "@/lib/banner-formats";
+import { BANNER_FORMATS, bannerConnectionOrigin, bannersForDevice, resolveBannerImages } from "@/lib/banner-formats";
 import { Button } from "@/components/ui/button";
 import { orderedHomeIds, homeSectionVisible, collectionPath, collectionCardMetrics } from "@/lib/home-sections";
 import { HomeCollectionSection } from "./HomeCollectionSection";
@@ -82,9 +82,11 @@ export function SnHome({ store: inputStore, products, bannerDevice, preview = fa
     '--hb-bottom-m': `${home.banner_layout?.mobile?.bottom ?? 0}px`, '--hb-bottom-d': `${home.banner_layout?.desktop?.bottom ?? 0}px`,
   } as React.CSSProperties;
   const banners = (home.banners ?? (store.banner_url ? [{ image: store.banner_url, link: store.banner_link ?? undefined }] : [])).filter(b => { const i = resolveBannerImages(b); return i.desktop || i.mobile; });
+  const bannerOrigin = !preview && sectionIds[0] === 'home-banner' ? bannerConnectionOrigin(banners) : undefined;
 
   return (
     <div className="min-h-screen bg-background font-sn-body text-sn-ink" data-store-typography="" data-store-palette={store.home?.palette_version} style={storePaletteVars(store)}>
+      {bannerOrigin && <link rel="preconnect" href={bannerOrigin} />}
       <StoreTypography typography={home.typography} checkout={home.new_checkout} />
       <SnHeader store={store} {...(cleanCart ? { onCart: openSideCart } : {})} />
       {cleanCart && <SideCartHost store={store} config={store.home?.cart_drawer} />}
