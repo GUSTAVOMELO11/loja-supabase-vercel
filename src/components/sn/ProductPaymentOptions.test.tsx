@@ -15,6 +15,9 @@ describe('one default payment dialog in every purchase model', () => {
     const onBuy = vi.fn(), onCart = vi.fn();
     const style = { buy_show: true, cart_show: true };
     render(<Component product={product} store={store} config={_name === 'Vision' ? { vision: style } : style} qty={1} setQty={vi.fn()} onBuy={onBuy} onCart={onCart} ctaRef={null} />);
+    const brands = screen.getByRole('region', { name: 'Formas de pagamento' });
+    expect(within(brands).getAllByRole('img')[0]).toHaveAccessibleName('Pix');
+    expect(screen.getByRole('button', { name: 'Finalizar compra' }).compareDocumentPosition(brands) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     const trigger = screen.getByRole('button', { name: 'Opções de pagamento' });
     fireEvent.click(trigger);
     const dialog = await screen.findByRole('dialog', { name: 'FORMAS DE PAGAMENTO' });
@@ -35,6 +38,7 @@ describe('one default payment dialog in every purchase model', () => {
     const style = { methods_show: false };
     render(<Component product={product} store={store} config={_name === 'Vision' ? { vision: style } : style} qty={1} setQty={vi.fn()} onBuy={vi.fn()} onCart={vi.fn()} ctaRef={null} />);
     expect(screen.queryByRole('button', { name: 'Opções de pagamento' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: 'Formas de pagamento' })).not.toBeInTheDocument();
   });
 
   it.each([false, true])('Vision retains variant/cart selection when inline choices were hidden: %s', async hidden => {

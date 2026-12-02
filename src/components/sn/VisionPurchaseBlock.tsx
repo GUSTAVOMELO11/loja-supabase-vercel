@@ -15,6 +15,7 @@ import { BenefitIcon } from "./BenefitIcon";
 import { useBenefitTextFit } from "./useBenefitTextFit";
 import { PixIcon } from "./PixIcon";
 import { ProductPaymentOptions } from './ProductPaymentOptions';
+import { ProductPaymentBrands } from './ProductPaymentBrands';
 
 type Props = {
   revealVariants?: boolean;
@@ -266,6 +267,7 @@ export function VisionPurchaseBlock({ product, store, config, qty, setQty, onBuy
         );
       }))}
 
+      <div className="w-full">
       <div ref={ctaRef} className="flex w-full flex-col" style={{ gap: Math.max(8, Math.round(c.gap * 0.6)) }}>
         {notice && (
           <div data-stock-notice className="w-full">
@@ -309,6 +311,8 @@ export function VisionPurchaseBlock({ product, store, config, qty, setQty, onBuy
             {c.buy_text}
           </button>
         )}
+      </div>
+      {(c.buy_show || c.cart_show) && <ProductPaymentBrands pay={pay} visible={c.methods_show && store.home?.product_payment_options?.enabled !== false} />}
       </div>
 
     </div>

@@ -8,6 +8,7 @@ import { buttonRadius, installmentSummary, pixCardWidth, pixOffer, resolvePurcha
 import type { Product, StoreSettings } from "@/lib/product-types";
 import { PixIcon } from "./PixIcon";
 import { ProductPaymentOptions } from './ProductPaymentOptions';
+import { ProductPaymentBrands } from './ProductPaymentBrands';
 
 type Props = {
   product: Product;
@@ -100,6 +101,7 @@ export function ProductPurchaseBlock({ product, store, config, qty, setQty, onBu
         </div>
       )}
 
+      <div className="w-full">
       <div ref={ctaRef} className="flex w-full flex-col" style={{ gap: Math.max(10, Math.round(c.gap * 0.75)) }}>
         <div className={`flex w-full items-stretch gap-3 ${center && c.cart_width === "auto" ? "justify-center" : ""}`}>
           <div
@@ -133,6 +135,8 @@ export function ProductPurchaseBlock({ product, store, config, qty, setQty, onBu
             {c.buy_text}
           </button>
         )}
+      </div>
+      {(c.buy_show || c.cart_show) && <ProductPaymentBrands pay={pay} visible={c.methods_show && store.home?.product_payment_options?.enabled !== false} />}
       </div>
 
     </div>
