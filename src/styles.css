@@ -1119,6 +1119,8 @@ h3[data-rich-heading="true"] { --rich-heading-size: 1.25rem; }
 .announcement-ticker.tk-animate .ticker-track { animation: tk-scroll var(--tk-dur-m) linear infinite; will-change: transform; }
 .announcement-ticker.tk-ltr .ticker-track { animation-direction: reverse; }
 .announcement-ticker.tk-paused .ticker-track { animation-play-state: paused; }
+.announcement-ticker.tk-animate:not([data-motion-ready="true"]) .ticker-track,
+.home-marquee.hm-animate:not([data-motion-ready="true"]) .hm-track { animation-play-state: paused; }
 .announcement-ticker.tk-static .ticker-track { width: 100%; justify-content: center; overflow: hidden; }
 .announcement-ticker .ticker-group { display: flex; flex-shrink: 0; align-items: center; margin: 0; padding: 0; list-style: none; white-space: nowrap; }
 .announcement-ticker .ticker-item { display: inline-flex; align-items: center; }

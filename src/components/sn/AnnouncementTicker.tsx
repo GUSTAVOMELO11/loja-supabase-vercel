@@ -1,7 +1,8 @@
-import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import type { CSSProperties } from 'react';
 import { BadgeCheck, Clock, CreditCard, Flame, Gift, Headset, Heart, Lock, Package, Percent, Shield, ShoppingCart, Sparkles, Star, Tag, Truck, Zap, type LucideIcon } from 'lucide-react';
 import { findFontFamily, findFontOption } from '@/lib/store-fonts';
 import { resolveTicker, tickerDuration, tickerRepeats, visibleTickerMessages, type TickerConfig, type TickerIcon, type TickerMessage } from '@/lib/announcement-ticker';
+import { useTickerWidth } from '@/lib/use-ticker-width';
 
 const ICONS: Record<Exclude<TickerIcon, 'pix'>, LucideIcon> = { truck: Truck, gift: Gift, star: Star, shield: Shield, lock: Lock, cart: ShoppingCart, tag: Tag, zap: Zap, flame: Flame, heart: Heart, percent: Percent, 'credit-card': CreditCard, package: Package, clock: Clock, sparkles: Sparkles, 'badge-check': BadgeCheck, headset: Headset };
 function PixIcon({ size }: { size: number }) {
@@ -32,15 +33,9 @@ function Item({ m, c }: { m: TickerMessage; c: TickerConfig }) {
 /** Faixa animada acima do cabeçalho. Animação em CSS (transform), dois grupos idênticos para laço contínuo. */
 export function AnnouncementTicker({ config }: { config: Partial<TickerConfig> | undefined }) {
   const c = resolveTicker(config);
-  const group = useRef<HTMLUListElement>(null);
-  const [width, setWidth] = useState(0);
   const messages = c ? visibleTickerMessages(c) : [];
   const key = JSON.stringify(c ? [messages, c.gap, c.icon_size, c.mobile.font_size, c.desktop.font_size, c.font, c.font_weight, c.letter_spacing, c.separator, c.separator_size] : null);
-  useEffect(() => {
-    const el = group.current; if (!el) return;
-    const measure = () => setWidth(el.scrollWidth);
-    measure(); const ro = new ResizeObserver(measure); ro.observe(el); return () => ro.disconnect();
-  }, [key]);
+  const { group, width } = useTickerWidth(key);
   if (!c || !messages.length || (!c.mobile.enabled && !c.desktop.enabled)) return null;
   const family = findFontFamily(findFontOption(c.font).family);
   const repeats = tickerRepeats(messages.length);
@@ -52,11 +47,11 @@ export function AnnouncementTicker({ config }: { config: Partial<TickerConfig> |
     '--tk-sep-size': `${c.separator_size}px`, '--tk-sep-gap': `${c.separator_gap}px`,
     '--tk-align': c.align === 'top' ? 'flex-start' : c.align === 'bottom' ? 'flex-end' : 'center',
     '--tk-h-m': `${c.mobile.height}px`, '--tk-h-d': `${c.desktop.height}px`, '--tk-fs-m': `${c.mobile.font_size}px`, '--tk-fs-d': `${c.desktop.font_size}px`,
-    '--tk-dur-m': `${tickerDuration(width || 800, c.mobile.speed)}s`, '--tk-dur-d': `${tickerDuration(width || 800, c.desktop.speed)}s`,
+    '--tk-dur-m': `${tickerDuration(width, c.mobile.speed)}s`, '--tk-dur-d': `${tickerDuration(width, c.desktop.speed)}s`,
     ...(family ? { fontFamily: family.stack } : {}),
   } as CSSProperties;
   const cls = ['announcement-ticker', c.mobile.enabled ? '' : 'tk-hide-m', c.desktop.enabled ? '' : 'tk-hide-d', c.uppercase ? 'tk-upper' : '', c.animate ? 'tk-animate' : 'tk-static', c.paused ? 'tk-paused' : '', c.direction === 'ltr' ? 'tk-ltr' : '', c.fx_icon_glow ? 'tk-fx-icons' : '', c.fx_sep_glow ? 'tk-fx-sep' : '', c.fx_text_glow ? 'tk-fx-text' : ''].filter(Boolean).join(' ');
-  return <div className={cls} style={style} role="region" aria-label="Avisos da loja" data-editor-section="header-ticker">
+  return <div className={cls} style={style} role="region" aria-label="Avisos da loja" data-editor-section="header-ticker" data-motion-ready={width > 0 ? 'true' : undefined}>
     {family && <link rel="stylesheet" href={`https://fonts.googleapis.com/css2?family=${family.google}&display=swap`} />}
     <div className="ticker-track">
       <ul ref={group} className="ticker-group">{list.map((m, i) => <Item key={`${m.id}-${i}`} m={m} c={c} />)}</ul>

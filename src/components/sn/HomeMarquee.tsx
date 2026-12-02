@@ -1,9 +1,10 @@
-import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import type { CSSProperties } from 'react';
 import { findFontFamily, findFontOption } from '@/lib/store-fonts';
 import { tickerDuration, tickerRepeats } from '@/lib/announcement-ticker';
 import { resolveMarqueeLook, resolveMarqueeSpacing, visibleMarqueeItems, type MarqueeItem, type MarqueeLook } from '@/lib/home-marquee';
 import { TickerGlyph } from '@/components/sn/AnnouncementTicker';
 import type { HomeSettings } from '@/lib/product-types';
+import { useTickerWidth } from '@/lib/use-ticker-width';
 
 const SEPARATORS = { none: '', dot: '•', bar: '|', star: '★', diamond: '◆', glow: '●', circle: '○' } as const;
 
@@ -30,15 +31,9 @@ export function HomeMarquee({ home, bg, text }: { home: Pick<HomeSettings, 'marq
   const c = resolveMarqueeLook(home);
   const spacing = resolveMarqueeSpacing(home);
   const spacingStyle = { '--hm-top-m': `${spacing.mobile}px`, '--hm-top-d': `${spacing.desktop}px` } as CSSProperties;
-  const group = useRef<HTMLUListElement>(null);
-  const [width, setWidth] = useState(0);
   const items = c ? visibleMarqueeItems(c) : [];
   const key = JSON.stringify(c ? [items, c.gap, c.mobile.font_size, c.desktop.font_size, c.font, c.font_weight, c.letter_spacing, c.separator, c.separator_size] : null);
-  useEffect(() => {
-    const el = group.current; if (!el) return;
-    const measure = () => setWidth(el.scrollWidth);
-    measure(); const ro = new ResizeObserver(measure); ro.observe(el); return () => ro.disconnect();
-  }, [key]);
+  const { group, width } = useTickerWidth(key);
   if (!c) {
     const legacy = (home.marquee_items ?? []).filter(t => t.trim());
     if (!legacy.length) return null;
@@ -68,11 +63,11 @@ export function HomeMarquee({ home, bg, text }: { home: Pick<HomeSettings, 'marq
     '--hm-fs-m': `${c.mobile.font_size}px`, '--hm-fs-d': `${c.desktop.font_size}px`,
     '--hm-is-m': `${c.mobile.icon_size}px`, '--hm-is-d': `${c.desktop.icon_size}px`,
     '--hm-px-m': `${c.mobile.padding_x}px`, '--hm-px-d': `${c.desktop.padding_x}px`,
-    '--hm-dur-m': `${tickerDuration(width || 800, c.mobile.speed)}s`, '--hm-dur-d': `${tickerDuration(width || 800, c.desktop.speed)}s`,
+    '--hm-dur-m': `${tickerDuration(width, c.mobile.speed)}s`, '--hm-dur-d': `${tickerDuration(width, c.desktop.speed)}s`,
     ...(family ? { fontFamily: family.stack } : {}),
   } as CSSProperties;
   const cls = ['home-marquee home-marquee-spacing', c.mobile.enabled ? '' : 'hm-hide-m', c.desktop.enabled ? '' : 'hm-hide-d', c.uppercase ? 'hm-upper' : '', c.animate ? 'hm-animate' : 'hm-static', c.paused ? 'hm-paused' : '', c.direction === 'ltr' ? 'hm-ltr' : '', c.fx_icon_glow ? 'hm-fx-icons' : '', c.fx_sep_glow ? 'hm-fx-sep' : '', c.fx_text_shadow ? 'hm-fx-text' : ''].filter(Boolean).join(' ');
-  return <section data-editor-section="home-marquee" className={cls} style={style} role="region" aria-label="Avisos promocionais">
+  return <section data-editor-section="home-marquee" className={cls} style={style} role="region" aria-label="Avisos promocionais" data-motion-ready={width > 0 ? 'true' : undefined}>
     {family && <link rel="stylesheet" href={`https://fonts.googleapis.com/css2?family=${family.google}&display=swap`} />}
     <div className="hm-track">
       <ul ref={group} className="hm-group">{list.map((m, i) => <Item key={`${m.id}-${i}`} m={m} c={c} />)}</ul>
