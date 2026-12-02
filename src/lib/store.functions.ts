@@ -5,7 +5,7 @@ import { applyStorePalette } from './store-palette';
 import { prepareStoreInfoBadges } from './info-badges';
 import { prepareStoreAssistance } from './service-assistance';
 import { removeRetiredProductSections } from './llp20-product-page';
-import { REVIEW_SORTS, distributionOf, sortReviews, type ReviewSort } from "./product-reviews-gallery";
+import { REVIEW_SORTS, REVIEW_FILTERS, distributionOf, filterReviews, sortReviews, type ReviewSort, type ReviewFilter } from "./product-reviews";
 import { stableMediaUrl } from "@/lib/media-url";
 import { createServerFn } from "@tanstack/react-start";
 import { createClient } from "@supabase/supabase-js";
@@ -183,11 +183,12 @@ function trimReviews(p: Product): Product {
 
 /** Próximas avaliações visíveis (botão "Ver mais"); lê sempre do banco, então edições do painel valem na hora. */
 export const getMoreReviews = createServerFn({ method: "GET" })
-  .inputValidator((d: { slug: string; offset: number; limit: number; sort?: ReviewSort }) => z.object({ slug: z.string().min(1), offset: z.number().int().min(0), limit: z.number().int().min(1).max(20), sort: z.enum(REVIEW_SORTS).optional() }).parse(d))
+  .inputValidator((d: { slug: string; offset: number; limit: number; sort?: ReviewSort; filter?: ReviewFilter }) => z.object({ slug: z.string().min(1), offset: z.number().int().min(0), limit: z.number().int().min(1).max(20), sort: z.enum(REVIEW_SORTS).optional(), filter: z.enum(REVIEW_FILTERS).optional() }).parse(d))
   .handler(async ({ data }) => {
     const { data: row } = await publicClient().from("products").select("reviews").eq("slug", data.slug).eq("active", true).maybeSingle();
     const all = sortReviews((Array.isArray(row?.reviews) ? (row!.reviews as Product["reviews"]) : []).filter((r) => r && !r.hidden), data.sort ?? "default");
-    return { reviews: all.slice(data.offset, data.offset + data.limit), total: all.length };
+    const filtered = filterReviews(all, data.filter ?? "all");
+    return { reviews: filtered.slice(data.offset, data.offset + data.limit), total: filtered.length };
   });
 
 export const getFeaturedProduct = createServerFn({ method: "GET" }).handler(async () => {

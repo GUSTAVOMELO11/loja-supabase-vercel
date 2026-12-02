@@ -1,49 +1,49 @@
-import { sizedImage } from "@/lib/media-url";
-import { useEffect, useState } from "react";
-import { ChevronLeft, ChevronRight, X } from "lucide-react";
+import { sizedImage } from '@/lib/media-url';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { ChevronLeft, ChevronRight, X } from 'lucide-react';
+import './review-media-viewer.css';
 
-export type ViewerItem = { type: "image" | "video"; url: string };
+export type ViewerItem = { type: 'image' | 'video'; url: string };
 
-/** Visualizador em tela cheia (portal no body: fica acima de tudo, sem ser cortado pela página). */
-export function MediaViewer({ items, start, onClose }: { items: ViewerItem[]; start: number; onClose: () => void }) {
-  const [i, setI] = useState(start);
-  const item = items[i];
-  const go = (d: number) => setI((n) => (n + d + items.length) % items.length);
+/** Full-screen review media; only the selected original is requested after opening. */
+export function MediaViewer({ items, start, onClose, background = '#000000' }: { items: ViewerItem[]; start: number; onClose: () => void; background?: string }) {
+  const [index, setIndex] = useState(Math.max(0, Math.min(items.length - 1, start)));
+  const root = useRef<HTMLDivElement>(null);
+  const close = useRef<HTMLButtonElement>(null);
+  const touch = useRef<number | null>(null);
+  const item = items[index];
+  const go = (direction: number) => setIndex(n => (n + direction + items.length) % items.length);
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
-      if (e.key === "ArrowRight") go(1);
-      if (e.key === "ArrowLeft") go(-1);
+    const previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const overflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    close.current?.focus();
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); onClose(); }
+      if (event.key === 'ArrowRight') { event.preventDefault(); setIndex(n => (n + 1) % items.length); }
+      if (event.key === 'ArrowLeft') { event.preventDefault(); setIndex(n => (n - 1 + items.length) % items.length); }
+      if (event.key === 'Tab') {
+        const buttons = Array.from(root.current?.querySelectorAll<HTMLElement>('button, video[controls]') ?? []);
+        const first = buttons[0], last = buttons.at(-1);
+        if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last?.focus(); }
+        if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first?.focus(); }
+      }
     };
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    window.addEventListener("keydown", onKey);
-    return () => {
-      document.body.style.overflow = prev;
-      window.removeEventListener("keydown", onKey);
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+    window.addEventListener('keydown', onKey, true);
+    return () => { document.body.style.overflow = overflow; window.removeEventListener('keydown', onKey, true); if (previousFocus?.isConnected) previousFocus.focus(); };
+  }, [items.length, onClose]);
   if (!item) return null;
-  return (
-    <div role="dialog" aria-modal="true" onClick={onClose} className="fixed inset-0 z-[9999] flex flex-col items-center justify-center bg-foreground/90 p-3">
-      <div onClick={(e) => e.stopPropagation()} className="flex w-full max-w-[520px] items-center justify-center">
-        {item.type === "image" ? (
-          <img key={item.url} src={sizedImage(item.url, 1080)} alt={`Mídia ${i + 1} de ${items.length}`} className="block max-h-[80vh] max-w-full rounded-2xl object-contain" />
-        ) : (
-          <video key={item.url} src={item.url} controls autoPlay playsInline preload="auto" className="block h-auto max-h-[80vh] w-full rounded-2xl bg-foreground object-contain" />
-        )}
-      </div>
-      {items.length > 1 && (
-        <div onClick={(e) => e.stopPropagation()} className="mt-3 flex items-center gap-4 text-background">
-          <button type="button" onClick={() => go(-1)} aria-label="Anterior" className="grid size-10 place-items-center rounded-full bg-background/15"><ChevronLeft size={22} /></button>
-          <span className="text-[13px] font-semibold tabular-nums">{i + 1} de {items.length}</span>
-          <button type="button" onClick={() => go(1)} aria-label="Próxima" className="grid size-10 place-items-center rounded-full bg-background/15"><ChevronRight size={22} /></button>
-        </div>
-      )}
-      <button type="button" onClick={onClose} aria-label="Fechar" className="absolute right-4 top-4 grid size-10 place-items-center rounded-full bg-background/15 text-background">
-        <X size={22} />
-      </button>
+  return <div ref={root} role="dialog" aria-modal="true" aria-label="Fotos e vídeos da avaliação" className="review-media-viewer" style={{ '--review-viewer-bg': background } as CSSProperties} onClick={onClose}
+    onTouchStart={event => { if (item.type === 'image') touch.current = event.touches[0]?.clientX ?? null; }}
+    onTouchEnd={event => { const x = event.changedTouches[0]?.clientX; if (touch.current !== null && x !== undefined && Math.abs(x - touch.current) > 40) go(x < touch.current ? 1 : -1); touch.current = null; }}>
+    <div className="review-media-viewer-content" onClick={event => event.stopPropagation()}>
+      {item.type === 'image' ? <img key={item.url} src={sizedImage(item.url, 1400)} alt={`Mídia ${index + 1} de ${items.length}`} /> : <video key={item.url} src={item.url} controls autoPlay playsInline preload="none" />}
     </div>
-  );
+    <button ref={close} type="button" onClick={onClose} aria-label="Fechar" className="review-media-viewer-close"><X size={36} strokeWidth={2.5} /></button>
+    {items.length > 1 && <>
+      <button type="button" onClick={event => { event.stopPropagation(); go(-1); }} aria-label="Anterior" className="review-media-viewer-nav" data-direction="previous"><ChevronLeft size={24} /></button>
+      <button type="button" onClick={event => { event.stopPropagation(); go(1); }} aria-label="Próxima" className="review-media-viewer-nav" data-direction="next"><ChevronRight size={24} /></button>
+      <span className="review-media-viewer-count" aria-live="polite">{index + 1}/{items.length}</span>
+    </>}
+  </div>;
 }

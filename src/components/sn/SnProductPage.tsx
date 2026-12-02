@@ -32,7 +32,7 @@ import { normalizeProductDetailsPage, sectionsAt, showStandardLocator, type Cust
 import { locatorPosition, locatorSpacing } from "@/lib/product-locator";
 import { ServiceLocatorSection } from "./ServiceLocatorSection";
 import { NearTitleRating, ProductReviewsShowcase } from "./ProductReviewsShowcase";
-import { hideForCustomReviews, nearTitleVisible, resolveReviewsLook } from "@/lib/product-reviews";
+import { hideForCustomReviews, nearTitleVisible, resolveNearTitleReviewLook } from "@/lib/product-reviews";
 import { openSideCart } from "@/lib/cart-drawer";
 import { addToCartDirect } from "@/lib/side-cart";
 import { SideCartHost } from "./SideCartHost";
@@ -99,7 +99,7 @@ function ProductPageContent({ product, store: inputStore, editorPreview = false,
   const reviewsCfg = store.home?.product_reviews;
   const hideReviews = hideForCustomReviews(reviewsCfg, !!customPage?.sections.some((s) => s.type === "reviews" && !s.hidden));
   const ratingVisible = nearTitleVisible(reviewsCfg, vision);
-  const ratingAbove = resolveReviewsLook(reviewsCfg).near_title.position === "above";
+  const ratingAbove = resolveNearTitleReviewLook(reviewsCfg).position === "above";
   const openReviews = () => { document.getElementById("sn-tabs")?.scrollIntoView({ behavior: "smooth" }); };
   useMetaPageView(store.id || null, () => void trackViewContent(store.id, product));
 
@@ -294,7 +294,7 @@ function ProductPageContent({ product, store: inputStore, editorPreview = false,
 
       {customPage && sectionsAt(customPage, "before_reviews").length > 0 && <div className="mx-auto mt-10 max-w-[1200px] px-4 lg:px-6">{customAt("before_reviews")}</div>}
 
-      {!hideReviews && <ProductReviewsShowcase product={product} config={reviewsCfg} preview={editorPreview} />}
+      {!hideReviews && <ProductReviewsShowcase store={store} product={product} config={reviewsCfg} preview={editorPreview} />}
 
       {infoOn && infoCfg && infoPosition(infoCfg) === "reviews" && <div className="mx-auto max-w-[1200px] px-4 lg:px-6">{infoAt("reviews")}</div>}
       {locatorOn && locatorCfg && locatorPosition(locatorCfg) === "reviews" && <div className="mx-auto max-w-[1200px] px-4 lg:px-6">{locatorAt("reviews")}</div>}

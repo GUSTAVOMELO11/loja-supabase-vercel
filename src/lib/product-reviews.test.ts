@@ -1,12 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import {
-  externalRatingFor, formatCount, formatRating, hideForCustomReviews, initialShown, keepStoreExternal, nearTitleVisible, nextShown,
-  productReviewsSchema, realReviewSummary, reviewSummarySchema, shownReviewSummary, resolveReviewsLook, reviewConfirmed, reviewsModelOn, showMoreButton,
+  externalRatingFor, formatCount, formatRating, hideForCustomReviews, keepStoreExternal, nearTitleVisible,
+  productReviewsSchema, realReviewSummary, reviewSummarySchema, shownReviewSummary, reviewConfirmed, resolveReviewColors,
 } from './product-reviews';
 
 const PID = '11111111-1111-4111-8111-111111111111';
 const OTHER = '22222222-2222-4222-8222-222222222222';
-const look = (initial: number, step: number, enabled = true) => resolveReviewsLook({ display: { initial, step }, more: { enabled } });
 
 describe('Resumo editável por produto', () => {
   const product = { reviews: [], display: {}, reviews_meta: { total: 148, avg: 4.86, rated: 148 } };
@@ -28,37 +27,6 @@ describe('Resumo editável por produto', () => {
     const setting = { source: 'manual' as const, ...values };
     expect(reviewSummarySchema.safeParse(setting).success).toBe(false);
     expect(shownReviewSummary({ ...product, display: { review_summary: setting } })).toEqual({ rating: 4.9, count: 148, manual: false });
-  });
-});
-
-describe('Avaliações — quantidade inicial e "Ver mais"', () => {
-  it('10 iniciais e +10 por clique', () => {
-    const l = look(10, 10);
-    let n = initialShown(l, 35);
-    expect(n).toBe(10);
-    n = nextShown(n, l, 35); expect(n).toBe(20);
-    n = nextShown(n, l, 35); expect(n).toBe(30);
-    n = nextShown(n, l, 35); expect(n).toBe(35);
-    expect(showMoreButton(l, n, 35)).toBe(false);
-  });
-  it('2 iniciais e +2 por clique', () => {
-    const l = look(2, 2);
-    expect(nextShown(initialShown(l, 148), l, 148)).toBe(4);
-  });
-  it('4 iniciais e +6 por clique', () => {
-    const l = look(4, 6);
-    const n = initialShown(l, 148);
-    expect(n).toBe(4);
-    expect(nextShown(n, l, 148)).toBe(10);
-  });
-  it('botão desligado mostra só a quantidade inicial', () => {
-    expect(showMoreButton(look(4, 4, false), 4, 148)).toBe(false);
-  });
-  it('nunca passa do total de avaliações do produto', () => {
-    expect(initialShown(look(10, 10), 3)).toBe(3);
-  });
-  it('limite de 20 por leva', () => {
-    expect(productReviewsSchema.safeParse({ display: { initial: 21 } }).success).toBe(false);
   });
 });
 
@@ -103,19 +71,28 @@ describe('Avaliações — selo, modelo e duplicação', () => {
     expect(reviewConfirmed({ name: 'A', rating: 5, date: '', text: 'x', confirmed: true })).toBe(true);
     expect(reviewConfirmed({ name: 'A', rating: 5, date: '', text: 'x' })).toBe(false);
   });
-  it('sem configuração mantém a seção antiga', () => {
-    expect(reviewsModelOn(undefined)).toBe(true);
-    expect(reviewsModelOn({ enabled: false })).toBe(true);
-    expect(reviewsModelOn({ enabled: true })).toBe(true);
-  });
   it('esconde só quando pedido e a página personalizada tem avaliações', () => {
-    expect(hideForCustomReviews({ enabled: true, hide_when_custom: true }, true)).toBe(true);
-    expect(hideForCustomReviews({ enabled: true }, true)).toBe(false);
-    expect(hideForCustomReviews({ enabled: true, hide_when_custom: true }, false)).toBe(false);
+    expect(hideForCustomReviews({ hide_when_custom: true }, true)).toBe(true);
+    expect(hideForCustomReviews({}, true)).toBe(false);
+    expect(hideForCustomReviews({ hide_when_custom: true }, false)).toBe(false);
   });
   it('resumo perto do nome segue o interruptor do Tema Vision', () => {
-    expect(nearTitleVisible({ near_title: { enabled: true } }, { rating_show: false })).toBe(false);
+    expect(nearTitleVisible({ near_title: {} }, { rating_show: false })).toBe(false);
     expect(nearTitleVisible(undefined, null)).toBe(true);
     expect(nearTitleVisible({ near_title: { enabled: false } }, null)).toBe(false);
+  });
+});
+
+
+describe('Layout único de referência', () => {
+  it('remove modelos e controles retirados ao validar um rascunho antigo', () => {
+    const cfg = productReviewsSchema.parse({ model: 'gallery', gallery: { initial: 20 }, summary: { rating_size: 80 }, display: { format: 'carousel' }, colors: { stars: '#112233' }, near_title: { star_color: '#445566' } });
+    expect(cfg).toEqual({ colors: { stars: '#112233' }, near_title: { star_color: '#445566' } });
+    expect(resolveReviewColors(cfg).stars).toBe('#112233');
+    expect(resolveReviewColors(undefined).background).toBe('#ffffff');
+  });
+  it('rejeita cores inválidas sem aceitar tamanhos e formatos na paleta', () => {
+    expect(productReviewsSchema.safeParse({ colors: { stars: 'url(fake)' } }).success).toBe(false);
+    expect(productReviewsSchema.parse({ colors: { stars: '#abcdef', size: 99 } }).colors).toEqual({ stars: '#abcdef' });
   });
 });

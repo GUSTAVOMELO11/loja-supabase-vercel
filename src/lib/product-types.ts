@@ -260,7 +260,7 @@ export type Review = {
   state?: string;
   order_city?: string;
   order_state?: string;
-  /** Variante/modelo comprado (opcional), exibido no modelo Galeria Premium. */
+  /** Variante/modelo comprado (opcional), preservado no cadastro e nas exportações. */
   variant?: string | undefined;
 };
 

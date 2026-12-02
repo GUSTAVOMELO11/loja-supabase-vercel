@@ -32,6 +32,13 @@ describe('public storefront payload', () => {
 });
 
 describe('product information stays off catalog payloads', () => {
+  it('keeps review appearance only on product/editor payloads without changing product-card data', () => {
+    const settings = { ...store, home: { product_reviews: { colors: { stars: '#112233' } }, collections: store.home!.collections! } };
+    expect(publicStorePayload(settings, { storefrontOnly: true }).home).not.toHaveProperty('product_reviews');
+    expect(publicStorePayload(settings, { productId: 'a' }).home?.product_reviews).toEqual(settings.home.product_reviews);
+    expect(settings.home.product_reviews.colors.stars).toBe('#112233');
+    expect(publicStorePayload(settings, { storefrontOnly: true }).home?.collections).toBe(settings.home.collections);
+  });
   const product_info = { added: true, cards: [{ id: 'shipping', enabled: true, icon: 'truck', title: 'Frete Grátis', description: 'Prazo no checkout' }] };
   const withCards = { ...store, home: { ...store.home, product_info } };
   it('omits product information on the home even without product-specific pages', () => {
