@@ -24,3 +24,21 @@ it('creates no observer for ordinary descriptions and preserves sanitized text',
   expect(container.querySelector('h2')).toHaveAttribute('align', 'center');
   expect(container.querySelector('script')).toBeNull(); expect(observer).not.toHaveBeenCalled();
 });
+it('keeps the observed video when its parent renders again with the same saved HTML', () => {
+  const observe = vi.fn();
+  vi.stubGlobal('IntersectionObserver', class { observe = observe; disconnect = vi.fn(); });
+  vi.spyOn(HTMLMediaElement.prototype, 'pause').mockImplementation(() => {});
+  const html = '<video src="/video.mp4" controls preload="none"></video>';
+  const { container, rerender } = render(<ProductRichText html={html} className="first" />);
+  const video = container.querySelector('video')!;
+  expect(video.muted).toBe(true);
+  rerender(<ProductRichText html={html} className="updated" />);
+  expect(container.querySelector('video')).toBe(video);
+  expect(container.querySelector('video')!.muted).toBe(true);
+  expect(observe).toHaveBeenCalledOnce();
+  rerender(<ProductRichText html='<video src="/updated.mp4" controls></video>' />);
+  const updatedVideo = container.querySelector('video')!;
+  expect(updatedVideo).not.toBe(video);
+  expect(updatedVideo.muted).toBe(true);
+  expect(observe).toHaveBeenLastCalledWith(updatedVideo);
+});

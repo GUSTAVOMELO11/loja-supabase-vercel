@@ -4,7 +4,8 @@ import { sanitizeHtml } from '@/lib/sanitize-html';
 /** Shared product HTML: keeps native media and loads videos only as they become visible. */
 export function ProductRichText({ html, ...props }: { html: string } & Omit<HTMLAttributes<HTMLDivElement>, 'children' | 'dangerouslySetInnerHTML'>) {
   const root = useRef<HTMLDivElement>(null);
-  const clean = useMemo(() => sanitizeHtml(html), [html]);
+  // React 19 replaces innerHTML when this prop object changes, detaching observed players.
+  const clean = useMemo(() => ({ __html: sanitizeHtml(html) }), [html]);
   useEffect(() => {
     const videos = [...(root.current?.querySelectorAll('video') ?? [])];
     if (!videos.length) return;
@@ -31,5 +32,5 @@ export function ProductRichText({ html, ...props }: { html: string } & Omit<HTML
     document.addEventListener('visibilitychange', visibility);
     return () => { disposed = true; observer.disconnect(); document.removeEventListener('visibilitychange', visibility); for (const video of videos) video.pause(); };
   }, [clean]);
-  return <div {...props} ref={root} data-rich-text-content="" dangerouslySetInnerHTML={{ __html: clean }} />;
+  return <div {...props} ref={root} data-rich-text-content="" dangerouslySetInnerHTML={clean} />;
 }
