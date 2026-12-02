@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   INFO_ICONS, infoIcon, infoIconChoices, anchorFromOrder, createProductInfo, duplicateById, moveInfoAnchor, parseBasicText, productInfoActive, productInfoSchema,
-  productSectionOrder, purchaseIconStyle, resolveInfoCardLook, resolveInfoContent, resolveInfoStyles, resolveInfoTabCardLook, visibleInfoCards, visibleInfoItems, type InfoItem,
+  productSectionOrder, purchaseIconStyle, resolveInfoContent, resolveInfoStyles, resolveInfoTabCardLook, visibleInfoCards, visibleInfoItems, type InfoItem,
 } from './product-info';
 import { productSections } from './theme-editor-registry';
 
@@ -20,9 +20,9 @@ describe('Informações e Garantias', () => {
     expect(order.indexOf('product-info')).toBeLessThan(order.indexOf('benefits'));
   });
 
-  it('nova instância segue a referência: Envio rápido, Compra segura, Descrição e Devolução', () => {
+  it('nova instância usa Frete Grátis e Devoluções Grátis e mantém as abas vinculadas', () => {
     const cfg = createProductInfo();
-    expect(cfg.cards?.map(c => c.title)).toEqual(['Envio rápido', 'Compra segura']);
+    expect(cfg.cards?.map(c => c.title)).toEqual(['Frete Grátis', 'Devoluções Grátis']);
     expect(cfg.items?.map(i => i.title)).toEqual(['Descrição', 'Devolução']);
     expect(productInfoSchema.safeParse(cfg).success).toBe(true);
   });
@@ -44,7 +44,7 @@ describe('Informações e Garantias', () => {
   it('cartões e abas ocultos não aparecem; abas vinculadas sem conteúdo ficam ocultas', () => {
     const cfg = createProductInfo();
     cfg.cards![1]!.enabled = false;
-    expect(visibleInfoCards(cfg).map(c => c.title)).toEqual(['Envio rápido']);
+    expect(visibleInfoCards(cfg).map(c => c.title)).toEqual(['Frete Grátis']);
     const items = visibleInfoItems(cfg, { product: { catalog: { description_html: '<p>Oi</p>' } }, policies: { refund: '' } });
     expect(items.map(i => i.item.title)).toEqual(['Descrição']);
     expect(visibleInfoCards({ ...cfg, show_cards: false })).toEqual([]);
@@ -83,40 +83,6 @@ describe('Biblioteca de ícones — ficha técnica', () => {
   });
 });
 
-describe('Informações e Garantias · Estilo dos Cards', () => {
-  const card = { id: 'c', enabled: true, icon: 'package', title: 'Envio rápido', description: 'x', bg: '#e4ecd8', icon_color: '#2f4527' };
-
-  it('desligado mantém exatamente o visual anterior (fundo e ícone do cartão, sem borda)', () => {
-    const look = resolveInfoCardLook(card, undefined, 'minimal');
-    expect(look).toMatchObject({ premium: false, background: '#e4ecd8', iconColor: '#2f4527', border: undefined, iconStyle: 'line' });
-  });
-
-  it('ligado usa borda fina de 1px e cor própria do cartão vence a cor geral', () => {
-    const look = resolveInfoCardLook(card, { premium: true, bg: '#ffffff', icon_color: '#652541' });
-    expect(look.background).toBe('#e4ecd8');
-    expect(look.iconColor).toBe('#2f4527');
-    expect(look.border).toBe('1px solid #eadcf0');
-  });
-
-  it('cartão sem cor própria usa as cores gerais; borda individual vence a geral', () => {
-    const look = resolveInfoCardLook({ ...card, bg: undefined, icon_color: undefined, border_color: '#8815b2' }, { premium: true, bg: '#f3e8fb', icon_color: '#652541', border_color: '#dddddd', border_width: 2 });
-    expect(look).toMatchObject({ background: '#f3e8fb', iconColor: '#652541', border: '2px solid #8815b2' });
-  });
-
-  it('"Igual a Compra e pagamento" segue o estilo de ícone do Tema Vision; outros modelos usam traço simples', () => {
-    const vision = { model: 'vision', vision: { cards: { benefits_icon_style: 'minimal' } } } as never;
-    expect(purchaseIconStyle(vision)).toBe('minimal');
-    expect(purchaseIconStyle(undefined)).toBe('line');
-    expect(resolveInfoCardLook(card, { premium: true }, purchaseIconStyle(vision)).iconStyle).toBe('minimal');
-    expect(resolveInfoCardLook(card, { premium: true, icon_style: '3d' }, 'minimal').iconStyle).toBe('3d');
-  });
-
-  it('o estilo novo é aceito na publicação', () => {
-    const cfg = { ...createProductInfo(), card_style: { premium: true, bg: '#ffffff', icon_style: 'match' as const, badge_bg: '#ffffff' } };
-    expect(productInfoSchema.safeParse(cfg).success).toBe(true);
-  });
-});
-
 describe('Informações e Garantias · Abas em cards', () => {
   const tab: InfoItem = { id: 't', enabled: true, icon: 'return', title: 'Devolução', source: 'custom', content: 'x' };
 
@@ -130,11 +96,10 @@ describe('Informações e Garantias · Abas em cards', () => {
     expect(resolveInfoTabCardLook(tab, { ...cfg, accordion_style: { cards: true, card_icon_style: '3d' as const } }, 'minimal').iconStyle).toBe('3d');
   });
 
-  it('cor do ícone: aba > abas > Estilo dos Cards > vinho padrão', () => {
+  it('cor do ícone das abas: aba > estilo das abas > padrão', () => {
     const cfg = { ...createProductInfo(), accordion_style: { cards: true } };
     expect(resolveInfoTabCardLook(tab, cfg).iconColor).toBe('#440125');
-    expect(resolveInfoTabCardLook(tab, { ...cfg, card_style: { icon_color: '#8815b2' } }).iconColor).toBe('#8815b2');
-    expect(resolveInfoTabCardLook(tab, { ...cfg, accordion_style: { cards: true, icon_color: '#652541' }, card_style: { icon_color: '#8815b2' } }).iconColor).toBe('#652541');
+    expect(resolveInfoTabCardLook(tab, { ...cfg, accordion_style: { cards: true, icon_color: '#652541' } }).iconColor).toBe('#652541');
     expect(resolveInfoTabCardLook({ ...tab, icon_color: '#111111' }, { ...cfg, accordion_style: { cards: true, icon_color: '#652541' } }).iconColor).toBe('#111111');
   });
 

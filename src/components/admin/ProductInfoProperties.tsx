@@ -14,9 +14,9 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import type { HomeSettings, StoreSettings } from '@/lib/product-types';
 import { BenefitIcon } from '@/components/sn/BenefitIcon';
 import {
-  applyInfoCardModel, INFO_PREMIUM_DEFAULTS, purchaseIconStyle, resolveInfoCardLook, resolveInfoTabCardLook, type InfoIconStyle,
+  INFO_TAB_ICON_COLOR, normalizeProductInfo, purchaseIconStyle, resolveInfoTabCardLook, type InfoIconStyle,
   INFO_ICON_STROKE, INFO_SOURCES, INFO_SOURCE_LABELS, INFO_SWATCHES, createProductInfo, duplicateById, infoIcon, infoIconChoices, moveById,
-  newInfoCard, newInfoItem, reorderById, resolveInfoStyles, type InfoAccordionStyle, type InfoCard, type InfoCardStyle, type InfoItem, type InfoLayout, type InfoSource, type ProductInfoConfig,
+  newInfoCard, newInfoItem, reorderById, resolveInfoStyles, type InfoAccordionStyle, type InfoCard, type InfoItem, type InfoLayout, type InfoSource, type ProductInfoConfig,
 } from '@/lib/product-info';
 
 const MAX_CARDS = 12, MAX_ITEMS = 20;
@@ -86,60 +86,29 @@ function EntryList<T extends Entry>({ list, max, onChange, onEdit, noun }: { lis
 
 /** Painel "Informações e Garantias" (Editor Visual > Página de produto). Tudo fica no rascunho até publicar. */
 export function ProductInfoProperties({ home, setHome, policies, onDeleted }: { home: HomeSettings; setHome: (patch: Partial<HomeSettings>) => void; policies?: StoreSettings['policies'] | undefined; onDeleted: () => void }) {
-  const cfg = home.product_info ?? createProductInfo();
+  const cfg = normalizeProductInfo(home.product_info ?? createProductInfo());
   const [editCard, setEditCard] = useState(''), [editItem, setEditItem] = useState(''), [tab, setTab] = useState('content');
-  const { card: cs, accordion: as, layout } = resolveInfoStyles(cfg);
+  const { accordion: as, layout } = resolveInfoStyles(cfg);
   const cards = cfg.cards ?? [], items = cfg.items ?? [];
   const patch = (values: Partial<ProductInfoConfig>) => setHome({ product_info: { ...cfg, ...values } });
   const setCards = (next: InfoCard[]) => patch({ cards: next });
   const setItems = (next: InfoItem[]) => patch({ items: next });
-  const cardStyle = (v: Partial<InfoCardStyle>) => patch({ card_style: { ...cfg.card_style, ...v } });
   const accStyle = (v: Partial<InfoAccordionStyle>) => patch({ accordion_style: { ...cfg.accordion_style, ...v } });
   const lay = (v: Partial<InfoLayout>) => patch({ layout: { ...cfg.layout, ...v } });
-  const rawStyle = cfg.card_style;
-  const premium = cs.premium;
   const matched = purchaseIconStyle(home.product_purchase);
-  /** Cor geral do "Estilo dos Cards": vale para todos os cartões (remove a cor própria deles para essa propriedade). */
-  const setGeneralColor = (key: 'bg' | 'border_color' | 'icon_color', value: string) =>
-    patch({ card_style: { ...cfg.card_style, [key]: value }, cards: cards.map(({ [key]: _drop, ...rest }) => rest as InfoCard) });
 
   const card = cards.find(c => c.id === editCard);
   if (card) {
     const set = (v: Partial<InfoCard>) => setCards(cards.map(c => c.id === card.id ? { ...c, ...v } : c));
     const index = cards.indexOf(card);
-    const look = resolveInfoCardLook(card, rawStyle, matched);
     return <div className="space-y-5">
       <Button variant="ghost" className="px-0 text-xs" onClick={() => setEditCard('')}><ChevronLeft size={14} />Voltar à seção</Button>
       <h2 className="text-sm font-semibold">Editar cartão</h2>
-      <Group title="Visual do cartão">
-        <label className="block space-y-2 text-xs font-medium"><span>Modelo</span>
-          <select aria-label="Modelo do cartão informativo" value={card.model ?? 'legacy'} onChange={e => set(applyInfoCardModel(card, e.target.value as 'legacy' | 'minimalist' | 'highlight'))} className="w-full rounded-md border border-border bg-card p-2">
-            <option value="legacy">Atual / personalizado</option><option value="minimalist">Minimalista</option><option value="highlight">Destaque</option>
-          </select>
-        </label>
-        {card.model === 'highlight' && <div className="flex gap-2"><Button size="sm" variant="outline" onClick={() => set(applyInfoCardModel(card, 'highlight', 'wine'))}>Destaque vinho</Button><Button size="sm" variant="outline" onClick={() => set(applyInfoCardModel(card, 'highlight', 'green'))}>Destaque verde</Button></div>}
-        <p className="text-[11px] text-muted-foreground">O modelo muda somente este cartão. Textos e ícones continuam editáveis abaixo.</p>
-      </Group>
       <Group title="Conteúdo">
         <label className="block space-y-2 text-xs font-medium"><span>Título</span><Input aria-label="Título do cartão" maxLength={120} value={card.title} onChange={e => set({ title: e.target.value })} /></label>
         <label className="block space-y-2 text-xs font-medium"><span>Descrição</span><Textarea aria-label="Descrição do cartão" maxLength={400} value={card.description} onChange={e => set({ description: e.target.value })} /></label>
         <IconPicker value={card.icon} onChange={icon => set({ icon })} />
         <Toggle label="Exibir cartão" value={card.enabled} onChange={enabled => set({ enabled })} />
-      </Group>
-      <Group title="Cores">
-        <Color label="Cor de fundo" value={look.background} onChange={bg => set({ bg })} swatches />
-        {(premium || card.model === 'minimalist' || card.model === 'highlight' || cs.border_width > 0) && <Color label="Cor da borda" value={look.borderColor} onChange={border_color => set({ border_color })} swatches />}
-        <Color label="Cor do título" value={card.title_color ?? '#111111'} onChange={title_color => set({ title_color })} swatches />
-        <Color label="Cor da descrição" value={card.desc_color ?? '#222222'} onChange={desc_color => set({ desc_color })} swatches />
-        <Color label="Cor do ícone" value={look.iconColor} onChange={icon_color => set({ icon_color })} swatches />
-        {premium && <Button variant="outline" size="sm" onClick={() => set({ bg: undefined, border_color: undefined, icon_color: undefined })}><RotateCcw size={13} />Usar cores gerais do Estilo dos Cards</Button>}
-      </Group>
-      <Group title="Medidas deste cartão">
-        <Num label="Arredondamento" value={card.radius ?? cs.radius} min={0} max={40} onChange={radius => set({ radius })} />
-        <Num label="Espaçamento interno" value={card.padding ?? cs.padding} min={8} max={40} onChange={padding => set({ padding })} />
-        <Num label="Altura mínima" value={card.min_height ?? cs.min_height} min={0} max={240} onChange={min_height => set({ min_height })} />
-        <Num label="Largura" value={card.width ?? cs.width} min={50} max={100} unit="%" onChange={width => set({ width })} />
-        <Button variant="outline" size="sm" onClick={() => set({ radius: undefined, padding: undefined, min_height: undefined, width: undefined })}><RotateCcw size={13} />Usar medidas padrão da seção</Button>
       </Group>
       <div className="flex flex-wrap gap-2 border-t border-border pt-4">
         <Button variant="outline" size="icon" aria-label="Mover cartão para cima" title="Mover para cima" disabled={index === 0} onClick={() => setCards(moveById(cards, card.id, -1))}><ArrowUp size={15} /></Button>
@@ -190,7 +159,7 @@ export function ProductInfoProperties({ home, setHome, policies, onDeleted }: { 
   }
 
   return <div className="space-y-5">
-    <div><h2 className="text-sm font-semibold">Informações e Garantias</h2><p className="mt-1 text-xs text-muted-foreground">Cartões com ícone e abas expansíveis abaixo da compra.</p></div>
+    <div><h2 className="text-sm font-semibold">Informações e Garantias</h2><p className="mt-1 text-xs text-muted-foreground">Cartões compactos e abas expansíveis abaixo da compra.</p></div>
     <p className="flex gap-2 rounded-md border border-border bg-surface p-3 text-xs text-muted-foreground"><Info size={14} className="mt-0.5 shrink-0" />Os textos iniciais são exemplos. Antes de publicar, confira se prazos, entrega, segurança e devolução correspondem às condições reais da loja.</p>
     <Toggle label="Exibir seção" value={!cfg.hidden} onChange={v => patch({ hidden: !v })} />
     <Tabs value={tab} onValueChange={setTab}>
@@ -209,39 +178,7 @@ export function ProductInfoProperties({ home, setHome, policies, onDeleted }: { 
         </Group>
       </TabsContent>
       <TabsContent value="style" className="mt-4 space-y-5">
-        <Group title="Estilo dos Cards">
-          <Toggle label="Ativar estilo de cards" value={premium} onChange={v => cardStyle({ premium: v })} />
-          {premium ? <>
-            <Color label="Cor de fundo" value={rawStyle?.bg ?? INFO_PREMIUM_DEFAULTS.bg} onChange={v => setGeneralColor('bg', v)} swatches />
-            <Color label="Cor da borda" value={rawStyle?.border_color ?? INFO_PREMIUM_DEFAULTS.border_color} onChange={v => setGeneralColor('border_color', v)} swatches />
-            <Num label="Espessura da borda" value={rawStyle?.border_width ?? INFO_PREMIUM_DEFAULTS.border_width} min={0} max={4} onChange={border_width => cardStyle({ border_width })} />
-            <Num label="Arredondamento dos cantos" value={cs.radius} min={0} max={40} onChange={radius => cardStyle({ radius })} />
-            <Num label="Espaçamento interno" value={cs.padding} min={8} max={40} onChange={padding => cardStyle({ padding })} />
-            <Num label="Distância entre os cards" value={cs.gap} min={0} max={40} onChange={gap => cardStyle({ gap })} />
-            <Color label="Cor dos ícones" value={rawStyle?.icon_color ?? INFO_PREMIUM_DEFAULTS.icon_color} onChange={v => setGeneralColor('icon_color', v)} swatches />
-            <div className="space-y-2 text-xs font-medium"><span>Estilo dos ícones</span>
-              <div role="radiogroup" aria-label="Estilo dos ícones" className="grid grid-cols-2 gap-1 rounded-md bg-secondary p-1">
-                {ICON_STYLE_OPTIONS.map(o => <button key={o.id} type="button" role="radio" aria-checked={cs.icon_style === o.id} onClick={() => cardStyle({ icon_style: o.id })} className={`rounded px-1.5 py-1.5 text-[11px] leading-tight ${o.id === 'match' ? 'col-span-2' : ''} ${cs.icon_style === o.id ? 'bg-background font-semibold shadow-sm' : 'text-muted-foreground hover:text-foreground'}`}>{o.label}</button>)}
-              </div>
-              {cs.icon_style === 'match' && <span className="flex items-center gap-2 font-normal text-muted-foreground"><BenefitIcon id="truck" style={matched} color={rawStyle?.icon_color ?? INFO_PREMIUM_DEFAULTS.icon_color} size={14} badgeBg={cs.badge_bg} finish="luminous" />Hoje Compra e pagamento usa: {ICON_STYLE_NAMES[matched]}</span>}
-              {(cs.icon_style === 'match' ? matched : cs.icon_style) === 'minimal' && <p className="font-normal text-muted-foreground">Minimalista: selo brilhante na cor do ícone, com um reflexo animado suave.</p>}
-            </div>
-            {(cs.icon_style === 'match' ? matched : cs.icon_style) !== 'line' && <Color label="Fundo do selo dos ícones" value={cs.badge_bg} onChange={badge_bg => cardStyle({ badge_bg })} />}
-            <p className="text-[11px] text-muted-foreground">Uma cor alterada aqui vale para todos os cards. Depois, personalize cada card em Conteúdo › editar cartão. Estas opções não alteram a seção Compra e pagamento.</p>
-          </> : <p className="text-[11px] text-muted-foreground">Desligado, os cards mantêm o visual atual.</p>}
-        </Group>
-        <Group title="Cartões">
-          {!premium && <Num label="Arredondamento" value={cs.radius} min={0} max={40} onChange={radius => cardStyle({ radius })} />}
-          <Num label="Tamanho do ícone" value={cs.icon_size} min={16} max={48} onChange={icon_size => cardStyle({ icon_size })} />
-          <Num label="Tamanho do título" value={cs.title_size} min={12} max={28} onChange={title_size => cardStyle({ title_size })} />
-          <Num label="Tamanho da descrição" value={cs.desc_size} min={11} max={22} onChange={desc_size => cardStyle({ desc_size })} />
-          <div className="space-y-2 text-xs font-medium"><span>Peso do título</span><Select value={cs.title_weight} onValueChange={v => cardStyle({ title_weight: v as InfoCardStyle['title_weight'] })}><SelectTrigger aria-label="Peso do título"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="400">Regular</SelectItem><SelectItem value="500">Médio</SelectItem><SelectItem value="600">Seminegrito</SelectItem><SelectItem value="700">Negrito</SelectItem></SelectContent></Select></div>
-          <Num label="Distância entre ícone e título" value={cs.inner_gap} min={4} max={32} onChange={inner_gap => cardStyle({ inner_gap })} />
-          <Num label="Distância entre título e descrição" value={cs.text_gap} min={0} max={24} onChange={text_gap => cardStyle({ text_gap })} />
-          {!premium && <Num label="Espessura da borda" value={cs.border_width} min={0} max={4} onChange={border_width => cardStyle({ border_width })} />}
-          {!premium && cs.border_width > 0 && <Color label="Cor da borda" value={cs.border_color} onChange={border_color => cardStyle({ border_color })} swatches />}
-          <p className="text-[11px] text-muted-foreground">Fundo e cores de cada cartão são definidos ao editar o cartão.</p>
-        </Group>
+        <p className="text-xs text-muted-foreground">Os cartões informativos usam o padrão compacto: fundo branco, borda fina e ícones pretos. Os textos e ícones são editados em Conteúdo.</p>
         <Group title="Abas em cards">
           <Toggle label="Exibir cada aba em um card" value={as.cards} onChange={cards => accStyle({ cards })} />
           {as.cards ? <>
@@ -252,7 +189,7 @@ export function ProductInfoProperties({ home, setHome, policies, onDeleted }: { 
             <Num label="Espaçamento interno" value={as.card_padding} min={8} max={28} onChange={card_padding => accStyle({ card_padding })} />
             <Num label="Distância entre os cards" value={as.card_gap} min={0} max={32} onChange={card_gap => accStyle({ card_gap })} />
             <Toggle label="Sombra suave" value={as.card_shadow} onChange={card_shadow => accStyle({ card_shadow })} />
-            <Color label="Cor dos ícones" value={cfg.accordion_style?.icon_color ?? rawStyle?.icon_color ?? INFO_PREMIUM_DEFAULTS.icon_color} onChange={icon_color => accStyle({ icon_color })} swatches />
+            <Color label="Cor dos ícones" value={cfg.accordion_style?.icon_color ?? INFO_TAB_ICON_COLOR} onChange={icon_color => accStyle({ icon_color })} swatches />
             <div className="space-y-2 text-xs font-medium"><span>Estilo dos ícones</span>
               <div role="radiogroup" aria-label="Estilo dos ícones das abas" className="grid grid-cols-2 gap-1 rounded-md bg-secondary p-1">
                 {ICON_STYLE_OPTIONS.map(o => <button key={o.id} type="button" role="radio" aria-checked={as.card_icon_style === o.id} onClick={() => accStyle({ card_icon_style: o.id })} className={`rounded px-1.5 py-1.5 text-[11px] leading-tight ${o.id === 'match' ? 'col-span-2' : ''} ${as.card_icon_style === o.id ? 'bg-background font-semibold shadow-sm' : 'text-muted-foreground hover:text-foreground'}`}>{o.label}</button>)}
@@ -287,21 +224,13 @@ export function ProductInfoProperties({ home, setHome, policies, onDeleted }: { 
         <Group title="Espaçamentos">
           <Num label="Espaçamento superior" value={layout.section_top} min={0} max={100} onChange={section_top => lay({ section_top })} />
           <Num label="Espaçamento inferior" value={layout.section_bottom} min={0} max={100} onChange={section_bottom => lay({ section_bottom })} />
-          <Num label="Espaçamento entre cartões" value={cs.gap} min={0} max={40} onChange={gap => cardStyle({ gap })} />
           <Num label="Espaço entre cartões e abas" value={layout.cards_to_accordion} min={0} max={60} onChange={cards_to_accordion => lay({ cards_to_accordion })} />
-          <Num label="Espaçamento interno dos cartões" value={cs.padding} min={8} max={40} onChange={padding => cardStyle({ padding })} />
         </Group>
         <Group title="Tamanho e alinhamento">
           <Num label="Largura da seção" value={layout.width} min={50} max={100} unit="%" onChange={width => lay({ width })} />
-          <Num label="Largura dos cartões" value={cs.width} min={50} max={100} unit="%" onChange={width => cardStyle({ width })} />
-          <Num label="Altura mínima dos cartões" value={cs.min_height} min={0} max={240} onChange={min_height => cardStyle({ min_height })} />
           <div className="space-y-2 text-xs font-medium"><span>Alinhamento</span><div className="grid grid-cols-3 gap-1.5">{([['left', 'Esquerda'], ['center', 'Centro'], ['right', 'Direita']] as const).map(([v, l]) => <Button key={v} type="button" variant="outline" size="sm" aria-pressed={layout.align === v} className={layout.align === v ? 'border-primary bg-primary-soft' : ''} onClick={() => lay({ align: v })}>{l}</Button>)}</div></div>
         </Group>
-        <Group title="Responsivo">
-          <p className="text-[11px] text-muted-foreground">No celular os cartões ficam sempre um abaixo do outro.</p>
-          <div className="space-y-2 text-xs font-medium"><span>Cartões no computador</span><div className="grid grid-cols-2 gap-1.5">{([[1, 'Um por linha'], [2, 'Dois lado a lado']] as const).map(([v, l]) => <Button key={v} type="button" variant="outline" size="sm" aria-pressed={layout.desktop_columns === v} className={layout.desktop_columns === v ? 'border-primary bg-primary-soft' : ''} onClick={() => lay({ desktop_columns: v })}>{l}</Button>)}</div></div>
-        </Group>
-        <Button variant="outline" size="sm" onClick={() => patch({ card_style: undefined, accordion_style: undefined, layout: undefined })}><RotateCcw size={13} />Restaurar estilo padrão</Button>
+        <Button variant="outline" size="sm" onClick={() => patch({ accordion_style: undefined, layout: undefined })}><RotateCcw size={13} />Restaurar estilo padrão</Button>
       </TabsContent>
     </Tabs>
     <div className="border-t border-border pt-4"><Button variant="ghost" size="sm" className="text-destructive" onClick={() => { if (window.confirm('Excluir a seção “Informações e Garantias” do rascunho? Descrição, especificações e políticas cadastradas não serão alteradas.')) { setHome({ product_info: undefined }); onDeleted(); } }}><Trash2 size={13} />Excluir seção</Button></div>

@@ -5,10 +5,11 @@ import { sanitizeHtml } from "@/lib/sanitize-html";
 import type { DescriptionBlock, Product, StoreSettings } from "@/lib/product-types";
 import type { BenefitIconStyle } from "@/lib/benefit-icons";
 import {
-  INFO_ICON_STROKE, infoIcon, parseBasicText, resolveInfoCardLook, resolveInfoStyles, resolveInfoTabCardLook, visibleInfoCards, visibleInfoItems,
+  INFO_ICON_STROKE, infoIcon, parseBasicText, normalizeProductInfo, resolveInfoStyles, resolveInfoTabCardLook, visibleInfoCards, visibleInfoItems,
   type InfoContent, type InlinePart, type ProductInfoConfig,
 } from "@/lib/product-info";
 import { BenefitIcon } from "./BenefitIcon";
+import "./ProductInfoSection.css";
 
 function Inline({ parts }: { parts: InlinePart[] }) {
   return <>{parts.map((p, i) => (p.bold ? <strong key={i} className="font-semibold">{p.text}</strong> : <span key={i}>{p.text}</span>))}</>;
@@ -43,15 +44,15 @@ function Content({ content }: { content: InfoContent }) {
 }
 
 /** Seção "Informações e Garantias" da página de produto: cartões com ícone + abas expansíveis. */
-export function ProductInfoSection({ config, product, store, preview = false, iconStyle = "line" }: { config: ProductInfoConfig; product: Product; store: StoreSettings; preview?: boolean | undefined; iconStyle?: BenefitIconStyle | undefined }) {
-  const { card: cs, accordion: as, layout } = resolveInfoStyles(config);
+export function ProductInfoSection({ config: rawConfig, product, store, preview = false, iconStyle = "line" }: { config: ProductInfoConfig; product: Product; store: StoreSettings; preview?: boolean | undefined; iconStyle?: BenefitIconStyle | undefined }) {
+  const config = normalizeProductInfo(rawConfig);
+  const { accordion: as, layout } = resolveInfoStyles(config);
   const cards = visibleInfoCards(config);
   const items = visibleInfoItems(config, { product, policies: store.policies }, preview);
   const [open, setOpen] = useState<string[]>([]);
   if (!cards.length && !items.length) return null;
   const toggle = (id: string) =>
     setOpen((cur) => (cur.includes(id) ? cur.filter((x) => x !== id) : as.single_open ? [id] : [...cur, id]));
-  const twoCols = layout.desktop_columns === 2 && cards.length > 1;
 
   return (
     <div
@@ -61,52 +62,18 @@ export function ProductInfoSection({ config, product, store, preview = false, ic
         marginLeft: layout.align === "left" ? 0 : "auto", marginRight: layout.align === "right" ? 0 : "auto",
       }}
     >
-      {cards.length > 0 && (
-        <div className={`grid min-w-0 ${twoCols ? "lg:grid-cols-2" : ""}`} style={{ gap: cs.gap }}>
-          {cards.map((c) => {
-            const look = resolveInfoCardLook(c, config.card_style, iconStyle);
-            const box = {
-              background: look.background, borderRadius: look.radius, padding: look.padding, border: look.border,
-              minHeight: (c.min_height ?? cs.min_height) || undefined, width: `${c.width ?? cs.width}%`,
-            };
-            const title = c.title && <p className="min-w-0 break-words leading-tight" style={{ color: c.title_color ?? "#111111", fontSize: cs.title_size, fontWeight: Number(cs.title_weight) }}>{c.title}</p>;
-            const desc = (gap: number) => c.description && <p className="break-words leading-snug" style={{ marginTop: c.title ? gap : 0, color: c.desc_color ?? "#222222", fontSize: cs.desc_size }}>{c.description}</p>;
-            if (c.model === 'minimalist' || c.model === 'highlight') {
-              const Icon = infoIcon(c.icon);
-              const highlighted = c.model === 'highlight';
-              return <div key={c.id} data-info-card={c.model} className="flex min-w-0 max-w-full items-center gap-3" style={box}>
-                <span className="grid shrink-0 place-items-center" style={{ width: highlighted ? 42 : 32, height: highlighted ? 42 : 32, borderRadius: highlighted ? '50%' : undefined, background: highlighted ? look.iconColor : undefined, color: highlighted ? '#ffffff' : look.iconColor }}>
-                  <Icon size={highlighted ? 25 : 28} strokeWidth={1.7} aria-hidden />
-                </span>
-                <div className="min-w-0 flex-1">
-                  {c.title && <p style={{ color: c.title_color ?? '#171717', fontSize: cs.title_size, fontWeight: 600, lineHeight: 1.4, overflowWrap: 'anywhere' }}>{c.title}</p>}
-                  {c.description && <p style={{ marginTop: 4, color: c.desc_color ?? '#262626', fontSize: cs.desc_size, lineHeight: 1.55, overflowWrap: 'anywhere' }}>{c.description}</p>}
-                </div>
-              </div>;
-            }
-            if (look.premium) {
-              // Estilo dos Cards: ícone ao lado do bloco de texto, no mesmo padrão dos cards de Compra e pagamento.
-              const glyph = look.iconStyle === "line" ? cs.icon_size : Math.max(14, Math.round(cs.icon_size * 0.75));
-              return (
-                <div key={c.id} data-info-card="premium" className="flex min-w-0 max-w-full items-center" style={{ ...box, gap: cs.inner_gap }}>
-                  <BenefitIcon id={c.icon} style={look.iconStyle} color={look.iconColor} size={glyph} badgeBg={look.badgeBg} finish="luminous" />
-                  <div className="min-w-0 flex-1">{title}{desc(cs.text_gap)}</div>
-                </div>
-              );
-            }
-            const Icon = infoIcon(c.icon);
-            return (
-              <div key={c.id} className="min-w-0 max-w-full" style={box}>
-                <div className="flex min-w-0 items-center" style={{ gap: cs.inner_gap }}>
-                  <Icon aria-hidden size={cs.icon_size} strokeWidth={INFO_ICON_STROKE} className="shrink-0" style={{ color: look.iconColor }} />
-                  {title}
-                </div>
-                {c.description && <p className="break-words leading-snug" style={{ marginTop: cs.text_gap, color: c.desc_color ?? "#222222", fontSize: cs.desc_size }}>{c.description}</p>}
-              </div>
-            );
-          })}
-        </div>
-      )}
+      {cards.length > 0 && <div className="product-info-compact-cards">
+        {cards.map(card => {
+          const Icon = infoIcon(card.icon);
+          return <article key={card.id} data-info-card="compact" className="product-info-compact-card">
+            <Icon size={18} strokeWidth={1.7} aria-hidden />
+            <div className="min-w-0">
+              {card.title && <p className="product-info-compact-title">{card.title}</p>}
+              {card.description && <p className="product-info-compact-description">{card.description}</p>}
+            </div>
+          </article>;
+        })}
+      </div>}
       {items.length > 0 && as.cards && (
         // "Abas em cards": cada aba em um card individual, mantendo o mesmo abrir/fechar da lista.
         <div className="grid min-w-0" style={{ marginTop: cards.length ? layout.cards_to_accordion : 0, gap: as.card_gap }}>

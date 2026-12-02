@@ -31,24 +31,10 @@ export const INFO_SOURCE_LABELS: Record<InfoSource, string> = {
   policy_terms: 'Termos de uso da loja',
 };
 
-export const INFO_CARD_MODELS = ['legacy', 'minimalist', 'highlight'] as const;
+export const INFO_CARDS_VERSION = 'compact-reference-v1' as const;
 export const infoCardSchema = z.object({
-  model: z.enum(INFO_CARD_MODELS).optional(),
-  id: z.string().min(1).max(40),
-  enabled: z.boolean(),
-  icon: z.string().max(40),
-  title: z.string().max(120),
-  description: z.string().max(400),
-  bg: hex.optional(),
-  title_color: hex.optional(),
-  desc_color: hex.optional(),
-  icon_color: hex.optional(),
-  /** Opcional: cor da borda só deste cartão (ausente = cor geral). */
-  border_color: hex.optional(),
-  radius: int(0, 40).optional(),
-  padding: int(8, 40).optional(),
-  min_height: int(0, 240).optional(),
-  width: int(50, 100).optional(),
+  id: z.string().min(1).max(40), enabled: z.boolean(), icon: z.string().max(40),
+  title: z.string().max(120), description: z.string().max(400),
 });
 export const infoItemSchema = z.object({
   id: z.string().min(1).max(40),
@@ -65,13 +51,6 @@ export const infoItemSchema = z.object({
 /** "match" = mesmo estilo de ícone da seção Compra e pagamento. */
 export const INFO_ICON_STYLES = ['match', ...BENEFIT_ICON_STYLES] as const;
 export type InfoIconStyle = (typeof INFO_ICON_STYLES)[number];
-export const infoCardStyleSchema = z.object({
-  radius: int(0, 40), padding: int(8, 40), gap: int(0, 40), inner_gap: int(4, 32), text_gap: int(0, 24),
-  icon_size: int(16, 48), title_size: int(12, 28), desc_size: int(11, 22), title_weight: z.enum(['400', '500', '600', '700']),
-  min_height: int(0, 240), width: int(50, 100), border_width: int(0, 4), border_color: hex,
-  // "Estilo dos Cards" (padrão premium de Compra e pagamento). Todos opcionais; desligado = visual atual.
-  premium: z.boolean(), bg: hex, icon_color: hex, icon_style: z.enum(INFO_ICON_STYLES), badge_bg: hex,
-}).partial();
 export const infoAccordionStyleSchema = z.object({
   title_color: hex, text_color: hex, icon_color: hex, divider_color: hex, bg: hex,
   divider_width: int(0, 4), row_height: int(40, 96), spacing: int(0, 32), radius: int(0, 24),
@@ -83,10 +62,11 @@ export const infoAccordionStyleSchema = z.object({
 }).partial();
 export const infoLayoutSchema = z.object({
   section_top: int(0, 100), section_bottom: int(0, 100), cards_to_accordion: int(0, 60),
-  width: int(50, 100), align: z.enum(['left', 'center', 'right']), desktop_columns: int(1, 2),
+  width: int(50, 100), align: z.enum(['left', 'center', 'right']),
 }).partial();
 
-export const productInfoSchema = z.object({
+const productInfoBaseSchema = z.object({
+  cards_version: z.literal(INFO_CARDS_VERSION).optional(),
   added: z.boolean().optional(),
   hidden: z.boolean().optional(),
   position: z.enum(INFO_ANCHORS).optional(),
@@ -94,34 +74,34 @@ export const productInfoSchema = z.object({
   show_accordion: z.boolean().optional(),
   cards: z.array(infoCardSchema).max(12).optional(),
   items: z.array(infoItemSchema).max(20).optional(),
-  card_style: infoCardStyleSchema.optional(),
   accordion_style: infoAccordionStyleSchema.optional(),
   layout: infoLayoutSchema.optional(),
 });
 
 export type InfoCard = z.infer<typeof infoCardSchema>;
 export type InfoItem = z.infer<typeof infoItemSchema>;
-export type ProductInfoConfig = z.infer<typeof productInfoSchema>;
+export type ProductInfoConfig = z.infer<typeof productInfoBaseSchema>;
+/** Retired card layouts and their saved appearance cannot be restored by older editor drafts. */
+export const productInfoSchema = productInfoBaseSchema.transform((value): ProductInfoConfig => {
+  if (value.cards_version === INFO_CARDS_VERSION) return value;
+  const hadCards = !!value.cards?.length;
+  return { ...value, cards_version: INFO_CARDS_VERSION,
+    ...(hadCards ? { cards: referenceInfoCards(), layout: { ...value.layout, section_top: 8 } } : {}),
+  };
+});
+export function normalizeProductInfo(value: ProductInfoConfig): ProductInfoConfig { return productInfoSchema.parse(value); }
 type Full<T> = { [K in keyof T]-?: NonNullable<T[K]> };
-export type InfoCardStyle = Full<z.infer<typeof infoCardStyleSchema>>;
 export type InfoAccordionStyle = Full<z.infer<typeof infoAccordionStyleSchema>>;
 export type InfoLayout = Full<z.infer<typeof infoLayoutSchema>>;
 
-/** Medidas padrão seguem a referência mobile enviada. */
-export const INFO_CARD_STYLE_DEFAULTS: InfoCardStyle = {
-  radius: 16, padding: 18, gap: 12, inner_gap: 12, text_gap: 6, icon_size: 24, title_size: 16, desc_size: 14,
-  title_weight: '500', min_height: 0, width: 100, border_width: 0, border_color: '#e5e5e5',
-  premium: false, bg: '#ffffff', icon_color: '#440125', icon_style: 'match', badge_bg: '#ffffff',
-};
-/** Padrões do "Estilo dos Cards" quando ligado (mesmo acabamento dos cards de Compra e pagamento). */
-export const INFO_PREMIUM_DEFAULTS = { bg: '#ffffff', border_color: '#eadcf0', border_width: 1, icon_color: '#440125' } as const;
+export const INFO_TAB_ICON_COLOR = '#440125';
 export const INFO_ACCORDION_STYLE_DEFAULTS: InfoAccordionStyle = {
   title_color: '#111111', text_color: '#4b4b4b', icon_color: '#111111', divider_color: '#e5e5e5', bg: '#ffffff',
   divider_width: 1, row_height: 56, spacing: 14, radius: 0, title_size: 16, text_size: 14, icon_size: 22, single_open: true,
   cards: false, card_bg: '#fbf8fd', card_border_color: '#eadcf0', card_border_width: 1, card_radius: 16, card_gap: 12,
   card_padding: 14, card_shadow: true, card_icon_style: 'match', card_badge_bg: '#f3e8fb', card_title_weight: '600',
 };
-export const INFO_LAYOUT_DEFAULTS: InfoLayout = { section_top: 24, section_bottom: 0, cards_to_accordion: 24, width: 100, align: 'left', desktop_columns: 1 };
+export const INFO_LAYOUT_DEFAULTS: InfoLayout = { section_top: 8, section_bottom: 0, cards_to_accordion: 20, width: 100, align: 'left' };
 
 /** Cores rápidas: identidade da loja (roxo, vinho, lilás) e os fundos da referência. */
 export const INFO_SWATCHES = ['#8815b2', '#652541', '#f3e8fb', '#e4ecd8', '#f1f1f1', '#ffffff', '#111111'] as const;
@@ -180,16 +160,13 @@ export function infoIconChoices(): Array<{ id: string; label: string; Icon: Luci
 const uid = () => (typeof crypto !== 'undefined' && 'randomUUID' in crypto ? crypto.randomUUID() : `i${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`).slice(0, 40);
 
 export function newInfoCard(): InfoCard {
-  return { id: uid(), enabled: true, icon: 'shield', title: 'Novo cartão', description: '', bg: '#f1f1f1', title_color: '#111111', desc_color: '#222222', icon_color: '#111111' };
+  return { id: uid(), enabled: true, icon: 'truck', title: 'Novo cartão', description: '' };
 }
-/** Changes presentation only; merchant titles, descriptions and icon choices stay intact. */
-export function applyInfoCardModel(card: InfoCard, model: typeof INFO_CARD_MODELS[number], tone: 'wine' | 'green' = 'wine'): InfoCard {
-  if (model === 'legacy') return { ...card, model };
-  const accent = tone === 'green' ? '#2f8b45' : '#652541';
-  return { ...card, model, bg: model === 'minimalist' ? '#ffffff' : tone === 'green' ? '#f0faf1' : '#fbf0f4',
-    border_color: model === 'minimalist' ? '#d9dce1' : tone === 'green' ? '#bfe2c5' : '#e7bdcc',
-    title_color: model === 'minimalist' ? '#171717' : tone === 'green' ? '#205b2d' : accent,
-    desc_color: '#262626', icon_color: accent, radius: 10, padding: 14, min_height: 76 };
+export function referenceInfoCards(): InfoCard[] {
+  return [
+    { id: 'shipping', enabled: true, icon: 'truck', title: 'Frete Grátis', description: 'Consulte o prazo de entrega no checkout.' },
+    { id: 'returns', enabled: true, icon: 'shield', title: 'Devoluções Grátis', description: 'Conte com nossa equipe para orientar sua devolução.' },
+  ];
 }
 
 export function newInfoItem(): InfoItem {
@@ -200,10 +177,8 @@ export function createProductInfo(): ProductInfoConfig {
   return {
     added: true,
     position: 'price',
-    cards: [
-      { id: uid(), enabled: true, icon: 'package', title: 'Envio rápido', description: 'Pedidos enviados em até 24h úteis.', bg: '#e4ecd8', title_color: '#1f3b17', desc_color: '#2f4527', icon_color: '#2f4527' },
-      { id: uid(), enabled: true, icon: 'lock', title: 'Compra segura', description: 'Site protegido e pagamento seguro.', bg: '#f1f1f1', title_color: '#111111', desc_color: '#222222', icon_color: '#111111' },
-    ],
+    cards_version: INFO_CARDS_VERSION,
+    cards: referenceInfoCards(),
     items: [
       { id: uid(), enabled: true, icon: 'document', title: 'Descrição', source: 'product_description' },
       { id: uid(), enabled: true, icon: 'return', title: 'Devolução', source: 'policy_refund' },
@@ -219,7 +194,6 @@ export function infoPosition(cfg: ProductInfoConfig | undefined): InfoAnchor {
 }
 export function resolveInfoStyles(cfg: ProductInfoConfig | undefined) {
   return {
-    card: { ...INFO_CARD_STYLE_DEFAULTS, ...cfg?.card_style } as InfoCardStyle,
     accordion: { ...INFO_ACCORDION_STYLE_DEFAULTS, ...cfg?.accordion_style } as InfoAccordionStyle,
     layout: { ...INFO_LAYOUT_DEFAULTS, ...cfg?.layout } as InfoLayout,
   };
@@ -229,40 +203,6 @@ export function resolveInfoStyles(cfg: ProductInfoConfig | undefined) {
 export function purchaseIconStyle(purchase: ProductPurchaseConfig | undefined): BenefitIconStyle {
   if (!purchaseModelActive(purchase) || purchaseModel(purchase) !== 'vision') return 'line';
   return resolveVisionCards(purchase.vision?.cards).benefits_icon_style;
-}
-
-export type InfoCardLook = {
-  premium: boolean; background: string; border: string | undefined; borderColor: string; radius: number; padding: number;
-  iconColor: string; iconStyle: BenefitIconStyle; badgeBg: string;
-};
-/**
- * Aparência final de um cartão. Desligado = exatamente o visual anterior. Ligado: a cor própria do cartão
- * vence a cor geral do "Estilo dos Cards", que vence o padrão premium.
- */
-export function resolveInfoCardLook(card: InfoCard, raw: z.infer<typeof infoCardStyleSchema> | undefined, matched: BenefitIconStyle = 'line'): InfoCardLook {
-  const cs = { ...INFO_CARD_STYLE_DEFAULTS, ...raw } as InfoCardStyle;
-  const radius = card.radius ?? cs.radius, padding = card.padding ?? cs.padding;
-  if (card.model === 'minimalist' || card.model === 'highlight') return {
-    premium: true, background: card.bg ?? '#ffffff', radius, padding,
-    border: `${raw?.border_width ?? 1}px solid ${card.border_color ?? '#d9dce1'}`,
-    borderColor: card.border_color ?? '#d9dce1', iconColor: card.icon_color ?? '#652541', iconStyle: 'line', badgeBg: '#ffffff',
-  };
-  if (!cs.premium) {
-    return {
-      premium: false, background: card.bg ?? raw?.bg ?? '#f1f1f1', radius, padding,
-      border: cs.border_width ? `${cs.border_width}px solid ${card.border_color ?? cs.border_color}` : undefined,
-      borderColor: card.border_color ?? cs.border_color,
-      iconColor: card.icon_color ?? raw?.icon_color ?? '#111111', iconStyle: 'line', badgeBg: cs.badge_bg,
-    };
-  }
-  const width = raw?.border_width ?? INFO_PREMIUM_DEFAULTS.border_width;
-  const borderColor = card.border_color ?? raw?.border_color ?? INFO_PREMIUM_DEFAULTS.border_color;
-  return {
-    premium: true, background: card.bg ?? raw?.bg ?? INFO_PREMIUM_DEFAULTS.bg, radius, padding,
-    border: width ? `${width}px solid ${borderColor}` : undefined, borderColor,
-    iconColor: card.icon_color ?? raw?.icon_color ?? INFO_PREMIUM_DEFAULTS.icon_color,
-    iconStyle: cs.icon_style === 'match' ? matched : cs.icon_style, badgeBg: cs.badge_bg,
-  };
 }
 
 export type InfoTabCardLook = {
@@ -282,7 +222,7 @@ export function resolveInfoTabCardLook(item: InfoItem, cfg: ProductInfoConfig | 
     border: as.card_border_width ? `${as.card_border_width}px solid ${as.card_border_color}` : undefined,
     radius: as.card_radius, padding: as.card_padding,
     shadow: as.card_shadow ? '0 8px 20px -16px rgba(68, 1, 37, 0.35)' : undefined,
-    iconColor: item.icon_color ?? raw?.icon_color ?? cfg?.card_style?.icon_color ?? INFO_PREMIUM_DEFAULTS.icon_color,
+    iconColor: item.icon_color ?? raw?.icon_color ?? INFO_TAB_ICON_COLOR,
     iconStyle: as.card_icon_style === 'match' ? matched : as.card_icon_style,
     badgeBg: as.card_badge_bg, titleWeight: Number(as.card_title_weight),
   };
@@ -391,7 +331,8 @@ export function resolveInfoContent(item: InfoItem, ctx: InfoContext): InfoConten
 }
 export function visibleInfoCards(cfg: ProductInfoConfig | undefined): InfoCard[] {
   if (!cfg || cfg.show_cards === false) return [];
-  return (cfg.cards ?? []).filter(c => c.enabled && (c.title.trim() || c.description.trim()));
+  const current = cfg.cards_version === INFO_CARDS_VERSION ? cfg : normalizeProductInfo(cfg);
+  return (current.cards ?? []).filter(c => c.enabled && (c.title.trim() || c.description.trim()));
 }
 /** `includeEmpty` só na prévia do editor: mostra abas sem conteúdo (com aviso) para o lojista ver o layout. */
 export function visibleInfoItems(cfg: ProductInfoConfig | undefined, ctx: InfoContext, includeEmpty = false): Array<{ item: InfoItem; content: InfoContent | null }> {

@@ -30,3 +30,17 @@ describe('public storefront payload', () => {
     expect(hasStoreTypography(['__root__','/politica-de-entrega'])).toBe(false);
   });
 });
+
+describe('product information stays off catalog payloads', () => {
+  const product_info = { added: true, cards: [{ id: 'shipping', enabled: true, icon: 'truck', title: 'Frete Grátis', description: 'Prazo no checkout' }] };
+  const withCards = { ...store, home: { ...store.home, product_info } };
+  it('omits product information on the home even without product-specific pages', () => {
+    const { product_pages: _pages, ...home } = withCards.home;
+    expect(publicStorePayload({ ...withCards, home }, { storefrontOnly: true }).home).not.toHaveProperty('product_info');
+    expect(publicStorePayload(withCards, { storefrontOnly: true }).home).not.toHaveProperty('product_info');
+  });
+  it('keeps the configured cards on product pages and does not mutate the original settings', () => {
+    expect(publicStorePayload(withCards, { productId: 'a' }).home?.product_info).toEqual(product_info);
+    expect(withCards.home.product_info).toEqual(product_info);
+  });
+});
