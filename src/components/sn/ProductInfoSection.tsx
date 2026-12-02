@@ -1,11 +1,11 @@
 import { ChevronDown } from "lucide-react";
-import { useState } from "react";
+import { useState, type CSSProperties } from "react";
 import { Block } from "@/components/product/DescriptionBlocks";
 import { sanitizeHtml } from "@/lib/sanitize-html";
 import type { DescriptionBlock, Product, StoreSettings } from "@/lib/product-types";
 import type { BenefitIconStyle } from "@/lib/benefit-icons";
 import {
-  INFO_ICON_STROKE, infoIcon, parseBasicText, normalizeProductInfo, resolveInfoStyles, resolveInfoTabCardLook, visibleInfoCards, visibleInfoItems,
+  INFO_ICON_STROKE, infoIcon, parseBasicText, normalizeProductInfo, resolveInfoCardAppearance, resolveInfoStyles, resolveInfoTabCardLook, visibleInfoCards, visibleInfoItems,
   type InfoContent, type InlinePart, type ProductInfoConfig,
 } from "@/lib/product-info";
 import { BenefitIcon } from "./BenefitIcon";
@@ -47,6 +47,12 @@ function Content({ content }: { content: InfoContent }) {
 export function ProductInfoSection({ config: rawConfig, product, store, preview = false, iconStyle = "line" }: { config: ProductInfoConfig; product: Product; store: StoreSettings; preview?: boolean | undefined; iconStyle?: BenefitIconStyle | undefined }) {
   const config = normalizeProductInfo(rawConfig);
   const { accordion: as, layout } = resolveInfoStyles(config);
+  const appearance = resolveInfoCardAppearance(config, store.home?.product_purchase);
+  const cardVars = {
+    '--info-card-accent': appearance.icon_color, '--info-card-border': appearance.border_color,
+    '--info-card-border-width': `${appearance.border_width}px`, '--info-card-radius': `${appearance.radius}px`,
+    '--info-card-icon-size': `${appearance.icon_size}px`,
+  } as CSSProperties;
   const cards = visibleInfoCards(config);
   const items = visibleInfoItems(config, { product, policies: store.policies }, preview);
   const [open, setOpen] = useState<string[]>([]);
@@ -62,11 +68,12 @@ export function ProductInfoSection({ config: rawConfig, product, store, preview 
         marginLeft: layout.align === "left" ? 0 : "auto", marginRight: layout.align === "right" ? 0 : "auto",
       }}
     >
-      {cards.length > 0 && <div className="product-info-compact-cards">
+      {cards.length > 0 && <div className="product-info-compact-cards" style={cardVars} data-glow={appearance.glow} data-shadow={appearance.shadow}>
         {cards.map(card => {
-          const Icon = infoIcon(card.icon);
           return <article key={card.id} data-info-card="compact" className="product-info-compact-card">
-            <Icon size={18} strokeWidth={1.7} aria-hidden />
+            <span className="product-info-compact-icon" aria-hidden>
+              <BenefitIcon id={card.icon} style={appearance.icon_style} color={appearance.icon_color} size={appearance.icon_size} compact badgeBg="#ffffff" finish={appearance.glow && appearance.icon_style === 'minimal' ? 'luminous' : undefined} />
+            </span>
             <div className="min-w-0">
               {card.title && <p className="product-info-compact-title">{card.title}</p>}
               {card.description && <p className="product-info-compact-description">{card.description}</p>}

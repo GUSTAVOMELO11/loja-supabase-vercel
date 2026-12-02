@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   INFO_ICONS, infoIcon, infoIconChoices, anchorFromOrder, createProductInfo, duplicateById, moveInfoAnchor, parseBasicText, productInfoActive, productInfoSchema,
-  productSectionOrder, purchaseIconStyle, resolveInfoContent, resolveInfoStyles, resolveInfoTabCardLook, visibleInfoCards, visibleInfoItems, type InfoItem,
+  productSectionOrder, purchaseIconStyle, resolveInfoCardAppearance, resolveInfoContent, resolveInfoStyles, resolveInfoTabCardLook, visibleInfoCards, visibleInfoItems, type InfoItem,
 } from './product-info';
 import { productSections } from './theme-editor-registry';
 
@@ -116,5 +116,18 @@ describe('ícones próprios de características (Praxis Petit)', () => {
     for (const id of ['washer-programs', 'fast-timer', 'quiet-speaker', 'eco-leaf-a']) expect(ids).toContain(id);
     for (const id of ['truck', 'timer', 'leaf', 'shirt', 'list-checks']) expect(ids).toContain(id);
     expect(infoIcon('washer-programs')).toBe(INFO_ICONS['washer-programs']!.Icon);
+  });
+});
+
+describe('current compact card appearance', () => {
+  it('follows the active purchase palette and preserves zero, false and explicit colours', () => {
+    const purchase = { model: 'vision', vision: { cart_bg: '#dc5700' } } as never;
+    expect(resolveInfoCardAppearance(createProductInfo(), purchase)).toMatchObject({ icon_color: '#dc5700', icon_style: '3d', icon_size: 42 });
+    const cfg = productInfoSchema.parse({ ...createProductInfo(), card_appearance: { border_width: 0, radius: 0, glow: false, shadow: false, icon_style: 'line', icon_color: '#652541', border_color: '#123456', icon_size: 24 } });
+    expect(resolveInfoCardAppearance(cfg, purchase)).toMatchObject({ border_width: 0, radius: 0, glow: false, shadow: false, icon_color: '#652541', border_color: '#123456', icon_style: 'line', icon_size: 24 });
+  });
+  it('validates appearance bounds without restoring retired card models', () => {
+    for (const card_appearance of [{ border_width: 8 }, { radius: -1 }, { icon_size: 99 }, { icon_color: 'invalid' }, { icon_style: 'highlight' }]) expect(productInfoSchema.safeParse({ ...createProductInfo(), card_appearance }).success).toBe(false);
+    expect(productInfoSchema.parse({ ...createProductInfo(), card_style: { premium: true } })).not.toHaveProperty('card_style');
   });
 });

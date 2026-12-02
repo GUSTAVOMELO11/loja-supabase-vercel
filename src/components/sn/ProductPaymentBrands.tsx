@@ -1,8 +1,9 @@
-import { CreditCard } from 'lucide-react';
+import type { CSSProperties } from 'react';
 import cardBrandsUrl from '@/assets/payment-brands/card-brands.svg?url';
 import type { PaymentMethodsConfig } from '@/lib/payment-methods';
 import { stableMediaUrl } from '@/lib/media-url';
 import { PixIcon } from './PixIcon';
+import { BenefitIcon } from './BenefitIcon';
 import './ProductPaymentBrands.css';
 
 const DEFAULT_BRANDS = [
@@ -15,7 +16,8 @@ const DEFAULT_BRANDS = [
 ] as const;
 
 /** Presentation only: uses enabled methods without selecting or activating a payment. */
-export function ProductPaymentBrands({ pay, visible = true }: { pay: PaymentMethodsConfig; visible?: boolean }) {
+export function ProductPaymentBrands({ pay, visible = true, accent = '#dc5700' }: { pay: PaymentMethodsConfig; visible?: boolean; accent?: string | undefined }) {
+  const color = /^#[0-9a-f]{6}$/i.test(accent) ? accent : '#dc5700';
   const cards = pay.card.enabled && pay.card.show_brands
     ? pay.card.brands.length
       ? pay.card.brands.filter(brand => brand.enabled).map(brand => ({ id: brand.id, name: brand.name || 'Cartão de crédito', url: brand.url }))
@@ -23,8 +25,8 @@ export function ProductPaymentBrands({ pay, visible = true }: { pay: PaymentMeth
     : [];
   if (!visible || (!pay.pix.enabled && !cards.length)) return null;
 
-  return <section className="product-payment-brands" aria-label="Formas de pagamento" data-product-payment-brands>
-    <div className="product-payment-brands-heading"><CreditCard size={15} strokeWidth={1.6} aria-hidden /><span>Formas de pagamento</span></div>
+  return <section className="product-payment-brands" aria-label="Formas de pagamento" data-product-payment-brands style={{ '--payment-brands-accent': color } as CSSProperties}>
+    <div className="product-payment-brands-heading"><span className="product-payment-brands-emblem" aria-hidden><BenefitIcon id="credit-card" style="3d" color={color} size={26} compact badgeBg="#ffffff" /></span><span>Formas de pagamento</span></div>
     <div className="product-payment-brands-list" data-many={cards.length + Number(pay.pix.enabled) > 7}>
       {pay.pix.enabled && <span className="product-payment-brand product-payment-brand-pix" role="img" aria-label="Pix" title="Pix">
         <svg viewBox="0 0 64 32" aria-hidden focusable="false">

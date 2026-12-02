@@ -247,7 +247,7 @@ function ProductPageContent({ product, store: inputStore, editorPreview = false,
             >
               Adicionar ao carrinho
             </button>
-            <ProductPaymentBrands pay={resolvePaymentMethods(store.checkout?.payment_methods)} visible={store.home?.product_payment_options?.enabled !== false} />
+            <ProductPaymentBrands pay={resolvePaymentMethods(store.checkout?.payment_methods)} accent={store.checkout?.primary_color ?? undefined} visible={store.home?.product_payment_options?.enabled !== false} />
             <p className="mt-4 text-[14px] text-sn-soft">
               Pagamento via Pix ou cartão de crédito. <span className="underline">Compra 100% segura</span>
             </p>

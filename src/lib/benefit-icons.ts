@@ -26,7 +26,7 @@ export const BENEFIT_ICON_OPTIONS: ReadonlyArray<{ id: string; label: string }> 
 ];
 
 /** Ícones com desenho tridimensional próprio; ids antigos fora da lista usam o selo premium minimalista. */
-export const BENEFIT_3D_ICONS = ['truck', 'package', 'tracking', 'shield', 'lock', 'credit-card', 'warranty', 'return', 'rotate-both', 'gift', 'clock', 'headset', 'percent'] as const;
+export const BENEFIT_3D_ICONS = ['truck', 'cart', 'package', 'tracking', 'shield', 'lock', 'credit-card', 'warranty', 'return', 'rotate-both', 'gift', 'clock', 'headset', 'percent'] as const;
 export function hasBenefit3d(id: string): boolean {
   return (BENEFIT_3D_ICONS as readonly string[]).includes(id);
 }

@@ -1,6 +1,6 @@
 import { useId, type CSSProperties, type ReactNode } from "react";
 import {
-  BadgeCheck, Clock, CreditCard, Gift, Headset, Lock, MapPinned, Package, Percent, RefreshCw, ShieldCheck, Truck, Undo2, type LucideIcon,
+  BadgeCheck, Clock, CreditCard, Gift, Headset, Lock, MapPinned, Package, Percent, RefreshCw, ShieldCheck, ShoppingCart, Truck, Undo2, type LucideIcon,
 } from "lucide-react";
 
 import { benefitShades, hasBenefit3d, mixHex, type BenefitIconStyle } from "@/lib/benefit-icons";
@@ -9,7 +9,7 @@ import "./benefit-icon-finish.css";
 
 /** Versão minimalista premium (traço fino) de cada ícone da biblioteca de benefícios. */
 const MINIMAL: Record<string, LucideIcon> = {
-  truck: Truck, package: Package, tracking: MapPinned, shield: ShieldCheck, lock: Lock, "credit-card": CreditCard,
+  truck: Truck, cart: ShoppingCart, package: Package, tracking: MapPinned, shield: ShieldCheck, lock: Lock, "credit-card": CreditCard,
   warranty: BadgeCheck, return: Undo2, "rotate-both": RefreshCw, gift: Gift, clock: Clock, headset: Headset, percent: Percent,
 };
 export function minimalBenefitIcon(id: string): LucideIcon {
@@ -48,6 +48,25 @@ function Shadow({ s, cx = 32, cy = 57, rx = 20 }: { s: Shades; cx?: number; cy?:
 function shape3d(id: string, s: Shades, ids: Ids): ReactNode {
   const g = `url(#${ids.g})`, gd = `url(#${ids.gd})`, gl = `url(#${ids.gl})`, f = `url(#${ids.sh})`;
   switch (id) {
+    case "cart":
+      return <>
+        <Shadow s={s} cy={58} rx={23} />
+        <g filter={f}>
+          <path d="m25 10 13-5 12 7-13 6z" fill={`url(#${ids.gold})`} />
+          <path d="m25 10 12 8v16l-12-8z" fill="#d9a956" />
+          <path d="m37 18 13-6v15l-13 7z" fill="#ba8139" />
+          <path d="m31 8 12 7 3-1-12-7z" fill="#fff0c2" />
+          <path d="M7 12h8l7 31h30" fill="none" stroke={`url(#${ids.metal})`} strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
+          <path d="m18 23 41-4-6 20-31 4z" fill={gd} />
+          <path d="m19 24 37-3-5 15-28 4z" fill={g} />
+          <path d="m19 24 37-3-1 4-35 4z" fill={gl} />
+          <path d="m28 24 2 13m9-14 0 13m10-14-2 12M23 31l29-3" fill="none" stroke="#fff" strokeOpacity=".55" strokeWidth="1.3" strokeLinecap="round" />
+          <path d="m22 44-3 5h32" fill="none" stroke={`url(#${ids.metal})`} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+          {[26,47].map(cx=><g key={cx}><circle cx={cx} cy="52" r="5.1" fill={`url(#${ids.tire})`} /><circle cx={cx} cy="52" r="2.7" fill={`url(#${ids.metal})`} /><circle cx={cx-.6} cy="51.3" r=".9" fill="#fff" opacity=".85" /></g>)}
+          <path d="M7 11h7" stroke={s.dark} strokeWidth="5" strokeLinecap="round" />
+          <path d="M7 10h6" stroke="#fff" strokeOpacity=".6" strokeWidth="1.1" strokeLinecap="round" />
+        </g>
+      </>;
     case "truck":
       return (
         <>
@@ -240,6 +259,8 @@ type Props = {
   color: string;
   /** Tamanho do ícone em px (o selo circular é proporcional). */
   size: number;
+  /** Compact footprint for payment headers and the current information cards. */
+  compact?: boolean | undefined;
   /** Fundo do selo circular (estilos minimalista e 3D). */
   badgeBg?: string | undefined;
   /** Acabamento dos ícones minimalistas de Informações e Garantias. */
@@ -252,7 +273,7 @@ type Props = {
  * "3d" = desenho vetorial tridimensional (gradientes, reflexos e sombra). Tudo em SVG inline: nítido em
  * qualquer tamanho e sem requisições extras de imagem.
  */
-export function BenefitIcon({ id, style, color, size, badgeBg, finish, className }: Props) {
+export function BenefitIcon({ id, style, color, size, badgeBg, finish, className, compact = false }: Props) {
   const raw = useId().replace(/[^a-zA-Z0-9_-]/g, "");
   const s = benefitShades(color);
 
@@ -261,7 +282,7 @@ export function BenefitIcon({ id, style, color, size, badgeBg, finish, className
     return <Icon size={size} strokeWidth={INFO_ICON_STROKE} className={`shrink-0 ${className ?? ""}`} style={{ color }} />;
   }
 
-  const disc = Math.round(size * 1.85);
+  const disc = compact ? size : Math.round(size * 1.85);
   const bg = badgeBg ?? "#ffffff";
   const use3d = style === "3d" && hasBenefit3d(id);
   const luminous = style === "minimal" && finish === "luminous";
@@ -285,7 +306,7 @@ export function BenefitIcon({ id, style, color, size, badgeBg, finish, className
     const Icon = minimalBenefitIcon(id);
     return (
       <span aria-hidden="true" data-benefit-icon="minimal" data-benefit-finish={luminous ? "luminous" : undefined} className={`grid shrink-0 place-items-center rounded-full ${className ?? ""}`} style={badge}>
-        <Icon size={size} strokeWidth={luminous ? 1.8 : 1.5} style={{ color: luminous ? "#ffffff" : color }} />
+        <Icon size={compact ? Math.round(size * 0.65) : size} strokeWidth={luminous ? 1.8 : 1.5} style={{ color: luminous ? "#ffffff" : color }} />
       </span>
     );
   }
@@ -293,7 +314,7 @@ export function BenefitIcon({ id, style, color, size, badgeBg, finish, className
   const ids: Ids = {
     g: `${raw}g`, gd: `${raw}gd`, gl: `${raw}gl`, gs: `${raw}gs`, metal: `${raw}m`, tire: `${raw}t`, glass: `${raw}gx`, gold: `${raw}au`, sh: `${raw}sh`, clip: `${raw}c`,
   };
-  const px = Math.round(size * 1.18);
+  const px = Math.round(size * (compact ? 0.92 : 1.18));
   return (
     <span data-benefit-icon="3d" className={`grid shrink-0 place-items-center rounded-full ${className ?? ""}`} style={badge}>
       <svg width={px} height={px} viewBox="0 0 64 64" aria-hidden="true" focusable="false">

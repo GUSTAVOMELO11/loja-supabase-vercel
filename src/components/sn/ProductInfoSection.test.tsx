@@ -4,6 +4,22 @@ import { createProductInfo, INFO_CARDS_VERSION, normalizeProductInfo, productInf
 import { ProductInfoSection } from './ProductInfoSection';
 
 describe('Compact product information cards', () => {
+  it('applies current card appearance and keeps vector gradient IDs unique', () => {
+    const config = { ...createProductInfo(), show_accordion: false, card_appearance: { border_width: 0, radius: 18, glow: false, shadow: false, icon_size: 38 } };
+    const { container } = render(<ProductInfoSection config={config} product={{} as never} store={{ home: { product_purchase: { model: 'vision', vision: { cart_bg: '#dc5700' } } } } as never} />);
+    const cards = container.querySelector('.product-info-compact-cards') as HTMLElement;
+    expect(cards.style.getPropertyValue('--info-card-accent')).toBe('#dc5700');
+    expect(cards.style.getPropertyValue('--info-card-border-width')).toBe('0px');
+    expect(cards.style.getPropertyValue('--info-card-radius')).toBe('18px');
+    expect(cards.style.getPropertyValue('--info-card-icon-size')).toBe('38px');
+    expect(cards.dataset.glow).toBe('false');
+    expect(cards.dataset.shadow).toBe('false');
+    expect(cards.querySelectorAll('[data-benefit-icon="3d"]')).toHaveLength(2);
+    const ids = Array.from(cards.querySelectorAll('defs [id]'), el => el.id);
+    expect(new Set(ids).size).toBe(ids.length);
+    expect(cards.querySelectorAll('img')).toHaveLength(0);
+  });
+
   it('renders the reference cards and keeps linked descriptions expandable', () => {
     const config = createProductInfo();
     const { container } = render(<ProductInfoSection config={config} product={{ catalog: { description_html: '<p>Descrição real do produto</p>' } } as never} store={{ policies: { refund: 'Política real da loja' } } as never} />);

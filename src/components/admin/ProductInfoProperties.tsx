@@ -14,7 +14,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import type { HomeSettings, StoreSettings } from '@/lib/product-types';
 import { BenefitIcon } from '@/components/sn/BenefitIcon';
 import {
-  INFO_TAB_ICON_COLOR, normalizeProductInfo, purchaseIconStyle, resolveInfoTabCardLook, type InfoIconStyle,
+  INFO_TAB_ICON_COLOR, normalizeProductInfo, purchaseIconStyle, resolveInfoCardAppearance, resolveInfoTabCardLook, type InfoIconStyle, type InfoCardAppearance,
   INFO_ICON_STROKE, INFO_SOURCES, INFO_SOURCE_LABELS, INFO_SWATCHES, createProductInfo, duplicateById, infoIcon, infoIconChoices, moveById,
   newInfoCard, newInfoItem, reorderById, resolveInfoStyles, type InfoAccordionStyle, type InfoCard, type InfoItem, type InfoLayout, type InfoSource, type ProductInfoConfig,
 } from '@/lib/product-info';
@@ -89,10 +89,12 @@ export function ProductInfoProperties({ home, setHome, policies, onDeleted }: { 
   const cfg = normalizeProductInfo(home.product_info ?? createProductInfo());
   const [editCard, setEditCard] = useState(''), [editItem, setEditItem] = useState(''), [tab, setTab] = useState('content');
   const { accordion: as, layout } = resolveInfoStyles(cfg);
+  const appearance = resolveInfoCardAppearance(cfg, home.product_purchase);
   const cards = cfg.cards ?? [], items = cfg.items ?? [];
   const patch = (values: Partial<ProductInfoConfig>) => setHome({ product_info: { ...cfg, ...values } });
   const setCards = (next: InfoCard[]) => patch({ cards: next });
   const setItems = (next: InfoItem[]) => patch({ items: next });
+  const setAppearance = (value: Partial<InfoCardAppearance>) => patch({ card_appearance: { ...cfg.card_appearance, ...value } });
   const accStyle = (v: Partial<InfoAccordionStyle>) => patch({ accordion_style: { ...cfg.accordion_style, ...v } });
   const lay = (v: Partial<InfoLayout>) => patch({ layout: { ...cfg.layout, ...v } });
   const matched = purchaseIconStyle(home.product_purchase);
@@ -178,7 +180,24 @@ export function ProductInfoProperties({ home, setHome, policies, onDeleted }: { 
         </Group>
       </TabsContent>
       <TabsContent value="style" className="mt-4 space-y-5">
-        <p className="text-xs text-muted-foreground">Os cartões informativos usam o padrão compacto: fundo branco, borda fina e ícones pretos. Os textos e ícones são editados em Conteúdo.</p>
+        <Group title="Bordas dos cartões">
+          <Color label="Cor da borda dos cartões" value={appearance.border_color} onChange={border_color => setAppearance({ border_color })} />
+          <Num label="Espessura da borda dos cartões" value={appearance.border_width} min={0} max={4} onChange={border_width => setAppearance({ border_width })} />
+          <Num label="Arredondamento dos cartões" value={appearance.radius} min={0} max={24} onChange={radius => setAppearance({ radius })} />
+          <Toggle label="Brilho suave da borda" value={appearance.glow} onChange={glow => setAppearance({ glow })} />
+          <Toggle label="Relevo suave dos cartões" value={appearance.shadow} onChange={shadow => setAppearance({ shadow })} />
+        </Group>
+        <Group title="Ícones dos cartões">
+          <div className="space-y-2 text-xs font-medium"><span>Acabamento dos ícones</span>
+            <div role="radiogroup" aria-label="Acabamento dos ícones dos cartões" className="grid grid-cols-3 gap-1 rounded-md bg-secondary p-1">
+              {([{ id: 'line', label: 'Traço simples' }, { id: 'minimal', label: 'Selo luminoso' }, { id: '3d', label: '3D realista' }] as const).map(option => <button key={option.id} type="button" role="radio" aria-checked={appearance.icon_style === option.id} onClick={() => setAppearance({ icon_style: option.id })} className={`rounded px-1 py-2 text-[11px] leading-tight ${appearance.icon_style === option.id ? 'bg-background font-semibold shadow-sm' : 'text-muted-foreground'}`}>{option.label}</button>)}
+            </div>
+          </div>
+          <Color label="Cor dos ícones dos cartões" value={appearance.icon_color} onChange={icon_color => setAppearance({ icon_color })} />
+          <Num label="Tamanho dos ícones dos cartões" value={appearance.icon_size} min={18} max={48} onChange={icon_size => setAppearance({ icon_size })} />
+          <p className="text-[11px] text-muted-foreground">O padrão acompanha a cor do botão de compra. Ícones em vetor com reflexos estáticos, sem carregar novas imagens. O desenho de cada ícone é escolhido em Conteúdo.</p>
+          <Button type="button" variant="outline" size="sm" onClick={() => patch({ card_appearance: undefined })}><RotateCcw size={13} />Restaurar aparência dos cartões</Button>
+        </Group>
         <Group title="Abas em cards">
           <Toggle label="Exibir cada aba em um card" value={as.cards} onChange={cards => accStyle({ cards })} />
           {as.cards ? <>
@@ -230,7 +249,7 @@ export function ProductInfoProperties({ home, setHome, policies, onDeleted }: { 
           <Num label="Largura da seção" value={layout.width} min={50} max={100} unit="%" onChange={width => lay({ width })} />
           <div className="space-y-2 text-xs font-medium"><span>Alinhamento</span><div className="grid grid-cols-3 gap-1.5">{([['left', 'Esquerda'], ['center', 'Centro'], ['right', 'Direita']] as const).map(([v, l]) => <Button key={v} type="button" variant="outline" size="sm" aria-pressed={layout.align === v} className={layout.align === v ? 'border-primary bg-primary-soft' : ''} onClick={() => lay({ align: v })}>{l}</Button>)}</div></div>
         </Group>
-        <Button variant="outline" size="sm" onClick={() => patch({ accordion_style: undefined, layout: undefined })}><RotateCcw size={13} />Restaurar estilo padrão</Button>
+        <Button variant="outline" size="sm" onClick={() => patch({ card_appearance: undefined, accordion_style: undefined, layout: undefined })}><RotateCcw size={13} />Restaurar estilo padrão</Button>
       </TabsContent>
     </Tabs>
     <div className="border-t border-border pt-4"><Button variant="ghost" size="sm" className="text-destructive" onClick={() => { if (window.confirm('Excluir a seção “Informações e Garantias” do rascunho? Descrição, especificações e políticas cadastradas não serão alteradas.')) { setHome({ product_info: undefined }); onDeleted(); } }}><Trash2 size={13} />Excluir seção</Button></div>

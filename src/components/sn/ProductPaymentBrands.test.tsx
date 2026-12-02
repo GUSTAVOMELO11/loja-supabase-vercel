@@ -34,3 +34,11 @@ describe('Product payment brand strip', () => {
     expect(screen.getByRole('img', { name: 'Elo' })).toHaveAttribute('loading', 'lazy');
   });
 });
+
+it('uses a compact 3D payment emblem without changing brand order or the shared artwork', () => {
+  const { container } = render(<ProductPaymentBrands pay={resolvePaymentMethods(undefined)} accent="#dc5700" />);
+  expect(container.querySelector('.product-payment-brands-heading [data-benefit-icon="3d"]')).not.toBeNull();
+  expect(screen.getAllByRole('img')[0]).toHaveAccessibleName('Pix');
+  expect(container.querySelectorAll('use')).toHaveLength(6);
+  expect(container.querySelector('[data-product-payment-brands]')).toHaveStyle('--payment-brands-accent: #dc5700');
+});
