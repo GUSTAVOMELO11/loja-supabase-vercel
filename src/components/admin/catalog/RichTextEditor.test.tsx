@@ -72,6 +72,34 @@ describe('product rich text editing', () => {
       expect(selected).toBe('Texto');
     } finally { document.execCommand = previous; }
   });
+  it.each([['h1', 'Título 1'], ['h2', 'Título 2'], ['h3', 'Título 3']])('formats a selected later paragraph as %s while preserving its text and neighbors', (tag, label) => {
+    render(<Harness />);
+    const editor = screen.getByRole('textbox', { name: 'Descrição do produto' });
+    const paragraph = editor.querySelectorAll('p')[2]!;
+    editor.focus(); select(paragraph.firstChild!, 0, 5);
+    const menu = screen.getByRole('combobox', { name: 'Estilo do parágrafo' });
+    fireEvent.pointerDown(menu); menu.focus(); window.getSelection()!.removeAllRanges();
+    const previous = document.execCommand;
+    const command = vi.fn(() => {
+      const selection = window.getSelection()!;
+      expect(selection.toString()).toBe('Texto');
+      const heading = document.createElement(tag!);
+      heading.append(...paragraph.childNodes);
+      paragraph.replaceWith(heading);
+      select(heading.firstChild!, 0, 5);
+      return true;
+    });
+    document.execCommand = command;
+    try {
+      expect(screen.getByRole('option', { name: label! })).toHaveValue(tag);
+      fireEvent.change(menu, { target: { value: tag } });
+      expect(command).toHaveBeenCalledWith('formatBlock', false, tag);
+      expect(editor.querySelector(`${tag}[data-rich-heading="true"]`)).toHaveTextContent('Texto depois da imagem');
+      expect(editor.querySelector('h3')).toHaveTextContent('Pequenos consertos');
+      expect(editor.querySelector('img')).toHaveAttribute('src', '/costura.webp');
+      expect(menu).toHaveValue(tag);
+    } finally { document.execCommand = previous; }
+  });
 
   it('retains images, blank lines and separate sections when switching HTML modes', () => {
     render(<Harness />);
@@ -83,6 +111,22 @@ describe('product rich text editing', () => {
     expect(screen.getByRole('textbox', { name: 'Descrição do produto' }).innerHTML).toBe(changed);
     expect(screen.getByText('Seção separada do texto')).toBeInTheDocument();
     expect(screen.getByRole('textbox', { name: 'Descrição do produto' }).innerHTML).not.toContain('Seção separada');
+  });
+  it('can apply the new size to an existing heading of the same level', () => {
+    render(<Harness />);
+    const editor = screen.getByRole('textbox', { name: 'Descrição do produto' });
+    const heading = editor.querySelector('h3')!;
+    editor.focus(); select(heading.firstChild!, 0, 8); fireEvent.keyUp(editor);
+    const menu = screen.getByRole('combobox', { name: 'Estilo do parágrafo' });
+    expect(menu).toHaveValue('');
+    const previous = document.execCommand;
+    document.execCommand = vi.fn(() => true);
+    try {
+      fireEvent.change(menu, { target: { value: 'h3' } });
+      expect(document.execCommand).toHaveBeenCalledWith('formatBlock', false, 'h3');
+      expect(heading).toHaveAttribute('data-rich-heading', 'true');
+      expect(menu).toHaveValue('h3');
+    } finally { document.execCommand = previous; }
   });
 
   it('loads an external product value without emitting or retaining the previous text', () => {

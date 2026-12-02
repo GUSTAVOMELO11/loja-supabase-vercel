@@ -5,6 +5,12 @@ describe("sanitizeHtml", () => {
   it("mantém formatação básica", () => {
     expect(sanitizeHtml("<p>Olá <strong>mundo</strong></p>")).toBe("<p>Olá <strong>mundo</strong></p>");
   });
+  it('preserves the chosen heading level and its explicit size marker without accepting arbitrary attributes', () => {
+    const html = '<h1 data-rich-heading="true">Título 1</h1><h2 data-rich-heading="true">Título 2</h2><h3 data-rich-heading="true">Título 3</h3>';
+    expect(sanitizeHtml(sanitizeHtml(html))).toBe(html);
+    expect(sanitizeHtml('<h2 data-rich-heading="bad" style="color:red" onclick="alert(1)">Título</h2>')).toBe('<h2>Título</h2>');
+    expect(sanitizeHtml('<p data-rich-heading="true">Texto</p>')).toBe('<p>Texto</p>');
+  });
   it("remove scripts e o conteúdo deles", () => {
     expect(sanitizeHtml('<p>a</p><script>alert("x")</script><p>b</p>')).toBe("<p>a</p><p>b</p>");
   });

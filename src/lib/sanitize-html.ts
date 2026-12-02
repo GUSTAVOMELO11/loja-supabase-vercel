@@ -11,6 +11,9 @@ const ALLOWED_TAGS = new Set([
 ]);
 
 const ALLOWED_ATTRS: Record<string, Set<string>> = {
+  h1: new Set(["data-rich-heading"]),
+  h2: new Set(["data-rich-heading"]),
+  h3: new Set(["data-rich-heading"]),
   a: new Set(["href", "target", "rel"]),
   img: new Set(["src", "alt", "title", "width", "height"]),
   iframe: new Set(["src", "width", "height", "allow", "allowfullscreen", "frameborder", "title", "loading"]),
@@ -104,6 +107,8 @@ export function sanitizeHtml(input: string): string {
           const ok = safeUrl(value, { embed: tag === "iframe" });
           if (!ok) continue;
           attrs.push(`${name}="${ok.replace(/"/g, "&quot;")}"`);
+        } else if (name === "data-rich-heading") {
+          if (value === "true") attrs.push('data-rich-heading="true"');
         } else if (name === "align") {
           const a = ["left", "center", "right", "justify"].includes(value) ? value : null;
           if (a) attrs.push(`align="${a}"`);

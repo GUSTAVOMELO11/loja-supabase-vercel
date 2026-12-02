@@ -5,6 +5,18 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/* Explicit rich-text headings; existing descriptions retain their saved appearance. */
+h1[data-rich-heading="true"] { --rich-heading-size: 2rem; }
+h2[data-rich-heading="true"] { --rich-heading-size: 1.5rem; }
+h3[data-rich-heading="true"] { --rich-heading-size: 1.25rem; }
+:is([data-rich-text-editor] [contenteditable="true"], [data-product-description], [data-rich-text-content]) :is(h1,h2,h3)[data-rich-heading="true"] {
+  font-size: var(--rich-heading-size);
+  font-weight: 700;
+  line-height: 1.25;
+  margin-block: .8em .4em;
+  overflow-wrap: anywhere;
+}
+
 .home-banner-section { margin-inline: auto; max-width: 72rem; padding-inline: var(--hb-sides-m, 16px); padding-top: var(--hb-top-m, 16px); padding-bottom: var(--hb-bottom-m, 0px); }
 .home-banner-section[data-ticker-next="true"] { padding-bottom: 0; }
 @media (width >= 768px) {

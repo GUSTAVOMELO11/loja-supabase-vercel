@@ -32,6 +32,7 @@ export function RichTextEditor({
   const savedSelection = useRef<Range | null>(null);
   const pendingVideo = useRef<string | null>(null);
   const [videoOpen, setVideoOpen] = useState(false);
+  const [paragraphStyle, setParagraphStyle] = useState('p');
 
   // Só reescreve o conteúdo quando o valor veio de fora (troca de produto), nunca durante a digitação.
   useLayoutEffect(() => {
@@ -40,6 +41,7 @@ export function RichTextEditor({
       editor.innerHTML = value;
       initialized.current = editor;
       savedSelection.current = null;
+      setParagraphStyle('p');
     }
     lastEmitted.current = value;
   }, [value, htmlMode]);
@@ -52,6 +54,14 @@ export function RichTextEditor({
     const editor = ref.current;
     if (selection?.rangeCount && editor?.contains(selection.anchorNode) && editor.contains(selection.focusNode)) {
       savedSelection.current = selection.getRangeAt(0).cloneRange();
+      const node = selection.anchorNode;
+      const element = node instanceof Element ? node : node?.parentElement;
+      const block = element?.closest('h1,h2,h3,blockquote');
+      let style = 'p';
+      if (block && editor.contains(block)) {
+        style = block.tagName === 'BLOCKQUOTE' || block.getAttribute('data-rich-heading') === 'true' ? block.tagName.toLowerCase() : '';
+      }
+      setParagraphStyle(style);
     }
   }
 
@@ -83,6 +93,14 @@ export function RichTextEditor({
     if (!ref.current) return;
     restoreSelection();
     document.execCommand(command, false, arg);
+    if (command === 'formatBlock') {
+      const selection = window.getSelection();
+      const range = selection?.rangeCount ? selection.getRangeAt(0) : null;
+      for (const node of ref.current.querySelectorAll('h1,h2,h3,[data-rich-heading]')) {
+        if (!/^H[123]$/.test(node.tagName)) node.removeAttribute('data-rich-heading');
+        else if (node.tagName.toLowerCase() === arg && range?.intersectsNode(node)) node.setAttribute('data-rich-heading', 'true');
+      }
+    }
     emit();
   }
 
@@ -113,12 +131,15 @@ export function RichTextEditor({
         <select
           aria-label="Estilo do parágrafo"
           className="h-8 rounded-md border border-input bg-card px-2 text-[12px]"
-          defaultValue="p"
+          value={paragraphStyle}
+          disabled={htmlMode}
           onChange={(e) => exec("formatBlock", e.target.value)}
         >
+          <option value="" disabled>Formato</option>
           <option value="p">Parágrafo</option>
-          <option value="h2">Título</option>
-          <option value="h3">Subtítulo</option>
+          <option value="h1">Título 1</option>
+          <option value="h2">Título 2</option>
+          <option value="h3">Título 3</option>
           <option value="blockquote">Citação</option>
         </select>
         <span className="mx-1 h-5 w-px bg-border" />

@@ -19,6 +19,7 @@ function Content({ content }: { content: InfoContent }) {
   if (content.kind === "html") {
     return (
       <div
+        data-rich-text-content=""
         className="space-y-3 [&_h2]:mt-4 [&_h2]:text-[17px] [&_h2]:font-bold [&_h3]:mt-3 [&_h3]:text-[15px] [&_h3]:font-bold [&_img]:my-2 [&_img]:max-w-full [&_img]:rounded-lg [&_iframe]:my-2 [&_iframe]:w-full [&_iframe]:rounded-lg [&_li]:ml-5 [&_ol]:list-decimal [&_ul]:list-disc [&_a]:underline [&_video]:w-full [&_video]:rounded-lg"
         dangerouslySetInnerHTML={{ __html: sanitizeHtml(content.html) }}
       />
