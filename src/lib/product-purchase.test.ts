@@ -158,7 +158,7 @@ describe('Modelo de compra: Drop Meta e Tema Vision', () => {
     cfg = patchPurchaseModel(cfg, 'vision', { cart_bg: '#000000' });
     expect(resolvePurchase(cfg).cart_bg).toBe('#6d1456');
     expect(resolveVision(cfg).cart_bg).toBe('#000000');
-    expect(resolveVision(dropMeta).price_color).toBe('#111111');
+    expect(resolveVision(dropMeta).price_color).toBe('#374151');
   });
 
   it('o seletor só aceita os dois modelos', () => {

@@ -47,7 +47,7 @@ function Content({ content }: { content: InfoContent }) {
 export function ProductInfoSection({ config: rawConfig, product, store, preview = false, iconStyle = "line" }: { config: ProductInfoConfig; product: Product; store: StoreSettings; preview?: boolean | undefined; iconStyle?: BenefitIconStyle | undefined }) {
   const config = normalizeProductInfo(rawConfig);
   const { accordion: as, layout } = resolveInfoStyles(config);
-  const appearance = resolveInfoCardAppearance(config, store.home?.product_purchase);
+  const appearance = resolveInfoCardAppearance(config);
   const cardVars = {
     '--info-card-accent': appearance.icon_color, '--info-card-border': appearance.border_color,
     '--info-card-border-width': `${appearance.border_width}px`, '--info-card-radius': `${appearance.radius}px`,

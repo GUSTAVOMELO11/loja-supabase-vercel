@@ -120,11 +120,10 @@ describe('ícones próprios de características (Praxis Petit)', () => {
 });
 
 describe('current compact card appearance', () => {
-  it('follows the active purchase palette and preserves zero, false and explicit colours', () => {
-    const purchase = { model: 'vision', vision: { cart_bg: '#dc5700' } } as never;
-    expect(resolveInfoCardAppearance(createProductInfo(), purchase)).toMatchObject({ icon_color: '#dc5700', icon_style: '3d', icon_size: 42 });
+  it('defaults to plain borderless cards and preserves explicit custom appearance', () => {
+    expect(resolveInfoCardAppearance(createProductInfo())).toMatchObject({ icon_color: '#202124', icon_style: 'line', icon_size: 22, border_width: 0, glow: false, shadow: false });
     const cfg = productInfoSchema.parse({ ...createProductInfo(), card_appearance: { border_width: 0, radius: 0, glow: false, shadow: false, icon_style: 'line', icon_color: '#652541', border_color: '#123456', icon_size: 24 } });
-    expect(resolveInfoCardAppearance(cfg, purchase)).toMatchObject({ border_width: 0, radius: 0, glow: false, shadow: false, icon_color: '#652541', border_color: '#123456', icon_style: 'line', icon_size: 24 });
+    expect(resolveInfoCardAppearance(cfg)).toMatchObject({ border_width: 0, radius: 0, glow: false, shadow: false, icon_color: '#652541', border_color: '#123456', icon_style: 'line', icon_size: 24 });
   });
   it('validates appearance bounds without restoring retired card models', () => {
     for (const card_appearance of [{ border_width: 8 }, { radius: -1 }, { icon_size: 99 }, { icon_color: 'invalid' }, { icon_style: 'highlight' }]) expect(productInfoSchema.safeParse({ ...createProductInfo(), card_appearance }).success).toBe(false);

@@ -35,10 +35,11 @@ describe('Product payment brand strip', () => {
   });
 });
 
-it('uses a compact 3D payment emblem without changing brand order or the shared artwork', () => {
-  const { container } = render(<ProductPaymentBrands pay={resolvePaymentMethods(undefined)} accent="#dc5700" />);
-  expect(container.querySelector('.product-payment-brands-heading [data-benefit-icon="3d"]')).not.toBeNull();
-  expect(screen.getAllByRole('img')[0]).toHaveAccessibleName('Pix');
+it('keeps only the payment heading and the existing seven brands', () => {
+  const { container } = render(<ProductPaymentBrands pay={resolvePaymentMethods(undefined)} />);
+  expect(container.querySelector('.product-payment-brands-heading')).toHaveTextContent('Formas de pagamento');
+  expect(container.querySelector('.product-payment-brands-heading svg')).toBeNull();
+  expect(screen.getAllByRole('img').map(item => item.getAttribute('aria-label'))).toEqual(['Pix', 'Visa', 'Mastercard', 'Hipercard', 'Elo', 'American Express', 'Diners Club']);
   expect(container.querySelectorAll('use')).toHaveLength(6);
-  expect(container.querySelector('[data-product-payment-brands]')).toHaveStyle('--payment-brands-accent: #dc5700');
+  expect(screen.queryByText(/boleto/i)).not.toBeInTheDocument();
 });

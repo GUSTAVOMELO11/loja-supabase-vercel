@@ -28,11 +28,11 @@ it('edits the new border and icon appearance without modifying card text or paym
   fireEvent.mouseDown(screen.getByRole('tab', { name: 'Estilo' }), { button: 0, ctrlKey: false });
   const border = screen.getByRole('slider', { name: 'Espessura da borda dos cartões' });
   fireEvent.keyDown(border, { key: 'ArrowRight' });
-  expect(setHome).toHaveBeenLastCalledWith({ product_info: expect.objectContaining({ card_appearance: expect.objectContaining({ border_width: 2 }) }) });
+  expect(setHome).toHaveBeenLastCalledWith({ product_info: expect.objectContaining({ card_appearance: expect.objectContaining({ border_width: 1 }) }) });
   fireEvent.click(screen.getByRole('radio', { name: 'Selo luminoso' }));
   expect(setHome).toHaveBeenLastCalledWith({ product_info: expect.objectContaining({ card_appearance: { icon_style: 'minimal' } }) });
   fireEvent.click(screen.getByRole('switch', { name: 'Brilho suave da borda' }));
-  expect(setHome).toHaveBeenLastCalledWith({ product_info: expect.objectContaining({ card_appearance: { glow: false } }) });
+  expect(setHome).toHaveBeenLastCalledWith({ product_info: expect.objectContaining({ card_appearance: { glow: true } }) });
   fireEvent.click(screen.getByRole('button', { name: 'Restaurar aparência dos cartões' }));
   expect(setHome).toHaveBeenLastCalledWith({ product_info: expect.objectContaining({ card_appearance: undefined }) });
   expect(setHome.mock.calls.every(([patch]) => Object.keys(patch).join(',') === 'product_info')).toBe(true);

@@ -160,7 +160,7 @@ type Filled = { [K in Exclude<keyof StyleConfig, Unfilled>]-?: NonNullable<Style
 export const PRODUCT_PURCHASE_DEFAULTS: Filled = {
   title_color: '#111111', title_size: 30, title_weight: 700, title_align: 'left', title_spacing: 12,
   badge_show: true, badge_text: 'ECONOMIZE {desconto}', badge_bg: '#8815b2', badge_color: '#ffffff', badge_shape: 'pill', badge_size: 13, badge_position: 'above',
-  price_color: '#111111', price_size: 28, price_weight: 600, compare_show: true, compare_color: '#a6a6a6', compare_size: 26,
+  price_color: '#374151', price_size: 28, price_weight: 500, compare_show: true, compare_color: '#a6a6a6', compare_size: 26,
   installments_show: true, installments_color: '#222222',
   methods_show: true,
   pix_show: true, pix_bg: '#f5ebfa', pix_text: '#3d0a52', pix_secondary: '#6b4a78', pix_badge_bg: '#8815b2', pix_badge_color: '#ffffff', pix_icon: '#8815b2', pix_radius: 16, pix_padding: 12,
@@ -181,7 +181,7 @@ export const VISION_PURCHASE_DEFAULTS: Filled & VisionFilled = {
   ...PRODUCT_PURCHASE_DEFAULTS,
   title_color: '#333333', title_size: 20, title_weight: 700, title_spacing: 10,
   badge_text: '{desconto} OFF', badge_bg: '#d0393e', badge_color: '#ffffff', badge_shape: 'rounded', badge_size: 11, badge_position: 'beside',
-  price_color: '#111111', price_size: 26, price_weight: 700, compare_color: '#9a9a9a', compare_size: 15,
+  price_color: '#374151', price_size: 26, price_weight: 500, compare_color: '#9a9a9a', compare_size: 15,
   installments_color: '#222222',
   pix_text: '#222222', pix_icon: '#222222', pix_icon_size: 18, pix_title_size: 16, pix_badge_bg: '#1aa260',
   qty_bg: '#ffffff', qty_color: '#111111', qty_buttons: '#333333', qty_border: '#e2e2e2',

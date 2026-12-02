@@ -89,7 +89,7 @@ export function ProductInfoProperties({ home, setHome, policies, onDeleted }: { 
   const cfg = normalizeProductInfo(home.product_info ?? createProductInfo());
   const [editCard, setEditCard] = useState(''), [editItem, setEditItem] = useState(''), [tab, setTab] = useState('content');
   const { accordion: as, layout } = resolveInfoStyles(cfg);
-  const appearance = resolveInfoCardAppearance(cfg, home.product_purchase);
+  const appearance = resolveInfoCardAppearance(cfg);
   const cards = cfg.cards ?? [], items = cfg.items ?? [];
   const patch = (values: Partial<ProductInfoConfig>) => setHome({ product_info: { ...cfg, ...values } });
   const setCards = (next: InfoCard[]) => patch({ cards: next });
@@ -195,7 +195,7 @@ export function ProductInfoProperties({ home, setHome, policies, onDeleted }: { 
           </div>
           <Color label="Cor dos ícones dos cartões" value={appearance.icon_color} onChange={icon_color => setAppearance({ icon_color })} />
           <Num label="Tamanho dos ícones dos cartões" value={appearance.icon_size} min={18} max={48} onChange={icon_size => setAppearance({ icon_size })} />
-          <p className="text-[11px] text-muted-foreground">O padrão acompanha a cor do botão de compra. Ícones em vetor com reflexos estáticos, sem carregar novas imagens. O desenho de cada ícone é escolhido em Conteúdo.</p>
+          <p className="text-[11px] text-muted-foreground">O padrão usa ícones simples e sem efeitos. O desenho de cada ícone é escolhido em Conteúdo.</p>
           <Button type="button" variant="outline" size="sm" onClick={() => patch({ card_appearance: undefined })}><RotateCcw size={13} />Restaurar aparência dos cartões</Button>
         </Group>
         <Group title="Abas em cards">

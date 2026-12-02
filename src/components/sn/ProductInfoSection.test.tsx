@@ -5,10 +5,10 @@ import { ProductInfoSection } from './ProductInfoSection';
 
 describe('Compact product information cards', () => {
   it('applies current card appearance and keeps vector gradient IDs unique', () => {
-    const config = { ...createProductInfo(), show_accordion: false, card_appearance: { border_width: 0, radius: 18, glow: false, shadow: false, icon_size: 38 } };
+    const config = { ...createProductInfo(), show_accordion: false, card_appearance: { border_width: 0, radius: 18, glow: false, shadow: false, icon_style: '3d' as const, icon_size: 38 } };
     const { container } = render(<ProductInfoSection config={config} product={{} as never} store={{ home: { product_purchase: { model: 'vision', vision: { cart_bg: '#dc5700' } } } } as never} />);
     const cards = container.querySelector('.product-info-compact-cards') as HTMLElement;
-    expect(cards.style.getPropertyValue('--info-card-accent')).toBe('#dc5700');
+    expect(cards.style.getPropertyValue('--info-card-accent')).toBe('#202124');
     expect(cards.style.getPropertyValue('--info-card-border-width')).toBe('0px');
     expect(cards.style.getPropertyValue('--info-card-radius')).toBe('18px');
     expect(cards.style.getPropertyValue('--info-card-icon-size')).toBe('38px');

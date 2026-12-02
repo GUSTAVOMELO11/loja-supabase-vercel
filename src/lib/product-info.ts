@@ -8,8 +8,8 @@ import { z } from 'zod';
 import { BadgeCheck, CircleCheck, ClipboardList, Clock, CreditCard, FileText, Gift, Headset, Heart, LayoutGrid, Leaf, ListChecks, Lock, MapPin, Maximize2, Package, PackageSearch, Percent, RefreshCw, Ruler, ScanFace, ShieldCheck, Shirt, ShoppingCart, Sparkles, Star, Tag, Timer, Truck, Undo2, Wrench, type LucideIcon } from 'lucide-react';
 import { COLLECTION_ICONS } from './collection-icons';
 import { EcoLeafA, FastTimer, QuietSpeaker, WasherPrograms } from './product-feature-icons';
-import { BENEFIT_ICON_STYLES, mixHex, type BenefitIconStyle } from './benefit-icons';
-import { purchaseModel, purchaseModelActive, resolveActivePurchase, resolveVisionCards, type ProductPurchaseConfig } from './product-purchase';
+import { BENEFIT_ICON_STYLES, type BenefitIconStyle } from './benefit-icons';
+import { purchaseModel, purchaseModelActive, resolveVisionCards, type ProductPurchaseConfig } from './product-purchase';
 
 const hex = z.string().regex(/^#[0-9a-f]{6}$/i);
 const int = (min: number, max: number) => z.number().int().min(min).max(max);
@@ -98,15 +98,14 @@ export const productInfoSchema = productInfoBaseSchema.transform((value): Produc
   };
 });
 export function normalizeProductInfo(value: ProductInfoConfig): ProductInfoConfig { return productInfoSchema.parse(value); }
-export function resolveInfoCardAppearance(cfg: ProductInfoConfig | undefined, purchase?: ProductPurchaseConfig) {
+export function resolveInfoCardAppearance(cfg: ProductInfoConfig | undefined) {
   const raw = cfg?.card_appearance;
-  const purchaseColor = resolveActivePurchase(purchase).cart_bg;
-  const accent = raw?.icon_color ?? (hex.safeParse(purchaseColor).success ? purchaseColor : '#dc5700');
+  const accent = raw?.icon_color ?? '#202124';
   return {
-    border_color: raw?.border_color ?? mixHex(accent, '#ffffff', 0.8),
-    border_width: raw?.border_width ?? 1, radius: raw?.radius ?? 10,
-    icon_style: raw?.icon_style ?? '3d', icon_color: accent, icon_size: raw?.icon_size ?? 42,
-    glow: raw?.glow ?? true, shadow: raw?.shadow ?? true,
+    border_color: raw?.border_color ?? '#e5e7eb',
+    border_width: raw?.border_width ?? 0, radius: raw?.radius ?? 6,
+    icon_style: raw?.icon_style ?? 'line', icon_color: accent, icon_size: raw?.icon_size ?? 22,
+    glow: raw?.glow ?? false, shadow: raw?.shadow ?? false,
   };
 }
 type Full<T> = { [K in keyof T]-?: NonNullable<T[K]> };
@@ -184,8 +183,8 @@ export function newInfoCard(): InfoCard {
 }
 export function referenceInfoCards(): InfoCard[] {
   return [
-    { id: 'shipping', enabled: true, icon: 'cart', title: 'Frete Grátis', description: 'Consulte o prazo de entrega no checkout.' },
-    { id: 'returns', enabled: true, icon: 'warranty', title: 'Devoluções Grátis', description: 'Conte com nossa equipe para orientar sua devolução.' },
+    { id: 'shipping', enabled: true, icon: 'truck', title: 'Frete Grátis', description: 'Consulte o prazo de entrega no checkout.' },
+    { id: 'returns', enabled: true, icon: 'shield', title: 'Devoluções Grátis', description: 'Conte com nossa equipe para orientar sua devolução.' },
   ];
 }
 

@@ -235,7 +235,7 @@ function ProductPageContent({ product, store: inputStore, editorPreview = false,
 
           <div data-editor-section="price" className="mt-5 border-t border-sn-line pt-6">
             <div className="flex items-baseline gap-3">
-              <span data-price className="font-sn-display text-[24px] font-bold">{brl(product.price)}</span>
+              <span data-price className="font-sn-display text-[24px]" style={{ color: '#374151', fontWeight: 500 }}>{brl(product.price)}</span>
               {onSale && <span data-font-role="price" className="font-sn-display text-[24px] font-bold text-sn-soft line-through">{brl(product.previous_price)}</span>}
             </div>
             <ProductPaymentOptions priceCents={Math.round(product.price * 100)} pay={withPaymentConditions(resolvePaymentMethods(store.checkout?.payment_methods),store.home,product.sections)} config={store.home?.product_payment_options} />
@@ -247,7 +247,7 @@ function ProductPageContent({ product, store: inputStore, editorPreview = false,
             >
               Adicionar ao carrinho
             </button>
-            <ProductPaymentBrands pay={resolvePaymentMethods(store.checkout?.payment_methods)} accent={store.checkout?.primary_color ?? undefined} visible={store.home?.product_payment_options?.enabled !== false} />
+            <ProductPaymentBrands pay={resolvePaymentMethods(store.checkout?.payment_methods)} visible={store.home?.product_payment_options?.enabled !== false} />
             <p className="mt-4 text-[14px] text-sn-soft">
               Pagamento via Pix ou cartão de crédito. <span className="underline">Compra 100% segura</span>
             </p>
