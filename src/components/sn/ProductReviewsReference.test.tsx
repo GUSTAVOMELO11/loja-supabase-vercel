@@ -47,3 +47,12 @@ it('opens full media only after clicking and supports close, arrows and focus re
   expect(screen.getByRole('dialog').querySelector('video')).toHaveAttribute('preload', 'none');
   fireEvent.keyDown(window, { key: 'Escape' });expect(screen.queryByRole('dialog')).not.toBeInTheDocument();expect(opener).toHaveFocus();
 });
+
+it('allows read-only media inspection in preview without requesting public review pages', () => {
+  render(<ProductReviewsShowcase product={product} config={undefined} preview />);
+  fireEvent.change(screen.getByRole('combobox', { name: 'Filtrar avaliações' }), { target: { value: 'media' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Ampliar foto de Pessoa 0' }));
+  expect(screen.getByRole('dialog', { name: 'Fotos e vídeos da avaliação' })).toBeVisible();
+  fireEvent.keyDown(window, { key: 'Escape' });
+  expect(mocks.more).not.toHaveBeenCalled();
+});
