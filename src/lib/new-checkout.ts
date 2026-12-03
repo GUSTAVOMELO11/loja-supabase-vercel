@@ -9,38 +9,17 @@ import { headerGradientSchema } from './header-gradient';
 import { checkoutFooterSchema, CHECKOUT_FOOTER_DEFAULTS } from './checkout-footer';
 import { findFontOption, findFontFamily, FONT_FAMILIES } from './store-fonts';
 import { resolveProviderError, type PaymentMethodsConfig } from './payment-methods';
+import { ncTypography, NC_FONT_DEFAULTS } from './checkout-typography';
+export { NC_TYPE_ROLES, ncTypography, ncFontWeight } from './checkout-typography';
+export type { NcTypeRole, NcTypeRule } from './checkout-typography';
 
 const hex = z.string().regex(/^#[0-9a-f]{6}$/i);
 const int = (min: number, max: number) => z.number().int().min(min).max(max);
 const txt = (n: number) => z.string().max(n);
 const url = z.string().max(1000);
 
-export const NC_TYPE_ROLES = ['title', 'content', 'secondary', 'auxiliary', 'value', 'total', 'product', 'button', 'field_label', 'field_input'] as const;
-export type NcTypeRole = (typeof NC_TYPE_ROLES)[number];
 const ncTypeRule = z.object({ font: txt(40), size: int(8, 24), weight: int(100, 900), line_height: z.number().min(1).max(2) }).partial();
 export const ncTypographySchema = z.object({ title: ncTypeRule.optional(), content: ncTypeRule.optional(), secondary: ncTypeRule.optional(), auxiliary: ncTypeRule.optional(), value: ncTypeRule.optional(), total: ncTypeRule.optional(), product: ncTypeRule.optional(), button: ncTypeRule.optional(), field_label: ncTypeRule.optional(), field_input: ncTypeRule.optional() });
-export type NcTypeRule = { font: string; size: number; weight: number; line_height: number };
-/** Exact rendered summary metrics; inherited weight remains the store's saved weight. */
-export function ncTypography(style: NcResolved['style']): Record<NcTypeRole, NcTypeRule> {
-  const weight = style.shared?.text_weight ?? ncFontWeight(style.font_body) ?? style.text_weight;
-  const defaults: Record<NcTypeRole, NcTypeRule> = {
-    title: { font: 'arial', size: 15, weight: 700, line_height: 1.3 },
-    content: { font: 'arial', size: 14, weight, line_height: 1.45 },
-    secondary: { font: 'arial', size: 12, weight, line_height: 1.4 },
-    auxiliary: { font: 'arial', size: 10, weight, line_height: 1.4 },
-    value: { font: 'arial', size: 12, weight, line_height: 1.4 },
-    total: { font: 'arial', size: 17, weight: 800, line_height: 1.3 },
-    product: { font: 'arial', size: 12, weight: 700, line_height: 1.4 },
-    button: { font: 'arial', size: style.button_size, weight: style.button_weight, line_height: 1.5 },
-    // Reference's public font is Inter; sizes are normalized from the enlarged
-    // mobile image, not copied from its bitmap pixels. Input weight is independent.
-    field_label: { font: 'inter', size: 11, weight: 700, line_height: 1.4 },
-    field_input: { font: 'inter', size: 16, weight: 400, line_height: 1.4 },
-  };
-  for (const role of NC_TYPE_ROLES) Object.assign(defaults[role], style.shared?.typography?.[role]);
-  return defaults;
-}
-
 export const ncSharedStyleSchema = z.object({
   step_finish: z.enum(['standard', 'luminous']),
   primary: hex, accent: hex, page_bg: hex, card_bg: hex, border: hex, text: hex, muted: hex, success: hex, error: hex,
@@ -114,8 +93,8 @@ export const NC_DEFAULTS: NcResolved = {
     step_finish: 'standard',
     primary: '#440125', accent: '#8815b2', page_bg: '#f3f3f5', card_bg: '#ffffff', border: '#e5e7eb', text: '#1f2937', muted: '#6b7280',
     success: '#16a34a', error: '#dc2626', button_bg: '#16a34a', button_text: '#ffffff', field_bg: '#ffffff', field_border: '#d1d5db', label_color: '#8815b2',
-    typography: {}, font_heading: 'current', font_body: 'current', font_button: 'current',
-    heading_color: '#1f2937', title_weight: 600, text_weight: 400, button_weight: 700, button_size: 15, field_gap: 18, card_border_width: 1, card_border_style: 'solid', max_width_tablet: 480, max_width_desktop: 1266,
+    typography: {}, ...NC_FONT_DEFAULTS,
+    heading_color: '#1f2937', title_weight: 600, field_gap: 18, card_border_width: 1, card_border_style: 'solid', max_width_tablet: 480, max_width_desktop: 1266,
     radius: 10, button_radius: 8, field_radius: 6, card_padding: 14, section_gap: 12, max_width: 480, shadow: true, button_height: 48, title_size: 15, text_size: 13,
   },
   header: { visible: true, bg: '#440125', gradient_line: {}, bronze_version: '', visual_finish: 'standard', luminous_tint_logo: true, luminous_security_icon_color: '#b35309', luminous_security_text_color: '#b35309', logo_url: null, logo_width_mobile: 130, logo_width_desktop: 170, height: 58, align: 'center', security_visible:false, security_text:'Compra segura', security_icon:'shield', security_icon_color:'#62626b', security_text_color:'#ffffff', security_icon_size:24, security_text_size:9 },
@@ -241,7 +220,6 @@ export function ncFontStack(id: string): string | undefined {
   const fam = findFontFamily(findFontOption(id).family);
   return fam?.stack;
 }
-export function ncFontWeight(id: string): number | undefined { return findFontOption(id).weight; }
 
 /** Um link do Google Fonts só com as famílias web escolhidas no checkout. */
 export function ncFontsHref(style: NcResolved['style']): string | null {
