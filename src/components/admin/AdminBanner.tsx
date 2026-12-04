@@ -1,3 +1,5 @@
+import './admin-theme.css';
+
 /** Shared platform artwork: every store uses the same banner without copying
  * assets into store settings or affecting storefront branding. */
 export function AdminBanner() {
