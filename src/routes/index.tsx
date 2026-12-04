@@ -2,11 +2,17 @@ import { createFileRoute } from "@tanstack/react-router";
 
 import { SnHome } from "@/components/sn/SnHome";
 import { getStoreSettings, listActiveProducts } from "@/lib/store.functions";
+import { ROOT_STOREFRONT_ID } from "@/lib/storefront-urls";
 
 export const Route = createFileRoute("/")({
   loader: async () => {
-    const store = (await getStoreSettings({ data: { storefrontOnly: true } }))!;
-    const products = store.id ? await listActiveProducts({ data: { storeId: store.id } }) : [];
+    const [settings, catalog] = await Promise.all([
+      getStoreSettings({ data: { storefrontOnly: true } }),
+      listActiveProducts({ data: { storeId: ROOT_STOREFRONT_ID } }),
+    ]);
+    const store = settings!;
+    // Never expose a catalog when the installation's store is unavailable.
+    const products = store?.id === ROOT_STOREFRONT_ID ? catalog : [];
     return { store, products };
   },
   headers: ({ loaderData }) => loaderData?.store?.id ? { 'X-Storefront-Document': 'home' } : {},

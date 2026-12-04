@@ -123,21 +123,23 @@ export const getStoreSettings = createServerFn({ method: "GET" })
       storeId = (p?.store_id as string | null) ?? null;
       productId = p?.id;
     }
-    let query = db.from("store_settings").select(STORE_COLUMNS);
+    // Published pages belong to this same store; read them in the same anonymous
+    // request instead of another round trip. Checkout keeps its existing payload.
+    const columns = data.checkoutOnly ? STORE_COLUMNS : `${STORE_COLUMNS},published_pages:store_pages(content)`;
+    let query = db.from("store_settings").select(columns);
     if (storeId) query = query.eq("id", storeId);
     else if (data.slug) query = query.eq("slug", data.slug);
     else query = query.eq("id", ROOT_STOREFRONT_ID);
     const { data: row, error: storeError } = await query.limit(1).maybeSingle();
     if (storeError) throw new Error('Não foi possível carregar a loja agora. Tente novamente.');
     if (!row && data.slug) return null;
-    const resolved = publicStorePayload(publicProductContent({ ...EMPTY_STORE, ...(row ?? {}) } as StoreSettings), { storefrontOnly: data.storefrontOnly, productId });
+    const { published_pages: pages, ...settings } = (row ?? {}) as Record<string, unknown> & { published_pages?: Array<{ content: unknown }> };
+    const resolved = publicStorePayload(publicProductContent({ ...EMPTY_STORE, ...settings } as StoreSettings), { storefrontOnly: data.storefrontOnly, productId });
     if (data.checkoutOnly) return checkoutStoreSettings(resolved);
     if (!resolved.id) {
       resolved.pages = builtinPages(resolved);
       return resolved;
     }
-    const {data:pages,error:pagesError}=await db.from('store_pages').select('content').eq('store_id',resolved.id);
-    if(pagesError)throw new Error('Não foi possível carregar as páginas da loja.');
     resolved.pages=[...new Map([...builtinPages(resolved),...(pages??[]).map(p=>({...storePageSchema.parse(p.content),managed:true}))].map(p=>[p.id,p])).values()];
     return resolved;
   });
