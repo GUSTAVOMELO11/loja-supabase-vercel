@@ -18,7 +18,7 @@ import { SnHeader } from "./SnHeader";
 import { ProductPurchaseBlock } from "./ProductPurchaseBlock";
 import { ProductPaymentOptions } from './ProductPaymentOptions';
 import { ProductPaymentBrands } from './ProductPaymentBrands';
-import { ProductGuaranteeSection } from './ProductGuaranteeSection';
+import { ProductPurchaseInformationSection } from './ProductPurchaseInformationSection';
 import { resolvePaymentMethods } from '@/lib/payment-methods';
 import { withPaymentConditions } from '@/lib/store-discounts';
 import { VisionPurchaseBlock } from "./VisionPurchaseBlock";
@@ -289,7 +289,7 @@ function ProductPageContent({ product, store: inputStore, editorPreview = false,
           </div>
           {infoAt("description")}{locatorAt("description")}
           {customAt("after_description")}
-          <ProductGuaranteeSection storeId={store.id} />
+          <ProductPurchaseInformationSection storeId={store.id} />
         </section>
       </main>
 
