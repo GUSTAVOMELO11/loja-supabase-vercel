@@ -73,7 +73,7 @@ function InformationRow({ kind, title, children }: { kind: 'tracking' | 'calenda
     <div className="grid grid-cols-[72px_minmax(0,1fr)] gap-x-3 py-6 sm:grid-cols-[132px_minmax(0,1fr)] sm:gap-x-6">
       <div className="pt-1"><PurchaseInformationIcon kind={kind} /></div>
       <div className="min-w-0">
-        <h3 className="mb-2 font-semibold italic leading-tight" style={{ color: '#c63b0c', fontSize: 'clamp(17px, 4.5vw, 24px)', fontWeight: 600 }}>{title}</h3>
+        <h3 className="mb-2 font-semibold leading-tight" style={{ color: '#c63b0c', fontSize: 'clamp(17px, 4.5vw, 24px)', fontWeight: 600, fontStyle: 'normal', transform: 'skewX(-7deg)', transformOrigin: 'left center' }}>{title}</h3>
         <p className="leading-relaxed" style={{ fontSize: 'clamp(14px, 3.5vw, 16px)' }}>{children}</p>
       </div>
       {kind === 'tracking' && <TrackingExample />}
