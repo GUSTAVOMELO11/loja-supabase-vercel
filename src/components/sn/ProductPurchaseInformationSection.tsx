@@ -85,6 +85,7 @@ function InformationRow({ kind, title, children }: { kind: 'tracking' | 'calenda
 export function ProductPurchaseInformationSection({ storeId, logoUrl, storeName = 'Vivellar' }: { storeId: string; logoUrl?: string | null; storeName?: string }) {
   if (storeId !== ROOT_STOREFRONT_ID) return null;
   return (
+    <>
     <section data-product-purchase-information aria-label="Nossa garantia | Risco zero" className="mx-auto mt-10 max-w-[640px] overflow-hidden rounded-xl" style={{ color: INK, background: SURFACE }}>
       <header className="border-b px-4 py-5 text-center" style={{ background: '#fff', borderColor: '#f4a151' }}>
         <img {...responsiveImage(logoUrl || '/branding/vivelar/header-logo.webp', '160px')} alt={storeName} width="160" height="32" loading="lazy" decoding="async" className="mx-auto mb-4 block object-contain" style={{ width: 160, height: 32, filter: 'brightness(.36) sepia(1) saturate(2)' }} />
@@ -96,5 +97,7 @@ export function ProductPurchaseInformationSection({ storeId, logoUrl, storeName 
         <div className="border-t" style={{ borderColor: '#f4a151' }}><InformationRow kind="returns" title="Trocas, devoluções e garantia">Se o produto chegar danificado, fale com nosso suporte. Você pode acionar a garantia e solicitar a devolução.</InformationRow></div>
       </div>
     </section>
+    <hr data-product-purchase-information-divider className="mx-auto mt-6 max-w-[640px]" style={{ border: 0, borderTop: '1px solid #f5e8d2' }} />
+    </>
   );
 }
