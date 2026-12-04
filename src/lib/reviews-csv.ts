@@ -29,6 +29,7 @@ export type CsvRow = {
 };
 
 const norm = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+const HEADER_ALIASES = new Map([['reviewer_name', 'nome'], ['rating', 'nota'], ['review_body', 'texto'], ['review_date', 'data']]);
 export const reviewKey = (r: Pick<Review, "name" | "date" | "text">) => `${norm(r.name)}|${norm(r.date ?? "")}|${norm(r.text).replace(/\s+/g, " ")}`;
 
 function bool(v: string): boolean | null {
@@ -52,8 +53,13 @@ function imageRef(v: string): ImageRef | null | "invalid" {
 export function buildRows(text: string, existing: Review[]): { rows: CsvRow[]; fatal: string | null } {
   const table = parseCsv(text);
   if (table.length < 2) return { rows: [], fatal: "O arquivo não tem linhas de avaliação abaixo do cabeçalho." };
-  const header = table[0]!.map((h) => norm(h).replace(/\s+/g, "_"));
+  const header = table[0]!.map((h) => {
+    const key = norm(h).replace(/\s+/g, "_");
+    return HEADER_ALIASES.get(key) ?? key;
+  });
   if (!header.includes("nome") || !header.includes("texto") || !header.includes("nota")) return { rows: [], fatal: "Cabeçalho inválido: as colunas nome, nota e texto são obrigatórias. Baixe o modelo CSV." };
+  const repeated = [...new Set(header.filter((key, index) => key && header.indexOf(key) !== index))];
+  if (repeated.length) return { rows: [], fatal: `Colunas repetidas no cabeçalho: ${repeated.join(', ')}. Mantenha somente uma coluna para cada campo.` };
   const body = table.slice(1);
   if (body.length > CSV_MAX_ROWS) return { rows: [], fatal: `Máximo de ${CSV_MAX_ROWS} avaliações por importação (o arquivo tem ${body.length}).` };
   const known = new Set(existing.map(reviewKey));
@@ -62,6 +68,12 @@ export function buildRows(text: string, existing: Review[]): { rows: CsvRow[]; f
     const raw: Record<string, string> = {};
     header.forEach((h, i) => { raw[h] = (cells[i] ?? "").trim(); });
     const errors: string[] = [];
+    const listedPhotos = (raw['picture_urls'] ?? '').split('|').map(value => value.trim()).filter(Boolean);
+    if (listedPhotos.length) {
+      const values = [...Array.from({ length: 20 }, (_, i) => raw[`imagem_${i + 1}`] ?? '').filter(Boolean), ...listedPhotos];
+      if (values.length > 20) errors.push('Máximo de 20 imagens por avaliação');
+      for (let i = 0; i < 20; i++) raw[`imagem_${i + 1}`] = values[i] ?? '';
+    }
     const name = raw["nome"] ?? "";
     const textv = raw["texto"] ?? "";
     if (!name) errors.push("Nome vazio");
