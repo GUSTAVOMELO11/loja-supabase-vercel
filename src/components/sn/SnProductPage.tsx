@@ -1,5 +1,7 @@
 import { applyStorePalette, storePaletteVars } from '@/lib/store-palette';
 import { ProductDetails, ProductAccordion as Accordion } from './ProductDetails';
+import { ROOT_STOREFRONT_ID } from '@/lib/storefront-urls';
+import './sewing-product-story.css';
 import { resolveProductDetailsStarter } from '@/lib/product-details-starters';
 import { ProductVariants } from "./ProductVariants";
 import { useNavigate, useRouter } from "@tanstack/react-router";
@@ -267,7 +269,7 @@ function ProductPageContent({ product, store: inputStore, editorPreview = false,
         </section>
         <section className="px-4 lg:col-start-1 lg:px-0">
           {customAt("before_description")}
-          <div data-editor-section="description" className="store-product-description mt-6">
+          <div data-editor-section="description" className="store-product-description mt-6" data-product-story={store.id === ROOT_STOREFRONT_ID && product.id === '6bd51b60-cc82-4b61-a91a-81afc97ab835' ? 'sewing' : undefined}>
             <ProductDetails product={product} sections={sectionsAt(customPage, "description_start")} area={customPage} preview={editorPreview} assistance={assistance} />
             {(() => {
               const chart = product.catalog?.size_charts?.find((c) => c.id === product.catalog?.size_chart);
