@@ -291,7 +291,7 @@ function ProductPageContent({ product, store: inputStore, editorPreview = false,
           </div>
           {infoAt("description")}{locatorAt("description")}
           {customAt("after_description")}
-          <ProductPurchaseInformationSection storeId={store.id} />
+          <ProductPurchaseInformationSection storeId={store.id} logoUrl={store.logo_url} storeName={store.name} />
         </section>
       </main>
 

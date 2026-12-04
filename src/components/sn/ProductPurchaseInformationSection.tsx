@@ -1,5 +1,6 @@
 import { useId, type ReactNode } from 'react';
 import { ROOT_STOREFRONT_ID } from '@/lib/storefront-urls';
+import { responsiveImage } from '@/lib/media-url';
 
 // One code-owned information block for all Vivellar products; no per-product copies or settings.
 const ACCENT = '#ed7800';
@@ -54,7 +55,7 @@ function TrackingExample() {
   ];
   return (
     <figure data-purchase-tracking-example className="col-span-2 mt-4 rounded-xl border p-3 sm:col-span-1 sm:col-start-2" style={{ borderColor: '#fb941f', background: '#fff5e9' }}>
-      <figcaption className="mb-3 font-semibold" style={{ fontSize: 14 }}>Exemplo de rastreio</figcaption>
+      <figcaption className="mb-3 font-semibold" style={{ fontSize: 14 }}>Produto a caminho</figcaption>
       <div className="relative">
         <span aria-hidden="true" className="absolute top-4 h-px" style={{ background: ACCENT, left: '16%', right: '16%' }} />
         <ol className="grid grid-cols-3 gap-2 text-center">
@@ -81,18 +82,18 @@ function InformationRow({ kind, title, children }: { kind: 'tracking' | 'calenda
   );
 }
 
-export function ProductPurchaseInformationSection({ storeId }: { storeId: string }) {
+export function ProductPurchaseInformationSection({ storeId, logoUrl, storeName = 'Vivellar' }: { storeId: string; logoUrl?: string | null; storeName?: string }) {
   if (storeId !== ROOT_STOREFRONT_ID) return null;
   return (
-    <section data-product-purchase-information aria-label="Informações sobre sua compra" className="mx-auto mt-10 max-w-[640px] overflow-hidden rounded-xl" style={{ color: INK, background: SURFACE }}>
-      <header className="relative overflow-hidden px-4 pb-9 pt-6 text-center" style={{ background: 'linear-gradient(110deg, #572000, #7a2b05 70%, #4b1800)' }}>
-        <h2 className="font-semibold leading-tight" style={{ color: '#fffaf6', fontSize: 'clamp(20px, 5.5vw, 28px)', fontWeight: 600 }}>Informações sobre <span style={{ color: '#ffac31' }}>sua compra</span></h2>
-        <svg aria-hidden="true" viewBox="0 0 640 32" width="640" height="32" preserveAspectRatio="none" className="absolute bottom-0 left-0 h-7 w-full"><path d="M0 13C120-18 300 44 450 17S570 3 640 10V32H0Z" fill="#ff8900" /><path d="M0 13C120-13 300 49 450 23S570 9 640 14V32H0Z" fill={SURFACE} /></svg>
+    <section data-product-purchase-information aria-label="Nossa garantia | Risco zero" className="mx-auto mt-10 max-w-[640px] overflow-hidden rounded-xl" style={{ color: INK, background: SURFACE }}>
+      <header className="border-b px-4 py-5 text-center" style={{ background: '#fff', borderColor: '#f4a151' }}>
+        <img {...responsiveImage(logoUrl || '/branding/vivelar/header-logo.webp', '160px')} alt={storeName} width="160" height="32" loading="lazy" decoding="async" className="mx-auto mb-4 block object-contain" style={{ width: 160, height: 32, filter: 'brightness(.36) sepia(1) saturate(2)' }} />
+        <h2 className="font-semibold leading-tight" style={{ color: ACCENT, fontSize: 'clamp(19px, 4.8vw, 27px)', fontWeight: 600, textWrap: 'balance' }}>NOSSA GARANTIA | RISCO ZERO</h2>
       </header>
       <div className="px-3 pb-2 sm:px-5">
         <InformationRow kind="tracking" title="Rastreio do pedido">Após a compra, você recebe um código de rastreio para acompanhar a entrega.</InformationRow>
         <div className="border-t" style={{ borderColor: '#f4a151' }}><InformationRow kind="calendar" title="7 dias para mudar de ideia">Você tem 7 dias corridos após o recebimento para solicitar a devolução por arrependimento.</InformationRow></div>
-        <div className="border-t" style={{ borderColor: '#f4a151' }}><InformationRow kind="returns" title="Trocas, devoluções e garantia">Consulte as condições e saiba como solicitar atendimento na política da loja.</InformationRow></div>
+        <div className="border-t" style={{ borderColor: '#f4a151' }}><InformationRow kind="returns" title="Trocas, devoluções e garantia">Se o produto chegar danificado, fale com nosso suporte. Você pode acionar a garantia e solicitar a devolução.</InformationRow></div>
       </div>
     </section>
   );
