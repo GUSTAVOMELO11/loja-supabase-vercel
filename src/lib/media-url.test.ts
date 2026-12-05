@@ -18,6 +18,22 @@ describe('responsive public images', () => {
     expect(responsiveImage('https://example.test/image.jpg').srcSet).toBeUndefined();
     expect(sizedImage('/brand.svg', 240)).toBe('/brand.svg');
   });
+  it('serves the Petit gallery and thumbnails without resizing through the original storage URL', () => {
+    const id = 'ec599bae-cb49-f5d8-881b-7c1828858972';
+    const original = '/api/public/media/' + id + '.webp';
+    const signed = 'https://example.supabase.co/storage/v1/object/sign/product-images/' + id + '.webp?token=old';
+    expect(sizedImage(signed, 160)).toContain(id + '-240.webp');
+    expect(sizedImage(signed, 720)).toContain(id + '-720.webp');
+    expect(imageSrcSet(signed)).toContain(id + '-1080.webp');
+    expect(imageSrcSet(signed)).toContain(original + ' 1254w');
+
+    for (const id of ['66498e25-0db3-c37e-4d1f-f819455abce2', '026ff42a-82d4-1982-9696-0fa71cc6f80d']) {
+      const original = '/api/public/media/' + id + '.webp';
+      expect(sizedImage(original, 160)).toContain(id + '-240.webp');
+      expect(imageSrcSet(original)).toContain(id + '-480.webp');
+      expect(sizedImage(original, 720)).toBe(original);
+    }
+  });
   it('uses small cached product photos while keeping the original available for large screens and zoom', () => {
     for (const [url, variants] of Object.entries(STOREFRONT_IMAGE_VARIANTS)) {
       expect(sizedImage(url, 480)).not.toContain('/api/public/media/');
